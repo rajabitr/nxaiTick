@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nxaiTick · BTCUSDT</title>
+<link rel="stylesheet" href="./style.css">
+<!-- The packages as they are built in this repository; an application with a bundler imports them by name. -->
+<script type="importmap">
+{
+  "imports": {
+    "@nxai/tick": "../../packages/tick/dist/index.js",
+    "@nxai/tick/studies": "../../packages/tick/dist/studies.js",
+    "@nxai/tick/feeds/binance": "../../packages/tick/dist/feeds/binance.js",
+    "@nxai/tick/replay": "../../packages/tick/dist/replay-bar.js",
+    "@nxai/tick/sim": "../../packages/tick/dist/sim.js",
+    "@nxai/tick-ui": "../../packages/tick-ui/dist/index.js",
+    "@nxai/tick-ui/": "../../packages/tick-ui/dist/"
+  }
+}
+</script>
+</head>
+<body data-theme="dark">
+<header id="head">
+  <div class="brand">
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 16 L7 9 L11 13 L15 6 L20 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="6" r="2.2" fill="currentColor"/></svg>
+    <b>nxaiTick</b>
+    <span id="title"></span>
+  </div>
+  <div class="seg" id="intervals" role="group" aria-label="interval"></div>
+  <span id="source" class="badge"></span>
+  <div class="grow"></div>
+  <nav class="actions">
+    <button type="button" id="detect" class="primary"></button>
+    <button type="button" id="replay"></button>
+    <button type="button" id="backtest"></button>
+    <button type="button" id="theme"></button>
+    <button type="button" id="lang"></button>
+    <button type="button" id="shot"></button>
+  </nav>
+</header>
+<div id="notice" hidden></div>
+<div id="replayRow" hidden><div id="replaybar"></div></div>
+<main>
+  <div id="terminal"></div>
+  <aside id="panel">
+    <section class="controls">
+      <h2 id="why"></h2>
+      <div class="row">
+        <label><span id="windowLabel"></span> <select id="window"></select></label>
+        <label class="grow"><span id="sensitivityLabel"></span> <input type="range" id="sensitivity" min="0" max="1" step="0.05"> <output id="sensitivityValue"></output></label>
+      </div>
+      <p id="summary" class="mute"></p>
+      <div id="notes" class="notes"></div>
+    </section>
+    <section id="bt" class="bt" hidden>
+      <h2 id="btTitle"></h2>
+      <div id="btBody"></div>
+    </section>
+    <div id="entries"></div>
+  </aside>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

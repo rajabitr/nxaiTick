@@ -1,0 +1,23 @@
+export const TABLE = `sma|o|length=20:1:10000:i,source=0:close/open/high/low/hl2/hlc3/ohlc4/hlcc4|sma
+ema|o|length=20:1:10000:i,source=0:close/open/high/low/hl2/hlc3/ohlc4/hlcc4,seed=0:sma/first|ema
+wma|o|length=20:1:10000:i,source=0:close/open/high/low/hl2/hlc3/ohlc4/hlcc4|wma
+vwap|o|anchor=1:none/day/week/month,source=5:close/open/high/low/hl2/hlc3/ohlc4/hlcc4|vwap
+bb|o|length=20:1:10000:i,mult=2:0:100,source=0:close/open/high/low/hl2/hlc3/ohlc4/hlcc4,deviation=0:population/sample|middle,upper,lower,fill>1
+ichimoku|o|conversion=9:1:10000:i,base=26:1:10000:i,span_b=52:1:10000:i,displacement=26:1:10000:i|conversion,base,span_a,span_b,lagging,cloud_up>2,cloud_down>3
+supertrend|o|length=10:1:10000:i,mult=3:0:100,smoothing=0:wilder/sma/ema|up,down
+psar|o|start=0.02:0:1,increment=0.02:0:1,max=0.2:0:1|sar
+donchian|o|length=20:1:10000:i|middle,upper,lower,fill>1
+keltner|o|length=20:1:10000:i,mult=2:0:100,atr_length=10:1:10000:i,smoothing=0:wilder/sma/ema|middle,upper,lower,fill>1
+pivots|o|type=0:classic/fibonacci/camarilla/woodie,period=0:day/week/month|p,r1,r2,r3,r4,s1,s2,s3,s4
+vp|o|rows=24:1:1000:i,value_area=70:1:100,anchor=1:none/day/week/month|poc,vah,val,profile
+volume|p|ma_length=20:1:10000:i|volume,ma
+rsi|p|length=14:1:10000:i,source=0:close/open/high/low/hl2/hlc3/ohlc4/hlcc4,smoothing=0:wilder/sma/ema,ma=0:none/sma/ema/wilder,ma_length=14:1:10000:i|rsi,overbought~,oversold~,ma^
+macd|p|fast=12:1:10000:i,slow=26:1:10000:i,signal=9:1:10000:i,source=0:close/open/high/low/hl2/hlc3/ohlc4/hlcc4,seed=0:sma/first|macd,signal,histogram,zero~
+stoch|p|k_length=14:1:10000:i,k_smooth=1:1:10000:i,d_length=3:1:10000:i|k,d,overbought~,oversold~
+atr|p|length=14:1:10000:i,smoothing=0:wilder/sma/ema|atr
+adx|p|di_length=14:1:10000:i,adx_length=14:1:10000:i|adx,plus_di,minus_di
+cci|p|length=20:1:10000:i,constant=0.015:0.000001:1,source=5:close/open/high/low/hl2/hlc3/ohlc4/hlcc4|cci,upper~,lower~
+obv|p||obv
+mfi|p|length=14:1:10000:i|mfi,overbought~,oversold~
+willr|p|length=14:1:10000:i|r,overbought~,oversold~
+stochrsi|p|k_smooth=3:1:10000:i,d_length=3:1:10000:i,rsi_length=14:1:10000:i,stoch_length=14:1:10000:i,source=0:close/open/high/low/hl2/hlc3/ohlc4/hlcc4|k,d,overbought~,oversold~`;

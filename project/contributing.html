@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contributing to nxaiTick · nxaiTick</title>
+<meta name="description" content="Thank you for helping. The full guide, with the architecture and the rules in detail, is docs/guides/99-internals/contributing.md. The short version:">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../guides/00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../guides/10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../guides/20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../guides/30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../guides/40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../guides/50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../guides/60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../guides/70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../guides/80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../guides/90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../guides/95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../guides/99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../examples/index.html">Example gallery</a></li><li><a href="../examples/README.html">About the examples</a></li></ul></details><details class="sec" open><summary>Project</summary><ul><li><a href="index.html">All of project</a></li><li><a href="changelog.html">Changelog</a></li><li><a href="code-of-conduct.html">Code of conduct</a></li><li><a href="contributing.html" aria-current="page" class="current">Contributing to nxaiTick</a></li><li><a href="security.html">Security policy</a></li><li><a href="versioning.html">Versioning</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Project</a></p>
+<h1 id="contributing-to-nxaitick">Contributing to nxaiTick<a class="anchor" href="#contributing-to-nxaitick" aria-label="Link to this section">#</a></h1>
+<p>Thank you for helping. The full guide, with the architecture and the rules in detail, is <a href="../guides/99-internals/contributing.html">docs/guides/99-internals/contributing.md</a>. The short version:</p>
+<h2 id="run-everything">Run everything<a class="anchor" href="#run-everything" aria-label="Link to this section">#</a></h2>
+<pre data-lang="sh"><code class="language-sh">pnpm install
+pnpm run ci</code></pre>
+<p><code>pnpm run ci</code> is exactly what CI runs: formatting and Clippy, the Rust tests, the build (web host, WebAssembly, React, UI), the web tests, the guide checks, the tool tests, the size budgets and the benchmarks. A change is ready when it passes.</p>
+<h2 id="toolchain">Toolchain<a class="anchor" href="#toolchain" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Tool</th><th>Version</th></tr></thead><tbody><tr><td>Rust</td><td>stable, installed from <code>rust-toolchain.toml</code> by <code>rustup</code> (minimum 1.88), with the <code>wasm32-unknown-unknown</code> target</td></tr><tr><td>Node</td><td>22 or newer</td></tr><tr><td>pnpm</td><td>12</td></tr></tbody></table></div>
+<h2 id="rules">Rules<a class="anchor" href="#rules" aria-label="Link to this section">#</a></h2>
+<ol><li>Write the test first. A change without a test that failed before it is not accepted.</li><li>No <code>unsafe</code> code. A workspace lint denies it.</li><li>The core takes no new dependency without a written reason covering license and size.</li><li>A protocol change updates the code, <a href="../reference/protocol.html">the protocol specification</a> and the byte-exact tests together.</li><li>A feature ships with its guide, and the guide's example runs in CI.</li><li><strong>No code from other charting libraries is accepted.</strong> That includes TradingView's charting library, OpenTick and any other charting project, in whole, in part or translated. You may study what a feature does; you must write the code yourself. See <span class="repo-file">the clean-room rules</span>. A pull request that contains such code is closed.</li></ol>
+<h2 id="license">License<a class="anchor" href="#license" aria-label="Link to this section">#</a></h2>
+<p>By contributing you agree that your contribution is licensed under the MIT license or the Apache License 2.0, at the user's option, the same as the rest of the project (see <code>LICENSE-MIT</code> and <code>LICENSE-APACHE</code>). There is no contributor agreement to sign and no sign-off line to add.</p>
+<h2 id="other">Other<a class="anchor" href="#other" aria-label="Link to this section">#</a></h2>
+<ul><li>Report security problems privately, as <a href="security.html">SECURITY.md</a> describes.</li><li>Everyone taking part follows the <a href="code-of-conduct.html">code of conduct</a>.</li><li>Changes that users will notice go in <a href="changelog.html">CHANGELOG.md</a>.</li></ul>
+<nav class="pager"><a class="prev" href="code-of-conduct.html">← Code of conduct</a><a class="next" href="security.html">Security policy →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#run-everything">Run everything</a></li><li class="l2"><a href="#toolchain">Toolchain</a></li><li class="l2"><a href="#rules">Rules</a></li><li class="l2"><a href="#license">License</a></li><li class="l2"><a href="#other">Other</a></li></ul></aside>
+</div>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

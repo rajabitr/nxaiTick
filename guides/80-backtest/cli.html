@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run backtests from the command line · nxaiTick</title>
+<meta name="description" content="Run a backtest, a sweep, a comparison, an indicator or a pattern search on a CSV file of bars, and get the same numbers the page gets.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec" open><summary>Backtest</summary><ul><li><a href="index.html">All of backtest</a></li><li><a href="strategies.html">Choose a built-in strategy</a></li><li><a href="fill-policy.html">Choose how orders fill inside a bar</a></li><li><a href="reports.html">Produce JSON and HTML reports</a></li><li><a href="metrics.html">Read every metric and how it is computed</a></li><li><a href="signal-list.html">Replay recorded signals against history</a></li><li><a href="first-backtest.html">Run a backtest in ten lines</a></li><li><a href="cli.html" aria-current="page" class="current">Run backtests from the command line</a></li><li><a href="visual.html">See a backtest on the chart</a></li><li><a href="sweeps.html">Sweep parameters</a></li><li><a href="multi-timeframe.html">Use several timeframes and symbols</a></li><li><a href="strategy-js.html">Write a strategy in JavaScript</a></li><li><a href="strategy-rust.html">Write a strategy in Rust</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Backtest</a></p>
+<h1 id="run-backtests-from-the-command-line">Run backtests from the command line<a class="anchor" href="#run-backtests-from-the-command-line" aria-label="Link to this section">#</a></h1>
+<p>Run a backtest, a sweep, a comparison, an indicator or a pattern search on a CSV file of bars, and get the same numbers the page gets.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run">Example file: <code>examples/guides/cli-backtest.sh</code></p>
+<pre data-lang="bash"><code class="language-bash"><span class="tk-c"># Build once: cargo build --release -p nxt-cli   (the program is target/release/nxt)</span>
+nxt backtest --bars crates/nxt-backtest/tests/fixtures/btcusdt-1h.csv --strategy sma-cross \
+  --param fast=<span class="tk-n">10</span> --param slow=<span class="tk-n">30</span> --param qty=<span class="tk-n">0.5</span> --balance <span class="tk-n">100000</span> \
+  --json report.json --html report.html</code></pre>
+<p>The command reads 999 hourly bars of BTCUSDT, runs <code>sma-cross</code> with 0.5 BTC per trade from a balance of 100000, prints a summary and writes the JSON and the HTML report. The output:</p>
+<pre data-lang=""><code>strategy      sma_cross (fast=10 slow=30 qty=0.5)
+data          999 bars, 2026-11-08 19:00 to 2026-12-20 09:00 UTC
+policy        conservative
+balance       100000 -&gt; 110581.47451 (10.58 %)
+trades        32 (13 won, 19 lost, 0 even)
+net profit    10629.274308
+fees          743.29549
+profit factor 2.46
+win rate      40.62 %
+max drawdown  5367.189308 (5.09 %)
+sharpe        4.70
+sortino       7.25
+exposure      96.00 %
+liquidations  0
+open trade    yes (left out of the trade metrics; use --close-at-end to close it)
+wrote report.json
+wrote report.html</code></pre>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>Two files. <code>report.json</code> is the canonical report (<a href="reports.html">Produce JSON and HTML reports</a>): the same bytes that <code>report.raw</code> holds when a page runs the same bars and settings through <code>sim.backtest</code>. <code>report.html</code> is one page with the metrics, the equity curve and the trades.</p>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<p><code>nxt</code> is a Rust program with no dependencies besides the nxaiTick crates. It uses the same engines as the chart, so a run here matches a run in the page. Build it with <code>cargo build --release -p nxt-cli</code>.</p>
+<p><strong>Bars.</strong> Every command reads a CSV file with this header and one bar per line, times increasing. <code>time_ms</code> is the open time in milliseconds since 1970, and prices have at most 8 decimals:</p>
+<pre data-lang=""><code>time_ms,open,high,low,close,volume
+1794164400000,75943.12,75943.13,75838,75929.03,112.56116</code></pre>
+<p>To write one from the bars of a page: <code>'time_ms,open,high,low,close,volume\n' + bars.map((b) =&gt; [b.time, b.open, b.high, b.low, b.close, b.volume ?? 0].join(',')).join('\n')</code>.</p>
+<p><strong>Exit codes.</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody><tr><td>0</td><td>Done. For <code>compare</code>: the trades are equal.</td></tr><tr><td>1</td><td><code>compare</code> found differences.</td></tr><tr><td>2</td><td>The command line is wrong: an unknown option, a missing value, a bad number, a parameter the strategy does not accept.</td></tr><tr><td>3</td><td>The work failed: a file cannot be read or written, the data is bad, or the broker refused the settings.</td></tr></tbody></table></div>
+<p>An error is one line on standard error that starts with <code>nxt:</code>:</p>
+<pre data-lang=""><code>nxt: cannot read nope.csv: No such file or directory (os error 2)                 (exit 3)
+nxt: nxt backtest: unknown option --bogus (see 'nxt backtest --help')              (exit 2)
+nxt: parameter fast (30) must be below slow (10)                                   (exit 2)
+nxt: the signals strategy needs --signals &lt;csv&gt;                                    (exit 2)</code></pre>
+<p><code>nxt help</code>, <code>nxt help &lt;command&gt;</code>, <code>nxt &lt;command&gt; --help</code> and <code>nxt --version</code> give help and the version (<code>nxt 0.0.0</code>).</p>
+<h3 id="backtest">backtest<a class="anchor" href="#backtest" aria-label="Link to this section">#</a></h3>
+<p><code>nxt backtest --bars FILE --strategy NAME [options]</code>. The strategies and their parameters are those of <a href="strategies.html">Choose a built-in strategy</a>, plus <code>signals</code>, which replays the file given with <code>--signals</code>. Set parameters with <code>--param name=value</code>, as many times as you need.</p>
+<div class="table-wrap"><table><thead><tr><th>Flag</th><th>Meaning</th><th>Default</th></tr></thead><tbody><tr><td><code>--policy</code></td><td><code>conservative</code>, <code>optimistic</code>, <code>path</code>, <code>next-open</code>, <code>signal-close</code> or <code>strict-trade-through</code> (<a href="fill-policy.html">Choose how orders fill inside a bar</a>)</td><td><code>conservative</code></td></tr><tr><td><code>--balance</code></td><td>Starting balance</td><td>10000</td></tr><tr><td><code>--leverage</code></td><td>Leverage, 1 or more</td><td>1</td></tr><tr><td><code>--maintenance</code></td><td>Maintenance margin rate</td><td>0</td></tr><tr><td><code>--fee</code></td><td>Taker fee rate (0.0004 is 0.04 %)</td><td>0.0004</td></tr><tr><td><code>--maker-fee</code></td><td>Maker fee rate</td><td>the same as <code>--fee</code></td></tr><tr><td><code>--spread</code></td><td>The full bid-ask spread in price units</td><td>0</td></tr><tr><td><code>--slippage</code></td><td><code>none</code>, <code>ticks:N</code> or <code>atr:MULT:LEN</code></td><td><code>none</code></td></tr><tr><td><code>--tick-size</code>, <code>--qty-step</code></td><td>Price and quantity grids</td><td>none</td></tr><tr><td><code>--close-at-end</code></td><td>Close an open position at the last close</td><td>off</td></tr><tr><td><code>--json FILE</code>, <code>--html FILE</code></td><td>Write the reports</td><td>none</td></tr><tr><td><code>--signals FILE</code></td><td>The signals for <code>--strategy signals</code></td><td>none</td></tr></tbody></table></div>
+<p>These are the fields of <a href="../70-trading/costs.html">Configure fees, spread, slippage and margin</a>, by their command-line names (<code>--fee</code> is <code>takerFee</code>). Bars are not cut by time: to run a part, cut the file.</p>
+<p>An order that costs more than the balance is refused, so a strategy that trades one BTC at a price near 75000 does nothing with the default balance. The summary then says so:</p>
+<pre data-lang=""><code>trades        0 (0 won, 0 lost, 0 even)
+...
+note: no trades. An order that costs more than the balance is refused; check --balance against quantity times price.</code></pre>
+<p><strong>A signals file</strong> is CSV with the header <code>time_ms,side,entry,entry_price,stop,target,qty,max_bars,expiry_bars</code>. It replays recorded entries: on the close of the signal's bar it places the entry (<code>market</code> or <code>limit</code> at <code>entry_price</code>) with its stop-loss and take-profit. One trade at a time: a signal that arrives while a position or an entry order is open is skipped; the skipped signals are counted on stderr, by reason. <code>max_bars</code> closes the position that many bars after the entry fill; <code>expiry_bars</code> cancels an entry that has not filled after that many bars.</p>
+<h3 id="sweep">sweep<a class="anchor" href="#sweep" aria-label="Link to this section">#</a></h3>
+<pre data-lang="bash"><code class="language-bash">nxt sweep --bars crates/nxt-backtest/tests/fixtures/btcusdt-1h.csv --strategy sma-cross \
+  --grid fast=<span class="tk-n">5</span>:<span class="tk-n">20</span>:<span class="tk-n">5</span> --grid slow=<span class="tk-n">30</span>,<span class="tk-n">50</span>,<span class="tk-n">80</span> --param qty=<span class="tk-n">0.5</span> --balance <span class="tk-n">100000</span> \
+  --sort sharpe --top <span class="tk-n">5</span> --workers <span class="tk-n">4</span> --json sweep.json</code></pre>
+<pre data-lang=""><code>12 points, sorted by Sharpe ratio, highest first; top 5:
+rank  point       fast       slow  trades            net  return %  sharpe     pf     dd %
+   1      0          5         30      40    11978.13391     11.98    5.31   2.58     4.99
+   2      4         10         50      20   11202.452066     11.54    5.25   3.49     4.81
+   3      3         10         30      32   10629.274308     10.58    4.70   2.46     5.09
+   4      6         15         30      34     9562.52189      9.55    4.29   2.28     5.35
+   5      7         15         50      20     8087.613604      8.45    3.90   2.27     5.13
+wrote sweep.json</code></pre>
+<p>An axis is a list (<code>slow=30,50,80</code>) or a range <code>start:end:step</code> with the end included. <code>--sort</code> is <code>net</code> (default), <code>sharpe</code>, <code>pf</code> (profit factor) or <code>dd</code> (lowest drawdown first); <code>--top</code> is the number of rows printed (10). <code>--json</code> writes <strong>every</strong> row in grid order, whatever the sort and the number of workers. <code>--workers</code> defaults to one thread per core. The <code>point</code> column is the row's number in grid order (<a href="sweeps.html">Sweep parameters</a>).</p>
+<h3 id="compare">compare<a class="anchor" href="#compare" aria-label="Link to this section">#</a></h3>
+<pre data-lang="bash"><code class="language-bash">nxt compare --bars bars.csv --strategy signals --signals signals.csv \
+  --expected trades.csv --policy next-open</code></pre>
+<p>Runs the signals and checks the trades against the trades of another engine, field by field. The expected file has the header <code>entry_time_ms,side,entry_price,exit_time_ms,exit_price,exit_reason</code>. Equal trades print <code>equal: 3 trades match</code> and exit with 0. A difference prints the first ten and exits with 1:</p>
+<pre data-lang=""><code>different: 3 trades run, 3 expected, 2 differences
+  trade 1: entry_time: 3600000 != 7200000
+  trade 2: entry_time: 14400000 != 18000000</code></pre>
+<p>(That is the repository's hand-computed fixture, <code>crates/nxt-backtest/tests/fixtures/hand-*.csv</code>, run under <code>signal-close</code> instead of <code>next-open</code>: the entries are at a different bar.)</p>
+<h3 id="indicator">indicator<a class="anchor" href="#indicator" aria-label="Link to this section">#</a></h3>
+<pre data-lang="bash"><code class="language-bash">nxt indicator --bars crates/nxt-backtest/tests/fixtures/btcusdt-1h.csv --name rsi --param length=<span class="tk-n">14</span> --rows <span class="tk-n">3</span></code></pre>
+<pre data-lang=""><code>time_ms,rsi
+1797750000000,45.44229347461054
+1797753600000,46.567482060275246
+1797757200000,43.29924111838891</code></pre>
+<p><code>--name</code> is one of <code>sma</code>, <code>ema</code>, <code>wma</code>, <code>vwap</code>, <code>bb</code>, <code>ichimoku</code>, <code>supertrend</code>, <code>psar</code>, <code>donchian</code>, <code>keltner</code>, <code>pivots</code>, <code>vp</code>, <code>volume</code>, <code>rsi</code>, <code>macd</code>, <code>stoch</code>, <code>atr</code>, <code>adx</code>, <code>cci</code>, <code>obv</code>, <code>mfi</code>, <code>willr</code>. Parameters are set with <code>--param</code>. Without <code>--csv</code> it prints the last <code>--rows</code> rows (10 by default); with <code>--csv FILE</code> it writes every row, with an empty cell for a value that is not defined yet, and prints <code>rsi: 999 rows, columns rsi; wrote FILE</code>. A name that does not exist is refused with the list of names and exit code 2.</p>
+<h3 id="detect">detect<a class="anchor" href="#detect" aria-label="Link to this section">#</a></h3>
+<pre data-lang="bash"><code class="language-bash">nxt detect --bars crates/nxt-backtest/tests/fixtures/btcusdt-1h.csv --sensitivity <span class="tk-n">0.9</span> --json found.json</code></pre>
+<p>Finds drawing candidates, the same as <code>chart.detect</code> (<a href="../50-signals/detect.html">Find patterns in the bars</a>): <code>trend</code>, <code>channel</code>, <code>compression</code>, <code>swing</code> and <code>level</code> (all by default). <code>--sensitivity</code> goes from 0 to 1 (0.5 by default); higher finds more. <code>--kinds</code> takes a list, such as <code>--kinds trend,level</code>. It prints one line per candidate, best first, with its kind, label, score, number of pivots and the UTC time range:</p>
+<pre data-lang=""><code>6 candidates in 999 bars:
+  # kind         label                score  pivots  from (UTC)       to (UTC)        
+  1 swing        downswing             0.69       2  2026-11-08 20:00 2026-12-05 13:00
+  2 compression  descending triangle   0.63       9  2026-12-04 13:00 2026-12-19 21:00
+  3 level        support               0.48       9  2026-12-07 14:00 2026-12-20 09:00
+  4 level        resistance            0.46      13  2026-12-06 12:00 2026-12-20 09:00
+  5 level        support               0.42       7  2026-12-05 08:00 2026-12-20 09:00
+  6 trend_line   resistance            0.39       6  2026-12-04 13:00 2026-12-19 21:00</code></pre>
+<p><code>--json</code> writes <code>{ &quot;format&quot;: …, &quot;candidates&quot;: [{ kind, label, tool, score, log_scale, anchors, lines, pivots }] }</code>.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Strategy parameters in the wrong place.</strong> <code>--fast 10</code> is an unknown option (exit code 2). Write <code>--param fast=10</code>.</li><li><strong>No trades.</strong> Almost always the order is bigger than the balance. See the note the summary prints.</li><li><strong>An open trade.</strong> The summary says <code>open trade yes (left out of the trade metrics; use --close-at-end to close it)</code>. Add <code>--close-at-end</code> for a complete list of trades.</li><li><strong>Different results from a page.</strong> The page and <code>nxt</code> must have the same bars, strategy, parameters and settings. Compare <code>config</code> in the two reports first. Under the same ones, the JSON is identical byte for byte.</li><li><strong>Piping into <code>head</code>.</strong> <code>nxt</code> writes to standard output and does not catch a closed pipe: <code>nxt detect … | head -3</code> ends with a &quot;failed printing to stdout: Broken pipe&quot; panic message on standard error. Write to a file with <code>--json</code> or <code>--csv</code> instead.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="first-backtest.html">Run a backtest in ten lines</a></li><li><a href="reports.html">Produce JSON and HTML reports</a></li><li><a href="sweeps.html">Sweep parameters</a></li><li><a href="fill-policy.html">Choose how orders fill inside a bar</a></li><li><a href="../50-signals/detect.html">Find patterns in the bars</a></li></ul>
+<nav class="pager"><a class="prev" href="first-backtest.html">← Run a backtest in ten lines</a><a class="next" href="visual.html">See a backtest on the chart →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#options">Options</a></li><li class="l3"><a href="#backtest">backtest</a></li><li class="l3"><a href="#sweep">sweep</a></li><li class="l3"><a href="#compare">compare</a></li><li class="l3"><a href="#indicator">indicator</a></li><li class="l3"><a href="#detect">detect</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

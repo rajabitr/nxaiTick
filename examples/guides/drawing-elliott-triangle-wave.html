@@ -1,0 +1,13 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  const data = bars(Date.UTC(2026, 0, 10), 3_600_000, 400);
+  chart.setData(data, { interval: '1h' });
+  const at = (bar) => data[bar].time;   // the time of a bar, in milliseconds
+  chart.drawings.add('elliott_triangle_wave', [
+    { time: at(320), price: 88 }, { time: at(332), price: 100 }, { time: at(342), price: 92 },
+    { time: at(352), price: 98 }, { time: at(360), price: 94 }, { time: at(368), price: 96.5 },
+  ], { lineColor: '#f59e0b', textColor: '#f59e0b' });
+</script>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add a drawing tool to the core · nxaiTick</title>
+<meta name="description" content="How to add tool number 121 to crates/nxt-drawings: the tool itself, the tests it must join, and every table in the Rust core, the web host, the UI, the reference and the guides that names the tools. T">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec" open><summary>Internals</summary><ul><li><a href="index.html">All of internals</a></li><li><a href="add-a-tool.html" aria-current="page" class="current">Add a drawing tool to the core</a></li><li><a href="add-an-indicator.html">Add an indicator to the core</a></li><li><a href="contributing.html">Build, test and submit a change</a></li><li><a href="performance.html">Read the budgets and run the benchmarks</a></li><li><a href="architecture.html">Understand core, host and display list</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Internals</a></p>
+<h1 id="add-a-drawing-tool-to-the-core">Add a drawing tool to the core<a class="anchor" href="#add-a-drawing-tool-to-the-core" aria-label="Link to this section">#</a></h1>
+<p>How to add tool number 121 to <code>crates/nxt-drawings</code>: the tool itself, the tests it must join, and every table in the Rust core, the web host, the UI, the reference and the guides that names the tools. The example is a <strong>price target</strong>: a box from the first point to the second, a line through the target price to the edge of the plot, and the change in price and percent.</p>
+<p>This page is about changing the core. If you only want a drawing made of drawings that already exist, you do not need it: <a href="../40-drawings/custom-tool.html">Write your own drawing tool</a> shows how to do that from a page.</p>
+<p><strong>What I ran.</strong> I copied <code>crates/nxt-drawings</code> to a scratch folder outside the repository (with path dependencies on <code>nxt-protocol</code> and <code>nxt-patterns</code> of this repository), added the tool as below, and ran <code>cargo test</code> there. The nine generic tests of <code>tests/tools.rs</code> pass for the new tool and the two tests below pass. The rest of this page, the tables outside the crate, is read from the repository; I did not edit them, and I did not build the WebAssembly core with the new tool, so its size cost is not measured. Two things were off in the scratch copy, neither caused by the tool: <code>cargo clippy -- -D warnings</code> stops at <code>approx_constant</code> in <code>src/geom/spiral.rs</code> on the newest toolchain I had (the repository has its own toolchain file: use that one), and the test <code>the_detectors_candidates_become_drawings_as_they_are</code> reads a fixture by a path that does not exist in a copy.</p>
+<h2 id="how-a-tool-is-made">How a tool is made<a class="anchor" href="#how-a-tool-is-made" aria-label="Link to this section">#</a></h2>
+<p>A tool is a static <code>Tool</code> value in <code>crates/nxt-drawings/src/tools/</code>. It does not paint and does not hit-test: it turns its anchors into <strong>geometry</strong> (paths and text), and the engine paints, hit-tests, selects, drags, saves and undoes every tool the same way. So a new tool is a value with these fields:</p>
+<div class="table-wrap"><table><thead><tr><th>Field of <code>Tool</code></th><th>Meaning</th></tr></thead><tbody><tr><td><code>id</code></td><td>The number on the wire (<code>tools::id::*</code>). Unique and never reused.</td></tr><tr><td><code>name</code></td><td>The name in the host API and in saved JSON, lowercase with underscores. Unique.</td></tr><tr><td><code>count</code></td><td><code>Exactly(n)</code>, <code>AtLeast(n)</code> or <code>Stroke</code>: how many anchors, and so how the pointer draws it (a drag for the first two of <code>Exactly</code>, a double click or Enter to finish <code>AtLeast</code>, a freehand drag for <code>Stroke</code>).</td></tr><tr><td><code>screen</code></td><td><code>true</code> when the anchors are places on the plot, not times and prices (<code>anchored_text</code>, <code>anchored_note</code>).</td></tr><tr><td><code>props</code></td><td>The style keys it has (<code>PropKey</code>), in the order events and documents list them. A key not in the list is refused with <code>bad-property</code>.</td></tr><tr><td><code>defaults</code></td><td>A function that sets the tool's own defaults over <code>Style::default()</code>.</td></tr><tr><td><code>build</code></td><td>A function <code>fn(&amp;mut Build)</code>: reads the anchors in pixels (<code>b.at(i)</code>) and adds pieces to <code>b.g</code>.</td></tr><tr><td><code>handles</code>, <code>drag</code></td><td>Optional. By default a tool has one handle per anchor, and dragging a handle moves that anchor. A rectangle has eight (<code>rectangle_handles</code> and <code>rectangle_drag</code> in <code>shapes.rs</code>).</td></tr></tbody></table></div>
+<p><code>Build</code> gives you the drawing's style (<code>b.style()</code>, and <code>b.stroke()</code> built from the line style), the plot rectangle (<code>b.plot()</code>), the chart (<code>b.shape.chart</code>: to turn times into bars or read bars), text measuring and helpers for boxes of text (<code>text_box</code>, <code>format_box</code>, <code>own_text</code>). <code>b.g</code> takes <code>segment</code>, <code>polyline</code>, <code>rect</code>, <code>rounded</code>, <code>ellipse</code>, <code>arrow_head</code>, <code>text</code> and a path builder (<code>begin</code>, <code>move_to</code>, <code>line_to</code>, <code>quad_to</code>, <code>cubic_to</code>, <code>close</code>, <code>end</code>). Colors are <code>0xRRGGBBAA</code>. Float functions must come from <code>libm</code>, as in every core crate.</p>
+<h2 id="step-1-the-tool">Step 1: the tool<a class="anchor" href="#step-1-the-tool" aria-label="Link to this section">#</a></h2>
+<p>A new file, <code>crates/nxt-drawings/src/tools/target.rs</code>. (<code>measuring.rs</code> would be the natural home of a measuring tool; a file of its own keeps the example small.)</p>
+<pre data-lang="rust"><code class="language-rust"><span class="tk-c">//! A price target: the box from the first point to the second, a line through the target</span>
+<span class="tk-c">//! price to the right edge of the plot, and the change from the first price to the second.</span>
+
+<span class="tk-k">use</span> nxt_protocol::{Align, Baseline, PropKey};
+
+<span class="tk-k">use</span> super::{id, write_change, Build, Count, TextBox, Tool};
+<span class="tk-k">use</span> <span class="tk-k">crate</span>::geom::Rect;
+<span class="tk-k">use</span> <span class="tk-k">crate</span>::style::Style;
+
+<span class="tk-k">const</span> PROPS: [PropKey; <span class="tk-n">6</span>] = [
+    PropKey::LineColor,
+    PropKey::LineWidth,
+    PropKey::LineDash,
+    PropKey::FillColor,
+    PropKey::TextColor,
+    PropKey::FontSize,
+];
+
+<span class="tk-k">fn</span> defaults(style: &amp;<span class="tk-k">mut</span> Style) {
+    style.line_color = 0x10B9_81FF;
+    style.line_width = <span class="tk-n">1.0</span>;
+    style.fill_color = 0x10B9_8122;
+    style.text_color = 0x10B9_81FF;
+    style.font_size = <span class="tk-n">12.0</span>;
+}
+
+<span class="tk-k">fn</span> price_target(b: &amp;<span class="tk-k">mut</span> Build&lt;'_&gt;) {
+    <span class="tk-k">let</span> (p0, p1) = (b.at(<span class="tk-n">0</span>), b.at(<span class="tk-n">1</span>));
+    <span class="tk-k">let</span> r = Rect::spanning(p0, p1);
+    b.g.rect(r, b.style().fill_color, b.stroke());
+    <span class="tk-c">// The target line goes on to the edge of the plot.</span>
+    b.g.segment([p1[<span class="tk-n">0</span>], p1[<span class="tk-n">1</span>]], [b.plot().x1, p1[<span class="tk-n">1</span>]], b.stroke());
+    <span class="tk-k">let</span> anchors = &amp;b.shape.drawing.anchors;
+    <span class="tk-k">let</span> (Some(from), Some(to)) = (anchors.first().copied(), anchors.get(<span class="tk-n">1</span>).copied()) <span class="tk-k">else</span> {
+        <span class="tk-k">return</span>;
+    };
+    <span class="tk-k">let</span> style = b.style();
+    <span class="tk-k">let</span> tb = TextBox {
+        size: style.font_size <span class="tk-k">as</span> f32,
+        color: style.text_color,
+        background: <span class="tk-n">0</span>,
+        border: <span class="tk-n">0</span>,
+        pad: <span class="tk-n">2.0</span>,
+        radius: <span class="tk-n">0.0</span>,
+        align: Align::Left,
+    };
+    <span class="tk-k">let</span> (at, v) = <span class="tk-k">if</span> p1[<span class="tk-n">1</span>] &lt;= p0[<span class="tk-n">1</span>] {
+        ([r.x0 + <span class="tk-n">4.0</span>, r.y0 - <span class="tk-n">2.0</span>], Baseline::Bottom)
+    } <span class="tk-k">else</span> {
+        ([r.x0 + <span class="tk-n">4.0</span>, r.y1 + <span class="tk-n">2.0</span>], Baseline::Top)
+    };
+    b.format_box(at, Align::Left, v, tb, |out, chart, pane| {
+        write_change(out, chart, pane, from.price, to.price);
+    });
+}
+
+<span class="tk-k">pub</span>(super) <span class="tk-k">static</span> TOOLS: &amp;[Tool] = &amp;[Tool {
+    id: id::PRICE_TARGET,
+    name: <span class="tk-s">&quot;price_target&quot;</span>,
+    count: Count::Exactly(<span class="tk-n">2</span>),
+    screen: <span class="tk-k">false</span>,
+    props: &amp;PROPS,
+    defaults,
+    build: price_target,
+    handles: None,
+    drag: None,
+}];</code></pre>
+<p>Then three lines in <code>src/tools/mod.rs</code>:</p>
+<pre data-lang="rust"><code class="language-rust"><span class="tk-k">mod</span> target;                          <span class="tk-c">// with the other `mod` lines</span>
+<span class="tk-k">pub</span> <span class="tk-k">const</span> PRICE_TARGET: u32 = <span class="tk-n">121</span>;   <span class="tk-c">// in `pub mod id`, after FIXED_RANGE_VOLUME_PROFILE = 120</span>
+        .chain(target::TOOLS)        <span class="tk-c">// at the end of `all()`, which is ordered by number</span></code></pre>
+<p><code>tools::all()</code> is the only list the engine reads. <code>find</code>, <code>by_name</code>, the check of a tool number by the engine, and the JSON import and export all go through it.</p>
+<h2 id="step-2-the-tests">Step 2: the tests<a class="anchor" href="#step-2-the-tests" aria-label="Link to this section">#</a></h2>
+<p><code>crates/nxt-drawings/tests/tools.rs</code> runs a table of checks for <strong>every</strong> tool in <code>all()</code>: create by code with its defaults, create with the pointer, create with a finger, hit on its geometry and miss away from it, move every handle (and undo puts it back), drag by the body, and a JSON round trip. The new tool joins them by being in the list. One test counts the tools and needs the new numbers: in <code>there_are_91_tools_with_unique_numbers_and_names</code>, <code>86</code> becomes <code>87</code>, <code>91</code> becomes <code>92</code> (three times) and <code>ids[..86]</code> becomes <code>ids[..87]</code>. Set <code>NXT_TOOL=price_target</code> to run the table for one tool.</p>
+<p>The generic table cannot know what your tool should draw, so add a test of its own. <code>tests/target.rs</code> (the helpers <code>Rig</code> and <code>TestMeasure</code> are in <code>tests/common</code>; <code>m5_measuring.rs</code> is built the same way):</p>
+<pre data-lang="rust"><code class="language-rust"><span class="tk-c">//! The price target: its box and line, and the label with the change.</span>
+
+<span class="tk-k">mod</span> common;
+
+<span class="tk-k">use</span> common::{Rig, TestMeasure, MINUTE, T0};
+<span class="tk-k">use</span> nxt_drawings::geom::Piece;
+<span class="tk-k">use</span> nxt_drawings::tools::by_name;
+<span class="tk-k">use</span> nxt_protocol::{encode_add_drawing, Anchor, DrawingHeader};
+
+<span class="tk-k">const</span> ID: u32 = <span class="tk-n">7</span>;
+
+<span class="tk-k">fn</span> at(bar: i64, price: f64) -&gt; Anchor {
+    Anchor {
+        time_ms: T0 + bar * MINUTE,
+        price,
+    }
+}
+
+<span class="tk-k">fn</span> rig_with(from: Anchor, to: Anchor) -&gt; Rig {
+    <span class="tk-k">let</span> <span class="tk-k">mut</span> rig = Rig::new();
+    <span class="tk-k">let</span> tool = by_name(<span class="tk-s">&quot;price_target&quot;</span>).expect(<span class="tk-s">&quot;the tool is registered&quot;</span>);
+    rig.with(|b| {
+        encode_add_drawing(
+            b,
+            &amp;DrawingHeader {
+                id: ID,
+                tool: tool.id,
+                pane: <span class="tk-n">0</span>,
+                flags: <span class="tk-n">0</span>,
+                z: <span class="tk-n">0</span>,
+            },
+            &amp;[from, to],
+            &amp;[],
+        )
+    });
+    rig.engine
+        .hit_test(&amp;rig.chart, &amp;<span class="tk-k">mut</span> TestMeasure, [-<span class="tk-n">50.0</span>, -<span class="tk-n">50.0</span>]); <span class="tk-c">// builds the geometry</span>
+    rig
+}
+
+<span class="tk-k">fn</span> texts(rig: &amp;Rig) -&gt; Vec&lt;String&gt; {
+    <span class="tk-k">let</span> (g, range) = rig.engine.geometry(ID).expect(<span class="tk-s">&quot;built&quot;</span>);
+    g.pieces[range]
+        .iter()
+        .filter_map(|p| <span class="tk-k">match</span> p {
+            Piece::Text { text, .. } =&gt; Some(g.text_of(text).to_string()),
+            Piece::Path { .. } =&gt; None,
+        })
+        .collect()
+}
+
+#[test]
+<span class="tk-k">fn</span> it_draws_a_box_a_line_and_the_change() {
+    <span class="tk-k">let</span> rig = rig_with(at(<span class="tk-n">10</span>, <span class="tk-n">100.0</span>), at(<span class="tk-n">30</span>, <span class="tk-n">110.0</span>));
+    <span class="tk-k">let</span> (_, range) = rig.engine.geometry(ID).expect(<span class="tk-s">&quot;built&quot;</span>);
+    <span class="tk-c">// The box, the line to the edge of the plot, and one piece of text.</span>
+    assert_eq!(range.len(), <span class="tk-n">3</span>);
+    assert_eq!(texts(&amp;rig), vec![<span class="tk-s">&quot;+10.00 (+10.00%)&quot;</span>.to_string()]);
+}
+
+#[test]
+<span class="tk-k">fn</span> a_target_below_the_start_has_a_negative_change() {
+    <span class="tk-k">let</span> rig = rig_with(at(<span class="tk-n">10</span>, <span class="tk-n">100.0</span>), at(<span class="tk-n">30</span>, <span class="tk-n">90.0</span>));
+    assert_eq!(texts(&amp;rig), vec![<span class="tk-s">&quot;-10.00 (-10.00%)&quot;</span>.to_string()]);
+}</code></pre>
+<p>Both pass: the tool makes three pieces (box, line, text) and the label of a rise from 100 to 110 reads <code>+10.00 (+10.00%)</code>.</p>
+<p>Tests of other crates that name the tools:</p>
+<ul><li><code>crates/nxt-scene/tests/common/scenes.rs</code>: a golden scene for every tool. Add <code>tool_price_target = &quot;price_target&quot;</code> to the list at the end (a macro makes the scene) and a <code>Scene { name: &quot;tool_price_target&quot;, play: tool_price_target }</code> entry. A scene places the tool's anchors in a spread over the chart; if yours must be placed with meaning (a target above its start), add an arm to <code>scenes/m5_measuring.rs</code>, such as <code>&quot;price_target&quot; =&gt; Some(vec![at(18, 97.0), at(36, 101.0)])</code>.</li><li><code>crates/nxt-scene/tests/golden.rs</code>: the list of golden tests, one line per scene (<code>tool_price_target,</code>). Write the golden file with <code>NXT_BLESS=1 cargo test -p nxt-scene --test golden</code>, <strong>read the diff</strong> (it is a readable transcript of the frame), and set <code>NXT_PICTURES=&lt;folder&gt;</code> to write each frame as text that you can turn into an image and look at. The file in <code>tests/golden/</code> is the proof that the frame is right: do not bless what you have not looked at.</li><li><code>crates/nxt-bench/src/main.rs</code>: <code>m5_tool(id)</code> picks the M5 tools by number range for the many-drawings benchmarks (<code>71..=107</code> and <code>113..=120</code>). Extend it if the tool should be in them.</li><li><code>packages/tick/test/drawings.test.mjs</code> asserts that the host knows 86 tools; make it 87.</li></ul>
+<h2 id="step-3-the-tables-outside-the-crate">Step 3: the tables outside the crate<a class="anchor" href="#step-3-the-tables-outside-the-crate" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Where</th><th>What</th></tr></thead><tbody><tr><td><code>packages/tick/src/drawing-protocol.ts</code></td><td><code>TOOLS</code>: the string <code>'… 120 fixed_range_volume_profile'</code>; add <code>,121 price_target</code>. The host checks names with it before it sends a command. It is <strong>written by hand</strong>, not generated, so only a test tells you it is out of date. <code>SCREEN_TOOLS</code> lists the tools with screen anchors.</td></tr><tr><td><code>packages/tick-ui/src/tools.ts</code></td><td><code>TOOL_GROUPS</code>: the toolbar group the tool is in (a string of names for each group; here <code>measure</code>).</td></tr><tr><td><code>packages/tick-ui/src/icons.ts</code></td><td>The icon: an SVG path `d` in a 20 × 20 box, by tool name.</td></tr><tr><td><code>packages/tick-ui/src/locales/fa.ts</code>, <code>i18n.ts</code></td><td>The name shown in the tooltip, <code>'tool.price_target'</code>.</td></tr><tr><td><code>docs/reference/protocol.md</code></td><td>The table of tools in &quot;Drawings&quot;: number, name, anchors, <code>data</code> or <code>screen</code>, the property keys (here <code>1, 2, 3, 4, 5, 6</code>), and the counts in the text. A protocol change updates the code, this reference and the byte-exact tests together.</td></tr><tr><td><code>docs/plans/drawing-tools-catalog.md</code></td><td>The catalog: id, anchors, milestone.</td></tr><tr><td><code>docs/guides/40-drawings/tools/price_target.md</code> and <code>examples/guides/drawing-price-target.html</code></td><td>One guide for each tool, in the template of the others, with an example the guide checker runs. Also a row in the table of <code>docs/guides/40-drawings/overview.md</code> and its counts (91 names, 86 that draw).</td></tr><tr><td><code>examples/drawings/index.html</code></td><td>The page that places every tool, by group.</td></tr></tbody></table></div>
+<p>Search for the name of the last tool added (<code>ghost_feed</code> or <code>fixed_range_volume_profile</code>) to find them all. It is in about 20 files besides the generated <code>dist</code> of the packages.</p>
+<h2 id="step-4-size-and-speed">Step 4: size and speed<a class="anchor" href="#step-4-size-and-speed" aria-label="Link to this section">#</a></h2>
+<p>The core's budget is 256,000 bytes gzipped and 250,124 were used when I looked (see <a href="performance.html">Read the budgets and run the benchmarks</a>). A tool is small, but 5,876 bytes is all the room there is, for everything. <code>nxt-drawings</code> is built with <code>opt-level = &quot;s&quot;</code> for this reason (root <code>Cargo.toml</code>). After <code>pnpm run build</code>, run <code>node tools/size-check.mjs --files</code>, and look at <code>web_drawings</code> (limit 12,288, 11,538 used: the names table has 750 bytes of room). Run <code>pnpm run bench</code>: <code>frame_100k_pan_200_drawings</code> is where a slow <code>build</code> shows.</p>
+<h2 id="what-i-did-not-check">What I did not check<a class="anchor" href="#what-i-did-not-check" aria-label="Link to this section">#</a></h2>
+<ul><li>That the tool's picture looks right in a browser. The geometry is tested; it was not looked at.</li><li>The size of the WebAssembly core with the tool.</li><li>The host, UI, reference and guide steps. I read them from the repository and did not make those edits.</li><li>A tool with its own <code>handles</code> and <code>drag</code>. The example has none. Read <code>rectangle_handles</code> and <code>rectangle_drag</code>, and <code>channel_handles</code> in <code>lines.rs</code>, before you write one.</li></ul>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>A tool number is forever.</strong> Do not renumber, and do not reuse the number of a removed tool: recorded commands and signal payloads may hold it.</li><li><strong>Painting in <code>build</code>.</strong> There is none. Add pieces to <code>b.g</code>. The painter and the hit test see only the pieces.</li><li><strong>A property that has no key.</strong> A <code>PropKey</code> must exist in <code>nxt-protocol</code> and in the reference's table. A new kind of property is a protocol change.</li><li><strong><code>b.at(i)</code> past the end.</strong> It gives the last anchor. A tool that reads <code>drawing.anchors</code> by index should check them, as the example does with <code>let … else</code>.</li><li><strong>Forgetting a list the host reads.</strong> The core accepts the tool, the web host refuses its name (<code>TOOLS</code>), and the toolbar does not show it (<code>TOOL_GROUPS</code>).</li><li><strong>Sizing text by guess.</strong> Text is measured by the host: use <code>format_box</code> and <code>text_box</code>, which measure.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="../40-drawings/custom-tool.html">Write your own drawing tool</a></li><li><a href="../40-drawings/overview.html">How drawings work: anchors, handles, style</a></li><li><a href="performance.html">Read the budgets and run the benchmarks</a></li><li><a href="add-an-indicator.html">Add an indicator to the core</a></li></ul>
+<nav class="pager"><span></span><a class="next" href="add-an-indicator.html">Add an indicator to the core →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#how-a-tool-is-made">How a tool is made</a></li><li class="l2"><a href="#step-1-the-tool">Step 1: the tool</a></li><li class="l2"><a href="#step-2-the-tests">Step 2: the tests</a></li><li class="l2"><a href="#step-3-the-tables-outside-the-crate">Step 3: the tables outside the crate</a></li><li class="l2"><a href="#step-4-size-and-speed">Step 4: size and speed</a></li><li class="l2"><a href="#what-i-did-not-check">What I did not check</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

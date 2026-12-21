@@ -1,0 +1,9 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { acme } from './acme-adapter.js';
+  import { fakeAcme } from './acme-fake.js';
+  // With the real broker: acme({ apiKey: 'YOUR_KEY' }). The fake answers with no network.
+  const feed = acme({ apiKey: 'demo', ...fakeAcme() });
+  createChart(document.getElementById('chart'), { feed, symbol: 'EURUSD', interval: '5m' });
+</script>

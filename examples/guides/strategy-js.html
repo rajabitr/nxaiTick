@@ -1,0 +1,15 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { createSim } from '../../packages/tick/dist/sim.js';
+  import { bars } from './fake-network.js';
+  const history = bars(Date.UTC(2026, 0, 10), 3_600_000, 300), chart = createChart(document.getElementById('chart')), sim = createSim();
+  chart.setData(history, { interval: '1h' });
+  const breakout = ({ state, params, high, close, position, orders }) => {
+    const highs = (state.highs ??= []), n = Number(params.length);
+    if (highs.push(high) > n && !position.qty && !orders.length && close > Math.max(...highs.slice(-n - 1, -1)))
+      return [{ action: 'place', side: 'buy', qty: 50, stopLoss: close * 0.97, takeProfit: close * 1.05 }];
+  };
+  const report = await sim.backtest({ strategy: breakout, name: 'breakout', params: { length: 20 }, bars: history });
+  chart.trading.setTrades(report.trades); console.log(report.strategy.name, report.metrics.trades, report.metrics.net_profit);
+</script>

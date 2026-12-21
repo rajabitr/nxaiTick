@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Show the chart in React Native · nxaiTick</title>
+<meta name="description" content="&lt;NxaiChartView&gt; from @nxai/tick-react-native: the web chart in a WebView, with the props of &lt;NxaiChart&gt;.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec" open><summary>Platforms</summary><ul><li><a href="index.html">All of platforms</a></li><li><a href="migrate-from-tradingview-library.html">Move from the TradingView charting library</a></li><li><a href="desktop.html">Put the chart in a desktop app</a></li><li><a href="server-images.html">Render chart images on a server</a></li><li><a href="android.html">Run the chart on Android</a></li><li><a href="ios.html">Run the chart on iOS</a></li><li><a href="react-native.html" aria-current="page" class="current">Show the chart in React Native</a></li><li><a href="go.html">Use the core from Go</a></li><li><a href="kotlin.html">Use the core from Kotlin</a></li><li><a href="python.html">Use the core from Python</a></li><li><a href="swift.html">Use the core from Swift</a></li><li><a href="write-a-host.html">Write a host for a new platform</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Platforms</a></p>
+<h1 id="show-the-chart-in-react-native">Show the chart in React Native<a class="anchor" href="#show-the-chart-in-react-native" aria-label="Link to this section">#</a></h1>
+<p><code>&lt;NxaiChartView&gt;</code> from <code>@nxai/tick-react-native</code>: the web chart in a WebView, with the props of <code>&lt;NxaiChart&gt;</code>.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run">Example file: <code>examples/guides/react-native.tsx</code></p>
+<pre data-lang="tsx"><code class="language-tsx"><span class="tk-k">import</span> { useMemo } <span class="tk-k">from</span> <span class="tk-s">'react'</span>;
+<span class="tk-k">import</span> { binance } <span class="tk-k">from</span> <span class="tk-s">'@nxai/tick/feeds/binance'</span>;
+<span class="tk-k">import</span> { NxaiChartView } <span class="tk-k">from</span> <span class="tk-s">'@nxai/tick-react-native'</span>;
+
+<span class="tk-k">export</span> <span class="tk-k">default</span> <span class="tk-k">function</span> ChartScreen() {
+  <span class="tk-k">const</span> feed = useMemo(() =&gt; binance(), []);
+  <span class="tk-k">const</span> ema = useMemo(() =&gt; [{ id: <span class="tk-s">'ema'</span>, name: <span class="tk-s">'ema'</span>, params: { length: <span class="tk-n">50</span> } }], []);
+  <span class="tk-k">return</span> (
+    &lt;NxaiChartView style={{ flex: <span class="tk-n">1</span> }} feed={feed} symbol=<span class="tk-s">&quot;BTCUSDT&quot;</span> interval=<span class="tk-s">&quot;15m&quot;</span> theme=<span class="tk-s">&quot;dark&quot;</span> indicators={ema} /&gt;
+  );
+}</code></pre>
+<p><strong>This example is checked for API names only. It has not been run on a device or a simulator.</strong> The checker confirms that <code>NxaiChartView</code> is an export of <code>@nxai/tick-react-native</code>. The bridge is tested in Node (<code>packages/tick-react-native/test/</code>): the page side runs the real web host and core in a fake browser, the React Native side runs <code>RemoteChart</code> and the view with a stand-in WebView, and the messages between them are real JSON strings. The chart page was also driven over <code>postMessage</code> in a desktop browser (<code>examples/react-native/bridge-in-browser.html</code>). An Expo app is in <code>examples/react-native/expo/</code>, with instructions; it was not run for this guide.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>A chart of BTCUSDT fifteen-minute candles from Binance's public market data with a 50-bar EMA, filling the screen. The feed runs in React Native, where <code>fetch</code> and <code>WebSocket</code> exist; the chart runs in the WebView and asks for bars through the bridge.</p>
+<h2 id="install">Install<a class="anchor" href="#install" aria-label="Link to this section">#</a></h2>
+<ol><li>Build the packages from a clone (<a href="../00-start/install.html">Install the package</a>): <code>pnpm -r --filter './packages/*' build</code>. This also writes the chart page, <code>packages/tick-react-native/dist/page.js</code>.</li><li>Install <code>react-native-webview</code> in your app (<code>npx expo install react-native-webview</code> with Expo). It is not listed as a peer dependency of the package, so your package manager will not add it for you.</li><li>Make the packages reachable for Metro. The Expo example's <code>metro.config.js</code> maps <code>@nxai/tick</code>, <code>@nxai/tick-react</code> and <code>@nxai/tick-react-native</code> to the clone and turns on package <code>exports</code>.</li></ol>
+<h2 id="how-it-works">How it works<a class="anchor" href="#how-it-works" aria-label="Link to this section">#</a></h2>
+<ul><li>The view renders a <code>WebView</code> whose <code>source</code> is one HTML string: the web host of <code>@nxai/tick</code>, the page side of the bridge, and <code>nxt.wasm</code> as base64. It loads nothing from the network. The page is about 870 KiB (346 KiB gzipped); most of it is the core.</li><li>The props are diffed as in <a href="../00-start/first-chart-react.html">Mount a chart in React</a>; each change becomes one message. Messages leave in one batch per turn of the event loop. Each batch is versioned; the protocol is described in the package README.</li><li>Events come back only for the handler props you pass. Crosshair and range events of one batch are merged into the last one.</li><li>If the WebView loads the page again (its process was restarted, say), the view makes a new chart there with the current props.</li></ul>
+<h2 id="the-ref">The ref<a class="anchor" href="#the-ref" aria-label="Link to this section">#</a></h2>
+<p>The <code>ref</code> is a <code>RemoteChart</code>. It has the methods of the web chart that the bridge carries; those that return a value there return a promise here:</p>
+<p class="example-run">Example file: <code>examples/guides/react-native-ref.tsx</code></p>
+<pre data-lang="tsx"><code class="language-tsx"><span class="tk-k">import</span> { useRef } <span class="tk-k">from</span> <span class="tk-s">'react'</span>;
+<span class="tk-k">import</span> { Button, View } <span class="tk-k">from</span> <span class="tk-s">'react-native'</span>;
+<span class="tk-k">import</span> { NxaiChartView, type RemoteChart } <span class="tk-k">from</span> <span class="tk-s">'@nxai/tick-react-native'</span>;
+<span class="tk-k">import</span> { type Bar } <span class="tk-k">from</span> <span class="tk-s">'@nxai/tick'</span>;
+
+<span class="tk-k">export</span> <span class="tk-k">function</span> LevelsChart({ bars }: { bars: Bar[] }) {
+  <span class="tk-k">const</span> chart = useRef&lt;RemoteChart&gt;(<span class="tk-k">null</span>);
+  <span class="tk-k">const</span> addLine = <span class="tk-k">async</span> () =&gt; {
+    <span class="tk-k">const</span> last = bars[bars.length - <span class="tk-n">1</span>];
+    <span class="tk-k">const</span> id = <span class="tk-k">await</span> chart.current?.drawings.add(<span class="tk-s">'horizontal_line'</span>, [{ time: last.time, price: last.close }]);
+    console.log(<span class="tk-s">'drawing'</span>, id, <span class="tk-k">await</span> chart.current?.drawings.<span class="tk-k">export</span>());
+  };
+  <span class="tk-k">return</span> (
+    &lt;View style={{ flex: <span class="tk-n">1</span> }}&gt;
+      &lt;Button title=<span class="tk-s">&quot;line at the last close&quot;</span> onPress={addLine} /&gt;
+      &lt;NxaiChartView ref={chart} style={{ flex: <span class="tk-n">1</span> }} data={bars} onAlert={(alert) =&gt; console.log(alert)} /&gt;
+    &lt;/View&gt;
+  );
+}</code></pre>
+<p>A drawing handle cannot cross the bridge, so <code>drawings.add</code> resolves with the drawing's id, and <code>drawings.update</code>, <code>lock</code>, <code>hide</code>, <code>select</code> and <code>setAlert</code> take the id first. <code>addIndicator</code> and <code>addCompare</code> return a handle at once; its <code>id</code> is filled in when the page answers.</p>
+<h2 id="not-over-the-bridge">Not over the bridge<a class="anchor" href="#not-over-the-bridge" aria-label="Link to this section">#</a></h2>
+<p><code>registerIndicator</code> (a JavaScript indicator would have to run in the page), <code>detect</code>, the simulator of <code>@nxai/tick/sim</code>, the replay bar UI, and <code>onFrame</code>. Options that are functions or bytes (<code>wasm</code>, <code>detectWasm</code>, <code>onFrame</code>) are ignored: the page brings its own core.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li>Give the view a size: <code>style={{ flex: 1 }}</code> in a parent that has one, or a height.</li><li>Create the feed once (<code>useMemo</code>). A new feed object reloads the chart.</li><li>Large <code>data</code> arrays are copied into JSON for the bridge. For history that grows, prefer a feed: the chart then asks for pages as it needs them.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="../00-start/first-chart-react.html">Mount a chart in React</a></li><li><a href="../10-data/binance.html">Use a feed from Binance</a></li><li><a href="migrate-from-tradingview-library.html">Move from the TradingView charting library</a></li></ul>
+<nav class="pager"><a class="prev" href="ios.html">← Run the chart on iOS</a><a class="next" href="go.html">Use the core from Go →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#install">Install</a></li><li class="l2"><a href="#how-it-works">How it works</a></li><li class="l2"><a href="#the-ref">The ref</a></li><li class="l2"><a href="#not-over-the-bridge">Not over the bridge</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

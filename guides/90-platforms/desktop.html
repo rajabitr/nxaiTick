@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Put the chart in a desktop app · nxaiTick</title>
+<meta name="description" content="Four ways to run nxaiTick in a program for Windows, macOS or Linux, from the least work to the most. Only the C and Rust routes were run for this guide.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec" open><summary>Platforms</summary><ul><li><a href="index.html">All of platforms</a></li><li><a href="migrate-from-tradingview-library.html">Move from the TradingView charting library</a></li><li><a href="desktop.html" aria-current="page" class="current">Put the chart in a desktop app</a></li><li><a href="server-images.html">Render chart images on a server</a></li><li><a href="android.html">Run the chart on Android</a></li><li><a href="ios.html">Run the chart on iOS</a></li><li><a href="react-native.html">Show the chart in React Native</a></li><li><a href="go.html">Use the core from Go</a></li><li><a href="kotlin.html">Use the core from Kotlin</a></li><li><a href="python.html">Use the core from Python</a></li><li><a href="swift.html">Use the core from Swift</a></li><li><a href="write-a-host.html">Write a host for a new platform</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Platforms</a></p>
+<h1 id="put-the-chart-in-a-desktop-app">Put the chart in a desktop app<a class="anchor" href="#put-the-chart-in-a-desktop-app" aria-label="Link to this section">#</a></h1>
+<p>Four ways to run nxaiTick in a program for Windows, macOS or Linux, from the least work to the most. Only the C and Rust routes were run for this guide.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run">Example file: <code>examples/guides/desktop-c.c</code></p>
+<pre data-lang="c"><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include <span class="tk-s">&quot;nxaitick.h&quot;</span>
+
+<span class="tk-k">int</span> main(<span class="tk-k">void</span>) {
+    <span class="tk-k">uint32_t</span> chart = nxt_engine_new();
+    <span class="tk-c">/* Resize to 800 x 400 at a pixel ratio of 1: tag 1, 16 bytes of payload. */</span>
+    <span class="tk-k">static</span> <span class="tk-k">const</span> <span class="tk-k">uint8_t</span> resize[<span class="tk-n">24</span>] = {<span class="tk-n">1</span>, <span class="tk-n">0</span>, <span class="tk-n">0</span>, <span class="tk-n">0</span>, <span class="tk-n">16</span>, <span class="tk-n">0</span>, <span class="tk-n">0</span>, <span class="tk-n">0</span>, <span class="tk-n">0</span>, <span class="tk-n">0</span>, <span class="tk-n">72</span>, <span class="tk-n">68</span>, <span class="tk-n">0</span>, <span class="tk-n">0</span>, <span class="tk-n">200</span>, <span class="tk-n">67</span>, <span class="tk-n">0</span>, <span class="tk-n">0</span>, <span class="tk-n">128</span>, <span class="tk-n">63</span>, <span class="tk-n">0</span>, <span class="tk-n">0</span>, <span class="tk-n">0</span>, <span class="tk-n">0</span>};
+    memcpy(nxt_input_reserve(chart, <span class="tk-k">sizeof</span> resize), resize, <span class="tk-k">sizeof</span> resize);
+    nxt_input_submit(chart, <span class="tk-k">sizeof</span> resize);
+    nxt_render(chart);
+    printf(<span class="tk-s">&quot;%u bytes of display list, %u bytes of events\n&quot;</span>, nxt_display_len(chart), nxt_events_len(chart));
+    nxt_engine_free(chart);
+    <span class="tk-k">return</span> <span class="tk-n">0</span>;
+}</code></pre>
+<p>This is the whole of the native C route: create a chart, send it a <code>Resize</code> command, render, and read how big the answer is. I built the libraries with <code>cargo build --release -p nxt-abi</code>, compiled the program with <code>cc -I include desktop-c.c target/release/libnxt_abi.a -o desk</code>, and ran it on macOS (arm64). It printed:</p>
+<pre data-lang=""><code>136 bytes of display list, 0 bytes of events</code></pre>
+<p>The same numbers as the Python example of <a href="write-a-host.html">Write a host for a new platform</a>: the first frame of an 800 × 400 chart with no data. The 24 bytes of <code>resize</code> are a message: tag <code>1`, 16 bytes of payload, then three </code>f32` (800, 400, 1) and four zero bytes.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>A program that holds a chart and has its first display list. The display list is bytes that your program paints; this example does not paint. Linking on Linux and Windows is in <span class="repo-file">Native libraries and C headers</span>; only macOS was run.</p>
+<h2 id="which-route">Which route<a class="anchor" href="#which-route" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Route</th><th>What you write</th><th>Fonts and painting</th><th>Status here</th></tr></thead><tbody><tr><td>Electron or Tauri with the web chart</td><td>A window that loads the chart page</td><td>The browser's</td><td>Not run (neither is installed). The page itself is what the guide checker runs.</td></tr><tr><td>A native Rust program</td><td>A paint loop over <code>nxt-scene</code></td><td>You paint</td><td>The loop below was run; nothing was painted.</td></tr><tr><td>A native program in C, C++, Go, Swift or Kotlin</td><td>A paint loop over the C functions</td><td>You paint, or use a binding's painter</td><td>The C program above was run. Swift and Kotlin painters ran for <a href="server-images.html">Render chart images on a server</a>.</td></tr><tr><td>The command line</td><td><code>nxt</code>, for backtests only</td><td>None</td><td>Run, see <a href="../80-backtest/cli.html">Run backtests from the command line</a>.</td></tr></tbody></table></div>
+<h2 id="electron-or-tauri-the-web-chart-in-a-window">Electron or Tauri: the web chart in a window<a class="anchor" href="#electron-or-tauri-the-web-chart-in-a-window" aria-label="Link to this section">#</a></h2>
+<p>The shortest way to a desktop app is the web chart inside a window. Both frameworks show a web page: Electron with Chromium, Tauri with the system's web view. Whatever <a href="../00-start/first-chart-react.html">Mount a chart in React</a> or <a href="../00-start/install.html">Install the package</a> gives you in a browser, it gives you in the window.</p>
+<p>The one thing to arrange is how the page gets <code>nxt.wasm</code>. The chart fetches the file (<a href="../00-start/install.html">Install the package</a>: &quot;Opening the page from <code>file://</code> fails&quot;), so the window should load the page from an origin. Here is an Electron main process that does so with a custom <code>app://</code> protocol:</p>
+<p class="example-run">Example file: <code>examples/guides/desktop-electron.js</code></p>
+<pre data-lang="js"><code class="language-js"><span class="tk-c">// main.js of an Electron app. NOT RUN: Electron is not installed on the machine that wrote this guide.</span>
+<span class="tk-k">const</span> { app, BrowserWindow, protocol, net } = require(<span class="tk-s">'electron'</span>);
+<span class="tk-k">const</span> path = require(<span class="tk-s">'node:path'</span>);
+<span class="tk-k">const</span> { pathToFileURL } = require(<span class="tk-s">'node:url'</span>);
+
+protocol.registerSchemesAsPrivileged([{ scheme: <span class="tk-s">'app'</span>, privileges: { standard: <span class="tk-k">true</span>, secure: <span class="tk-k">true</span> } }]);
+app.whenReady().then(() =&gt; {
+  <span class="tk-c">// Serve the built folder (index.html, the bundle, nxt.wasm) from app://chart/ instead of file://.</span>
+  protocol.handle(<span class="tk-s">'app'</span>, (request) =&gt; net.fetch(pathToFileURL(path.join(__dirname, <span class="tk-s">'dist'</span>, <span class="tk-k">new</span> URL(request.url).pathname)).href));
+  <span class="tk-k">new</span> BrowserWindow({ width: <span class="tk-n">1100</span>, height: <span class="tk-n">700</span> }).loadURL(<span class="tk-s">'app://chart/index.html'</span>);
+});</code></pre>
+<p><strong>This was not run.</strong> I wrote it from Electron's documented <code>protocol.handle</code> and <code>net.fetch</code>, and could not check it against a running Electron. Treat it as the shape of the solution: serve the built <code>dist</code> folder from a scheme or from a local HTTP server, and give the chart the file by URL or bytes (the <code>wasm</code> option of <code>createChart</code>) if you serve it somewhere else.</p>
+<p>For Tauri, the same idea is <code>frontendDist</code> in <code>tauri.conf.json</code> pointing at the build of your page; Tauri serves it from its own origin. I did not try Tauri either.</p>
+<p>What a window gives you that a tab does not: your Node or Rust code can hold the feed and the keys, and pass data to the page. A broker adapter (<a href="../70-trading/broker-adapter.html">Connect a broker to the order lines</a>) or a data feed (<a href="../10-data/write-an-adapter.html">Write an adapter for your own broker</a>) is the same code in both.</p>
+<h2 id="a-native-rust-program">A native Rust program<a class="anchor" href="#a-native-rust-program" aria-label="Link to this section">#</a></h2>
+<p>For a program in Rust there is no need for the C layer: <code>nxt-scene</code> has the engine as a Rust type, and <code>nxt-protocol</code> has the command builders and the display list reader. (<code>nxt-abi</code> is the C layer over the same engine; its functions are ordinary Rust functions too, but they return raw pointers that you can read only with <code>unsafe</code>.) This crate, in a scratch folder with path dependencies on the two crates of this checkout, ran:</p>
+<p class="example-run">Example file: <code>examples/guides/desktop-native.rs</code></p>
+<pre data-lang="rust"><code class="language-rust"><span class="tk-k">use</span> nxt_protocol::{
+    decode_display_list, decode_events, encode_resize, encode_set_bars, encode_text_metrics, Bar,
+    DrawOp, Event, Status,
+};
+<span class="tk-k">use</span> nxt_scene::Engine;
+
+<span class="tk-k">fn</span> main() {
+    <span class="tk-k">let</span> bars: Vec&lt;Bar&gt; = (<span class="tk-n">0..120</span>)
+        .map(|i| {
+            <span class="tk-k">let</span> c = <span class="tk-n">100.0</span> + i <span class="tk-k">as</span> f64;
+            Bar {
+                time_ms: <span class="tk-n">1_767_225_600_000</span> + i * <span class="tk-n">60_000</span>,
+                open: c,
+                high: c + <span class="tk-n">1.0</span>,
+                low: c - <span class="tk-n">1.0</span>,
+                close: c + <span class="tk-n">0.5</span>,
+                volume: <span class="tk-n">10.0</span>,
+            }
+        })
+        .collect();
+    <span class="tk-k">let</span> <span class="tk-k">mut</span> commands = Vec::new();
+    encode_resize(&amp;<span class="tk-k">mut</span> commands, <span class="tk-n">800.0</span>, <span class="tk-n">400.0</span>, <span class="tk-n">1.0</span>);
+    encode_set_bars(&amp;<span class="tk-k">mut</span> commands, <span class="tk-n">2</span>, <span class="tk-n">60_000</span>, &amp;bars);
+
+    <span class="tk-k">let</span> <span class="tk-k">mut</span> engine = Engine::new();
+    assert_eq!(engine.submit(&amp;commands), Status::Ok);
+    <span class="tk-c">// The paint loop: render, answer every MeasureText with the width in your font, render again.</span>
+    <span class="tk-k">for</span> pass <span class="tk-k">in</span> <span class="tk-n">1</span>..=<span class="tk-n">2</span> {
+        <span class="tk-k">let</span> frame = engine.render().to_vec();
+        <span class="tk-k">let</span> ops = decode_display_list(&amp;frame).unwrap();
+        <span class="tk-k">let</span> events = decode_events(engine.events_bytes()).unwrap();
+        println!(
+            <span class="tk-s">&quot;pass {pass}: {} bytes, {} operations, {} events&quot;</span>,
+            frame.len(),
+            ops.len(),
+            events.len()
+        );
+        <span class="tk-k">let</span> <span class="tk-k">mut</span> answers = Vec::new();
+        <span class="tk-k">for</span> event <span class="tk-k">in</span> events {
+            <span class="tk-k">if</span> <span class="tk-k">let</span> Event::MeasureText { font, size, text } = event {
+                <span class="tk-k">let</span> width = text.chars().count() <span class="tk-k">as</span> f32 * size * <span class="tk-n">7.0</span> / <span class="tk-n">12.0</span>; <span class="tk-c">// your font's measure goes here</span>
+                encode_text_metrics(&amp;<span class="tk-k">mut</span> answers, font, size, width, &amp;text);
+            }
+        }
+        <span class="tk-k">if</span> answers.is_empty() {
+            <span class="tk-k">let</span> texts = ops
+                .iter()
+                .filter(|op| matches!(op, DrawOp::Text { .. }))
+                .count();
+            println!(<span class="tk-s">&quot;done: {texts} texts to draw&quot;</span>);
+            break;
+        }
+        assert_eq!(engine.submit(&amp;answers), Status::Ok);
+    }
+}</code></pre>
+<pre data-lang=""><code>pass 1: 7360 bytes, 38 operations, 26 events
+pass 2: 7360 bytes, 38 operations, 0 events
+done: 26 texts to draw</code></pre>
+<p>The first render asks, with 26 <code>MeasureText</code> events, how wide each text is; the program answers each with <code>encode_text_metrics</code> and renders again, and the second render has no questions left. That is the paint loop of <a href="write-a-host.html">Write a host for a new platform</a>. The width here is the stand-in of the conformance suite (7 × size / 12 per character); a real program measures with its font. It then has 38 operations to paint with whatever it has: a GPU library, a software canvas, a UI toolkit. Nothing is painted in this example, and I did not look for a Rust painter.</p>
+<h2 id="the-c-abi-from-another-language">The C ABI from another language<a class="anchor" href="#the-c-abi-from-another-language" aria-label="Link to this section">#</a></h2>
+<p>Any language with a C foreign function interface can call the ten functions. The repository has bindings that do it: <a href="go.html">Go</a>, <a href="python.html">Python</a>, <a href="swift.html">Swift</a> and <a href="kotlin.html">Kotlin</a>. Swift and Kotlin come with a painter; Python and Go do not paint (<a href="server-images.html">Render chart images on a server</a>).</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong><code>file://</code> in a window.</strong> The chart loads <code>nxt.wasm</code> by <code>fetch</code>. Serve the page from an origin.</li><li><strong>The display list is not a picture.</strong> The C and Rust routes give you operations to paint. Without a painter you have a chart that nobody can see.</li><li><strong>Text is yours to measure.</strong> If the width you answer is not the width you paint, labels overlap or have gaps.</li><li><strong>Shipping the libraries.</strong> On macOS a shared library has the absolute path of its build as its install name; give it a relative one before you ship it (<span class="repo-file">Native libraries and C headers</span>).</li><li><strong>Only macOS was run.</strong> Linux and Windows linking is as the header README says; nobody here built it.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="write-a-host.html">Write a host for a new platform</a></li><li><span class="repo-file">Native libraries and C headers</span></li><li><a href="server-images.html">Render chart images on a server</a></li><li><a href="react-native.html">Show the chart in React Native</a></li><li><a href="../00-start/install.html">Install the package</a></li></ul>
+<nav class="pager"><a class="prev" href="migrate-from-tradingview-library.html">← Move from the TradingView charting library</a><a class="next" href="server-images.html">Render chart images on a server →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#which-route">Which route</a></li><li class="l2"><a href="#electron-or-tauri-the-web-chart-in-a-window">Electron or Tauri: the web chart in a window</a></li><li class="l2"><a href="#a-native-rust-program">A native Rust program</a></li><li class="l2"><a href="#the-c-abi-from-another-language">The C ABI from another language</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

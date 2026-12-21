@@ -1,0 +1,9 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart')), history = bars(Date.UTC(2026, 0, 10), 3_600_000, 300);
+  chart.setData(history, { interval: '1h' });
+  chart.replay.start(history[200].time);
+  chart.values().then(([, , , closes]) => console.log(closes.length)); // 201 closes, not 300
+</script>

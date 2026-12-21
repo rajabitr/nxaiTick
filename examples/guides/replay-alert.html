@@ -1,0 +1,11 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart')), history = bars(Date.UTC(2026, 0, 10), 3_600_000, 300);
+  chart.setData(history, { interval: '1h' });
+  chart.drawings.add('horizontal_line', [{ time: history[200].time, price: history[200].close }]).setAlert({ repeat: 'every', label: 'line' });
+  chart.on('alert', (a) => console.log(a.label, a.direction, a.replayed, new Date(a.time).toISOString()));
+  chart.replay.start(history[200].time);
+  chart.replay.step(40); // the first bar only learns the side; later bars cross
+</script>

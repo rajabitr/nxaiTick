@@ -1,0 +1,10 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  const data = bars(Date.UTC(2026, 0, 10), 3_600_000, 400);
+  chart.setData(data, { interval: '1h' });
+  const at = (bar) => data[bar].time;   // the time of a bar, in milliseconds
+  chart.drawings.add('fib_timezone', [{ time: at(320), price: 95 }, { time: at(324), price: 92 }], { lineColor: '#2962ff' });
+</script>

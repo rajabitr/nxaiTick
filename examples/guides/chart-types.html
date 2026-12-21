@@ -1,0 +1,10 @@
+<select id="type"><option>candles</option><option>hollow-candles</option><option>bars</option><option>line</option><option>step-line</option><option>area</option><option>baseline</option><option>high-low</option><option>columns</option><option>heikin-ashi</option></select>
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  chart.setData(bars(Date.UTC(2026, 0, 10), 3_600_000, 400), { interval: '1h' });
+  chart.setType('heikin-ashi');
+  document.getElementById('type').addEventListener('change', (event) => chart.setType(event.target.value));
+</script>

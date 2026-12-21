@@ -1,0 +1,14 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  const data = bars(Date.UTC(2026, 0, 10), 3_600_000, 400);
+  chart.setData(data, { interval: '1h' });
+  const at = (bar) => data[bar].time;   // the time of a bar, in milliseconds
+  chart.drawings.setDefaults('trend_line', { lineColor: '#f59e0b', lineWidth: 3 });   // for the next ones
+  chart.drawings.add('trend_line', [{ time: at(330), price: 90 }, { time: at(390), price: 103 }]);
+  const levels = [{ ratio: 0, color: '#94a3b8' }, { ratio: 0.5, color: '#22c55e', label: 'Half' }, { ratio: 1, color: '#94a3b8' }];
+  const fib = chart.drawings.add('fib_retracement', [{ time: at(330), price: 88 }, { time: at(380), price: 100 }], { levels });
+  fib.update(null, { fillColor: 'rgba(34, 197, 94, 0.15)', showPrice: false });
+</script>

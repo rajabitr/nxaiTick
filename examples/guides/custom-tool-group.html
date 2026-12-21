@@ -1,0 +1,22 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  const data = bars(Date.UTC(2026, 0, 10), 3_600_000, 400), at = (bar) => data[bar].time;
+  chart.setData(data, { interval: '1h' });
+  // A "target box": a rectangle (the one the user edits), a line at its top and a label above it.
+  function targetBox([a, b]) {
+    const box = chart.drawings.add('rectangle', [a, b], { fillColor: '#10b98122', lineColor: '#10b981' });
+    const top = chart.drawings.add('horizontal_ray', [{ time: a.time, price: b.price }], { lineColor: '#10b981' }, { selectable: false });
+    const label = chart.drawings.add('note', [{ time: a.time, price: b.price }], { text: `target ${b.price}` }, { selectable: false });
+    const off = chart.on('drawing:changed', ({ id, anchors: [p, q] }) => {   // the box moved: the others follow
+      if (id !== box.id) return;
+      top.update([{ time: p.time, price: q.price }]);
+      label.update([{ time: p.time, price: q.price }], { text: `target ${q.price.toFixed(2)}` });
+    });
+    return { box, remove: () => { off(); [box, top, label].forEach((part) => part.remove()); } };
+  }
+  const group = targetBox([{ time: at(330), price: 88 }, { time: at(370), price: 98 }]);
+  group.box.update([{ time: at(330), price: 88 }, { time: at(370), price: 101.5 }]);   // stands in for a drag by the user
+</script>

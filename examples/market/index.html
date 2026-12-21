@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>nxaiTick: chart, depth of market and watchlist</title>
+  <style>
+    :root { color-scheme: dark; --bg: #0f131a; --panel: #141a24; --line: #252d3b; --fg: #d5dce6; --mute: #8a95a8; --acc: #3d7cf5; }
+    body.light { color-scheme: light; --bg: #f3f5f8; --panel: #fff; --line: #e0e4eb; --fg: #1b2230; --mute: #687287; --acc: #2563eb; }
+    html, body { height: 100%; margin: 0; }
+    body { display: flex; flex-direction: column; background: var(--bg); color: var(--fg); font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Tahoma, sans-serif; }
+    header { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
+    header h1 { font-size: 14px; margin: 0; font-weight: 650; }
+    header .sym { font-weight: 650; font-size: 14px; }
+    header .px { font-variant-numeric: tabular-nums; font-size: 14px; }
+    .grow { flex: 1; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--mute); font-size: 12px; }
+    .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--mute); }
+    .pill.live::before { background: #22ab94; box-shadow: 0 0 0 3px rgba(34, 171, 148, .2); }
+    .pill.offline::before { background: #f0b429; }
+    .pill.down::before { background: #f23645; }
+    header button { border: 1px solid var(--line); background: transparent; color: var(--fg); border-radius: 6px; padding: 4px 10px; font: inherit; cursor: pointer; }
+    header button:hover { border-color: var(--acc); }
+    main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(240px, 320px) 1fr minmax(240px, 290px); gap: 1px; background: var(--line); }
+    main > * { min-height: 0; min-width: 0; background: var(--panel); }
+    #chart { position: relative; }
+    nxt-watchlist, nxt-dom { height: 100%; }
+    @media (max-width: 760px) { main { display: flex; flex-direction: column; overflow: auto; } #chart { order: -1; flex: none; height: 52vh; } nxt-watchlist { flex: none; height: 300px; } nxt-dom { flex: none; height: 560px; } }
+    .toast { position: fixed; inset-block-end: 16px; inset-inline-start: 50%; transform: translateX(-50%); padding: 8px 14px; border-radius: 8px; background: #1a212d; color: #d5dce6; border: 1px solid #252d3b; box-shadow: 0 8px 28px rgba(0, 0, 0, .4); opacity: 0; transition: opacity .2s; pointer-events: none; font-variant-numeric: tabular-nums; }
+    .toast.on { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>nxaiTick</h1>
+    <span class="sym" id="sym">BTCUSDT</span>
+    <span class="px" id="px"></span>
+    <span class="grow"></span>
+    <span class="pill" id="state">Connecting…</span>
+    <button type="button" id="lang">فارسی</button>
+    <button type="button" id="theme">Light</button>
+  </header>
+  <main>
+    <nxt-watchlist id="wl"></nxt-watchlist>
+    <div id="chart"></div>
+    <nxt-dom id="dom" rows="16"></nxt-dom>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module">
+    import { createChart } from '../../packages/tick/dist/index.js';
+    import { binance } from '../../packages/tick/dist/feeds/binance.js';
+    import '../../packages/tick-ui/dist/depth.js';
+    import '../../packages/tick-ui/dist/watchlist.js';
+    import { setLocale } from '../../packages/tick-ui/dist/i18n.js';
+
+    const params = new URLSearchParams(location.search);
+    const offline = params.has('offline');
+    const REST = 'https://data-api.binance.vision/api/v3';
+    const WS = 'wss://data-stream.binance.vision/stream';
+    const SYMBOLS = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'BNBUSDT', 'XRPUSDT', 'DOGEUSDT', 'ADAUSDT'];
+    const $ = (id) => document.getElementById(id);
+    const wl = $('wl');
+    const dom = $('dom');
+    const state = $('state');
+    let symbol = params.get('symbol')?.toUpperCase() || 'BTCUSDT';
+    const history = {};
+
+    const setState = (text, kind) => {
+      state.textContent = text;
+      state.className = `pill ${kind}`;
+    };
+    let toastTimer;
+    const toast = (text) => {
+      $('toast').textContent = text;
+      $('toast').classList.add('on');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $('toast').classList.remove('on'), 2600);
+    };
+    const quote = (s, last, open) => {
+      const h = history[s];
+      if (h?.length) h[h.length - 1] = last;
+      return { symbol: s, last, open, history: h };
+    };
+    const showPrice = (s, last) => {
+      if (s === symbol) $('px').textContent = last.toLocaleString('en', { maximumFractionDigits: 8 });
+    };
+
+    // The order ticket a press on a level would open; here it only says what it would do.
+    dom.addEventListener('nxt-level', (e) => {
+      const { side, price } = e.detail;
+      toast(`Order ticket (demo): ${side === 'bid' ? 'buy' : 'sell'} ${symbol} limit at ${price}`);
+    });
+
+    let chart;
+    if (offline) {
+      // A short recording of the public streams, played in a loop: see sample.json.
+      const sample = await (await fetch('./sample.json')).json();
+      symbol = sample.symbol;
+      let onBar;
+      const bars = sample.klines.map(([time, open, high, low, close, volume]) => ({ time, open, high, low, close, volume }));
+      const feed = {
+        resolveSymbol: async (name) => ({ name, baseIntervals: ['1m'], pricePrecision: 2 }),
+        getBars: async ({ before, limit }) => {
+          const older = before === undefined ? bars : bars.filter((b) => b.time < before);
+          return { bars: older.slice(-limit), noMore: true };
+        },
+        subscribe: (_, onData) => ((onBar = onData), () => (onBar = undefined)),
+      };
+      chart = createChart($('chart'), { feed, symbol, interval: '1m', renderer: params.has('webgl') ? 'webgl' : 'canvas' });
+      Object.assign(history, structuredClone(sample.history));
+      wl.symbols = sample.quotes.map((q) => q[0]);
+      wl.setQuotes(sample.quotes.map(([s, last, open]) => quote(s, last, open)));
+      showPrice(symbol, sample.quotes.find((q) => q[0] === symbol)[1]);
+      setState(`Offline sample · ${sample.recorded.slice(0, 16).replace('T', ' ')} UTC`, 'offline');
+      let lastBar = bars.at(-1).time;
+      const play = () => {
+        dom.setBook(sample.book);
+        const start = performance.now();
+        let i = 0;
+        const step = () => {
+          const now = performance.now() - start;
+          for (; i < sample.tape.length && sample.tape[i][0] <= now; i++) {
+            const [, kind, a, b] = sample.tape[i];
+            if (kind === 'd') dom.updateBook({ bids: a, asks: b });
+            else if (kind === 't') {
+              wl.setQuotes([quote(a[0], a[1], a[2])]);
+              showPrice(a[0], a[1]);
+            } else if (a[0] >= lastBar) {
+              lastBar = a[0];
+              onBar?.({ time: a[0], open: a[1], high: a[2], low: a[3], close: a[4], volume: a[5] });
+            }
+          }
+          if (i < sample.tape.length) setTimeout(step, 20);
+          else setTimeout(play, 1000);
+        };
+        step();
+      };
+      play();
+      // ?stress: 50 extra book updates a second near the top of the book, to watch the ladder keep up.
+      if (params.has('stress')) {
+        setInterval(() => {
+          const best = dom.best;
+          if (best.bid === undefined || best.ask === undefined) return;
+          const k = Math.floor(Math.random() * 12);
+          const bid = Math.random() < 0.5;
+          const price = +(bid ? best.bid - k * 0.01 : best.ask + k * 0.01).toFixed(2);
+          const level = [[price, +(Math.random() * 3).toFixed(5)]];
+          dom.updateBook(bid ? { bids: level } : { asks: level });
+        }, 20);
+      }
+    } else {
+      chart = createChart($('chart'), { feed: binance(), symbol, interval: '1m', renderer: params.has('webgl') ? 'webgl' : 'canvas' });
+      chart.on('feedState', (s) => s !== 'live' && setState(s === 'reconnecting' ? 'Reconnecting…' : s, 'down'));
+      const getJson = async (path) => {
+        const r = await fetch(`${REST}${path}`);
+        if (!r.ok) throw new Error(`${r.status} ${path}`);
+        return r.json();
+      };
+      const loadQuotes = async (list) => {
+        const [tickers] = await Promise.all([
+          getJson(`/ticker/24hr?symbols=${encodeURIComponent(JSON.stringify(list))}`),
+          ...list.map(async (s) => (history[s] = (await getJson(`/klines?symbol=${s}&interval=1h&limit=24`)).map((k) => +k[4]))),
+        ]);
+        wl.setQuotes(tickers.map((x) => quote(x.symbol, +x.lastPrice, +x.openPrice)));
+      };
+      wl.symbols = SYMBOLS;
+      loadQuotes(SYMBOLS).catch((e) => toast(e.message));
+
+      // One connection: the miniTickers of the watchlist and the depth of the chart's symbol.
+      // The book follows Binance's recipe: buffer the diffs, take a snapshot, drop the diffs it
+      // already holds, then apply the rest in order; a gap in the update ids starts it again.
+      let ws;
+      let id = 0;
+      let book;
+      const send = (method, params) => ws?.readyState === 1 && ws.send(JSON.stringify({ method, params, id: ++id }));
+      const resync = async () => {
+        const want = symbol;
+        book = { buffer: [], last: 0, ready: false };
+        const snap = await getJson(`/depth?symbol=${want}&limit=1000`);
+        if (want !== symbol) return;
+        dom.setBook(snap);
+        book.last = snap.lastUpdateId;
+        for (const d of book.buffer.splice(0)) apply(d);
+        book.ready = true;
+      };
+      const apply = (d) => {
+        if (d.u <= book.last) return;
+        if (book.last && d.U > book.last + 1) return void resync();
+        book.last = d.u;
+        dom.updateBook({ bids: d.b, asks: d.a });
+      };
+      const connect = () => {
+        const streams = [...wl.symbols.map((s) => `${s.toLowerCase()}@miniTicker`), `${symbol.toLowerCase()}@depth@100ms`];
+        ws = new WebSocket(`${WS}?streams=${streams.join('/')}`);
+        ws.onopen = () => {
+          setState('Live · Binance', 'live');
+          resync().catch((e) => toast(e.message));
+        };
+        ws.onmessage = (m) => {
+          const { stream, data } = JSON.parse(m.data);
+          if (!stream) return;
+          if (stream.endsWith('@miniTicker')) {
+            wl.setQuotes([quote(data.s, +data.c, +data.o)]);
+            showPrice(data.s, +data.c);
+          } else if (stream === `${symbol.toLowerCase()}@depth@100ms`) {
+            if (book.ready) apply(data);
+            else book.buffer.push(data);
+          }
+        };
+        ws.onclose = () => {
+          setState('Reconnecting…', 'down');
+          setTimeout(connect, 2000);
+        };
+      };
+      connect();
+      wl.addEventListener('nxt-add', async ({ detail }) => {
+        try {
+          await loadQuotes([detail.symbol]);
+          send('SUBSCRIBE', [`${detail.symbol.toLowerCase()}@miniTicker`]);
+        } catch {
+          wl.removeSymbol(detail.symbol);
+          toast(`${detail.symbol} is not a Binance spot symbol`);
+        }
+      });
+      wl.addEventListener('nxt-remove', ({ detail }) => send('UNSUBSCRIBE', [`${detail.symbol.toLowerCase()}@miniTicker`]));
+      wl.addEventListener('nxt-symbol', async ({ detail }) => {
+        if (detail.symbol === symbol) return;
+        send('UNSUBSCRIBE', [`${symbol.toLowerCase()}@depth@100ms`]);
+        symbol = detail.symbol;
+        $('sym').textContent = symbol;
+        dom.removeAttribute('group');
+        dom.setBook({});
+        send('SUBSCRIBE', [`${symbol.toLowerCase()}@depth@100ms`]);
+        resync().catch((e) => toast(e.message));
+        await chart.setSymbol(symbol);
+      });
+    }
+
+    wl.selected = symbol;
+    $('sym').textContent = symbol;
+    window.chart = chart;
+    let light = params.has('light');
+    const theme = () => {
+      document.body.classList.toggle('light', light);
+      for (const el of [wl, dom]) el.setAttribute('theme', light ? 'light' : 'dark');
+      chart.setTheme(light ? 'light' : 'dark');
+      $('theme').textContent = light ? 'Dark' : 'Light';
+    };
+    theme();
+    $('theme').onclick = () => ((light = !light), theme());
+    let fa = params.get('lang') === 'fa';
+    const lang = async () => {
+      if (fa) await import('../../packages/tick-ui/dist/locales/fa.js');
+      await setLocale(fa ? 'fa' : 'en', { digits: fa ? 'native' : 'latin' });
+      $('lang').textContent = fa ? 'English' : 'فارسی';
+    };
+    if (fa) lang();
+    $('lang').onclick = () => ((fa = !fa), lang());
+  </script>
+</body>
+</html>

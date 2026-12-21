@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Write an adapter for your own broker · nxaiTick</title>
+<meta name="description" content="Make a feed for a broker that has a REST API for candles and a WebSocket for live ones, in about 60 lines.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec" open><summary>Data</summary><ul><li><a href="index.html">All of data</a></li><li><a href="udf.html">Connect a UDF-compatible server</a></li><li><a href="rest-websocket.html">Connect any REST + WebSocket API by URL templates</a></li><li><a href="binance.html">Connect Binance</a></li><li><a href="hyperliquid.html">Connect Hyperliquid</a></li><li><a href="symbols.html">Describe a symbol: tick size, session, timezone</a></li><li><a href="ticks-to-candles.html">Feed raw ticks and let the chart build candles</a></li><li><a href="reconnect.html">Handle disconnects and stale data</a></li><li><a href="csv-file.html">Load candles from a file</a></li><li><a href="history-paging.html">Load older history as the user scrolls</a></li><li><a href="timeframes.html">Switch and resample timeframes</a></li><li><a href="feed-interface.html">Understand the four feed functions</a></li><li><a href="write-an-adapter.html" aria-current="page" class="current">Write an adapter for your own broker</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Data</a></p>
+<h1 id="write-an-adapter-for-your-own-broker">Write an adapter for your own broker<a class="anchor" href="#write-an-adapter-for-your-own-broker" aria-label="Link to this section">#</a></h1>
+<p>Make a feed for a broker that has a REST API for candles and a WebSocket for live ones, in about 60 lines.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run"><a href="../../examples/guides/write-an-adapter.html">Run this example</a> <code>examples/guides/write-an-adapter.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { acme } <span class="tk-k">from</span> <span class="tk-s">'./acme-adapter.js'</span>;
+  <span class="tk-k">import</span> { fakeAcme } <span class="tk-k">from</span> <span class="tk-s">'./acme-fake.js'</span>;
+  <span class="tk-c">// With the real broker: acme({ apiKey: 'YOUR_KEY' }). The fake answers with no network.</span>
+  <span class="tk-k">const</span> feed = acme({ apiKey: <span class="tk-s">'demo'</span>, ...fakeAcme() });
+  createChart(document.getElementById(<span class="tk-s">'chart'</span>), { feed, symbol: <span class="tk-s">'EURUSD'</span>, interval: <span class="tk-s">'5m'</span> });
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p>The page creates a chart from <code>acme(...)</code>, an adapter for <strong>Acme, an imaginary broker</strong>. The fake network next to it answers like Acme would, so the page runs with no account. With a real broker you would write <code>acme({ apiKey: 'YOUR_KEY' })</code> and nothing else changes. The rest of this guide is the adapter.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>A chart of the last 500 five-minute EURUSD candles with five decimals, and a live candle that arrives over the socket.</p>
+<h2 id="the-broker">The broker<a class="anchor" href="#the-broker" aria-label="Link to this section">#</a></h2>
+<p>Acme's API, as the adapter assumes it:</p>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td><code>GET /v1/instruments/EURUSD</code></td><td><code>{ symbol, display, digits, granularities: ['M1','M5','H1','D'], dayStartHour }</code></td></tr><tr><td><code>GET /v1/candles?symbol=&amp;granularity=M5&amp;count=&amp;endTime=</code></td><td><code>{ candles: [{ ts, o, h, l, c, v }, ...], hasMore }</code>, oldest first. <code>ts</code> is the open time in <strong>seconds</strong>. <code>endTime</code> (seconds) is the newest candle wanted, included. At most 500 candles.</td></tr><tr><td><code>GET /v1/instruments?query=</code></td><td><code>[{ symbol, display }]</code></td></tr><tr><td>WebSocket</td><td>Send <code>{ op: 'subscribe', symbol, granularity }</code>. Messages <code>{ type: 'candle', symbol, ts, o, h, l, c, v }</code> carry the forming candle. Send <code>{ op: 'ping' }</code> every 20 seconds.</td></tr></tbody></table></div>
+<h2 id="the-adapter">The adapter<a class="anchor" href="#the-adapter" aria-label="Link to this section">#</a></h2>
+<p>The whole file is below. It is a function that returns an object with the four functions of <a href="feed-interface.html">a feed</a>. It takes <code>fetch</code> and <code>WebSocket</code> as options, which makes it testable.</p>
+<p class="example-run">Example file: <code>examples/guides/acme-adapter.js</code></p>
+<pre data-lang="js"><code class="language-js"><span class="tk-c">// An adapter for Acme, an imaginary broker with a REST API for candles and a WebSocket for live ones.</span>
+<span class="tk-c">// In your own project, import from '@nxai/tick/feeds/kit'. This path is the one inside a clone.</span>
+<span class="tk-k">import</span> { ReconnectingSocket, barOf, getJson } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/feeds/kit.js'</span>;
+
+<span class="tk-k">const</span> GRANULARITY = { <span class="tk-s">'1m'</span>: <span class="tk-s">'M1'</span>, <span class="tk-s">'5m'</span>: <span class="tk-s">'M5'</span>, <span class="tk-s">'1h'</span>: <span class="tk-s">'H1'</span>, <span class="tk-s">'1d'</span>: <span class="tk-s">'D'</span> }; <span class="tk-c">// chart name -&gt; Acme name</span>
+<span class="tk-k">const</span> CHART_NAME = Object.fromEntries(Object.entries(GRANULARITY).map(([chart, acme]) =&gt; [acme, chart]));
+<span class="tk-k">const</span> MOST = <span class="tk-n">500</span>; <span class="tk-c">// the most candles Acme returns for one request</span>
+
+<span class="tk-k">export</span> <span class="tk-k">function</span> acme({ apiKey, restUrl = <span class="tk-s">'https://api.acme-broker.example'</span>, streamUrl = <span class="tk-s">'wss://stream.acme-broker.example/v1'</span>, fetch = globalThis.fetch, WebSocket } = {}) {
+  <span class="tk-k">const</span> headers = { authorization: <span class="tk-s">`Bearer ${apiKey}`</span> };
+  <span class="tk-c">// Acme times are seconds; the chart wants milliseconds. barOf returns undefined for a bad row.</span>
+  <span class="tk-k">const</span> candle = (c) =&gt; barOf(c.ts * <span class="tk-n">1000</span>, c.o, c.h, c.l, c.c, c.v);
+
+  <span class="tk-k">return</span> {
+    <span class="tk-c">// 1. What is this symbol? Its name, its decimals and which intervals Acme can serve.</span>
+    <span class="tk-k">async</span> resolveSymbol(symbol) {
+      <span class="tk-k">const</span> info = <span class="tk-k">await</span> getJson(fetch, <span class="tk-s">'acme'</span>, <span class="tk-s">`${restUrl}/v1/instruments/${encodeURIComponent(symbol)}`</span>, { headers });
+      <span class="tk-k">return</span> {
+        name: info.symbol,
+        description: info.display,
+        pricePrecision: info.digits,
+        baseIntervals: info.granularities.map((g) =&gt; CHART_NAME[g]).filter(Boolean),
+        sessionStartSeconds: info.dayStartHour * <span class="tk-n">3600</span>,
+      };
+    },
+
+    <span class="tk-c">// 2. Give me bars. Without `before`, the newest. With it, only bars that open before it.</span>
+    <span class="tk-k">async</span> getBars({ symbol, interval, before, limit, signal }) {
+      <span class="tk-k">let</span> url = <span class="tk-s">`${restUrl}/v1/candles?symbol=${encodeURIComponent(symbol)}&amp;granularity=${GRANULARITY[interval]}&amp;count=${Math.min(limit, MOST)}`</span>;
+      <span class="tk-k">if</span> (before !== <span class="tk-k">undefined</span>) url += <span class="tk-s">`&amp;endTime=${Math.floor((before - 1) / 1000)}`</span>; <span class="tk-c">// Acme's endTime includes the candle at that second</span>
+      <span class="tk-k">const</span> body = <span class="tk-k">await</span> getJson(fetch, <span class="tk-s">'acme'</span>, url, { headers, signal });
+      <span class="tk-k">return</span> { bars: body.candles.map(candle).filter(Boolean), noMore: !body.hasMore };
+    },
+
+    <span class="tk-c">// 3. Tell me about every new or changed bar. Return a function that stops it.</span>
+    subscribe({ symbol, interval }, onData, onState) {
+      <span class="tk-k">const</span> socket = <span class="tk-k">new</span> ReconnectingSocket({
+        url: streamUrl,
+        WebSocket,
+        keepAlive: { message: JSON.stringify({ op: <span class="tk-s">'ping'</span> }), everyMs: <span class="tk-n">20_000</span> },
+        onOpen: (open) =&gt; open.send(JSON.stringify({ op: <span class="tk-s">'subscribe'</span>, symbol, granularity: GRANULARITY[interval] })),
+        onMessage(data) {
+          <span class="tk-k">let</span> message;
+          <span class="tk-k">try</span> { message = JSON.parse(String(data)); } <span class="tk-k">catch</span> { <span class="tk-k">return</span>; }
+          <span class="tk-k">if</span> (message.type !== <span class="tk-s">'candle'</span> || message.symbol !== symbol) <span class="tk-k">return</span>;
+          <span class="tk-k">const</span> bar = candle(message);
+          <span class="tk-k">if</span> (bar) onData(bar);
+        },
+        onState: (state) =&gt; onState?.(state === <span class="tk-s">'open'</span> ? <span class="tk-s">'live'</span> : <span class="tk-s">'reconnecting'</span>),
+      });
+      <span class="tk-k">return</span> () =&gt; socket.close();
+    },
+
+    <span class="tk-c">// 4. Optional: find symbols for a search box. The chart never calls it; you do.</span>
+    <span class="tk-k">async</span> searchSymbols(query) {
+      <span class="tk-k">const</span> found = <span class="tk-k">await</span> getJson(fetch, <span class="tk-s">'acme'</span>, <span class="tk-s">`${restUrl}/v1/instruments?query=${encodeURIComponent(query)}`</span>, { headers });
+      <span class="tk-k">return</span> found.map((entry) =&gt; ({ name: entry.symbol, description: entry.display, baseIntervals: [] }));
+    },
+  };
+}</code></pre>
+<p>Go through the four functions:</p>
+<p><strong>1. <code>resolveSymbol(symbol)</code>.</strong> Ask the broker about the symbol and answer with a <code>SymbolInfo</code>: its <code>name</code>, a <code>description</code>, the decimals in <code>pricePrecision</code>, and <code>baseIntervals</code>, the list of intervals the broker can deliver, <strong>in the chart's names</strong> (<code>'5m'</code>, not <code>'M5'</code>). The chart uses that list to choose the interval to ask for (<a href="feed-interface.html#the-base-interval">the base interval</a>). <code>sessionStartSeconds</code> says when the trading day starts. If the symbol does not exist, throw: the chart's <code>setSymbol</code> rejects with your message. More in <a href="symbols.html">Describe a symbol</a>.</p>
+<p><strong>2. <code>getBars({ symbol, interval, before, limit, signal })</code>.</strong> Answer with <code>{ bars, noMore }</code>. <code>interval</code> is one of your <code>baseIntervals</code>; map it to the broker's name. With no <code>before</code>, return the newest bars; with it, the newest bars that <strong>open before</strong> <code>before</code>. Acme's <code>endTime</code> includes the candle at that second, so the adapter sends <code>before - 1</code> millisecond, in seconds. <code>limit</code> is what the chart would like; the broker's cap (<code>MOST</code>) is lower, and a short answer is fine. Set <code>noMore</code> to <code>true</code> when the broker says there is nothing older. Pass <code>signal</code> to <code>fetch</code>. Convert times to <strong>milliseconds</strong>, and let <code>barOf</code> turn each row into a bar: it returns <code>undefined</code> for a row with a value that is not a number, which the adapter filters out.</p>
+<p><strong>3. <code>subscribe({ symbol, interval }, onData, onState)</code>.</strong> Open the stream, and return a function that closes it. Each time the broker sends the forming candle, call <code>onData(bar)</code> with the candle's <strong>open</strong> time. Report the connection through <code>onState</code>: <code>'live'</code> when it is open, <code>'reconnecting'</code> when it dropped. The adapter uses <code>ReconnectingSocket</code> from <code>@nxai/tick/feeds/kit</code>, which reconnects with delays of 1 second doubling to 30 seconds, replaces a connection that goes quiet, calls <code>onOpen</code> after every open (so the subscription is sent again), and sends the keep-alive. After a reconnect the chart fetches the bars that were missed through <code>getBars</code>; the adapter does not have to.</p>
+<p><strong>4. <code>searchSymbols(query)</code>.</strong> Optional. The chart never calls it. It is there for a search box in your page: <code>await feed.searchSymbols('EUR')</code>.</p>
+<h3 id="what-nxaitickfeedskit-gives-you">What <code>@nxai/tick/feeds/kit</code> gives you<a class="anchor" href="#what-nxaitickfeedskit-gives-you" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Export</th><th>Is</th></tr></thead><tbody><tr><td><code>getJson(fetch, label, url, init?)</code></td><td><code>fetch</code> plus the parsing. An HTTP error or a body that is not JSON throws an error that names the URL and the server's message.</td></tr><tr><td><code>barOf(time, open, high, low, close, volume)</code></td><td>A bar, or <code>undefined</code> if one of the values is not a finite number. Numbers in strings are fine.</td></tr><tr><td><code>ReconnectingSocket</code></td><td>The WebSocket that reconnects.</td></tr><tr><td><code>pollLive(timers, everyMs, newest, onData, onState?)</code></td><td>Live data for a broker with no stream: calls <code>newest</code> every <code>everyMs</code>.</td></tr><tr><td><code>FeedController</code></td><td>The chart's driver, usable without a chart.</td></tr></tbody></table></div>
+<h2 id="test-it-with-no-network">Test it with no network<a class="anchor" href="#test-it-with-no-network" aria-label="Link to this section">#</a></h2>
+<p>Because the adapter takes <code>fetch</code> and <code>WebSocket</code>, a test or a page can pass stand-ins. These two files are the stand-ins that every offline page in this chapter uses. <code>fakeNetwork</code> makes a <code>fetch</code> that answers from a function and a <code>WebSocket</code> that opens and delivers messages; <code>bars</code> makes made-up candles.</p>
+<p class="example-run">Example file: <code>examples/guides/fake-network.js</code></p>
+<pre data-lang="js"><code class="language-js"><span class="tk-c">// A stand-in for `fetch` and `WebSocket`, so that a page runs with no network.</span>
+<span class="tk-c">// `http(url, init)` answers a request with a value that becomes JSON. `stream(url)` lists</span>
+<span class="tk-c">// the messages a socket receives right after it opens.</span>
+<span class="tk-k">export</span> <span class="tk-k">function</span> fakeNetwork({ http, stream = () =&gt; [] }) {
+  <span class="tk-k">const</span> fetch = <span class="tk-k">async</span> (url, init) =&gt; ({ ok: <span class="tk-k">true</span>, status: <span class="tk-n">200</span>, text: <span class="tk-k">async</span> () =&gt; JSON.stringify(http(url, init)) });
+  <span class="tk-k">class</span> WebSocket {
+    readyState = <span class="tk-n">0</span>;
+    onopen = <span class="tk-k">null</span>;
+    onmessage = <span class="tk-k">null</span>;
+    onclose = <span class="tk-k">null</span>;
+    onerror = <span class="tk-k">null</span>;
+    constructor(url) {
+      setTimeout(() =&gt; {
+        <span class="tk-k">this</span>.readyState = <span class="tk-n">1</span>;
+        <span class="tk-k">this</span>.onopen?.({});
+        <span class="tk-k">for</span> (<span class="tk-k">const</span> message <span class="tk-k">of</span> stream(url)) <span class="tk-k">this</span>.onmessage?.({ data: JSON.stringify(message) });
+      }, <span class="tk-n">1</span>);
+    }
+    send() {}
+    close() { <span class="tk-k">this</span>.readyState = <span class="tk-n">3</span>; }
+  }
+  <span class="tk-k">return</span> { fetch, WebSocket };
+}
+
+<span class="tk-c">// Made-up market data: the newest `limit` bars of `stepMs` that open at or before `endMs`.</span>
+<span class="tk-k">export</span> <span class="tk-k">function</span> bars(endMs, stepMs, limit) {
+  <span class="tk-k">const</span> last = Math.floor(endMs / stepMs) * stepMs;
+  <span class="tk-k">return</span> Array.<span class="tk-k">from</span>({ length: limit }, (_, i) =&gt; {
+    <span class="tk-k">const</span> time = last - (limit - <span class="tk-n">1</span> - i) * stepMs;
+    <span class="tk-k">const</span> open = <span class="tk-n">100</span> + <span class="tk-n">10</span> * Math.sin(time / (stepMs * <span class="tk-n">40</span>)), close = open + <span class="tk-n">3</span> * Math.sin(time / stepMs);
+    <span class="tk-k">return</span> { time, open, high: Math.max(open, close) + <span class="tk-n">1</span>, low: Math.min(open, close) - <span class="tk-n">1</span>, close, volume: <span class="tk-n">1000</span> + (time / stepMs) % <span class="tk-n">500</span> };
+  });
+}</code></pre>
+<p>And the answers of the imaginary Acme:</p>
+<p class="example-run">Example file: <code>examples/guides/acme-fake.js</code></p>
+<pre data-lang="js"><code class="language-js"><span class="tk-c">// Acme's answers, made up, so that acme-adapter.js can run with no network.</span>
+<span class="tk-k">import</span> { bars, fakeNetwork } <span class="tk-k">from</span> <span class="tk-s">'./fake-network.js'</span>;
+
+<span class="tk-k">const</span> STEP = { M1: <span class="tk-n">60_000</span>, M5: <span class="tk-n">300_000</span>, H1: <span class="tk-n">3_600_000</span>, D: <span class="tk-n">86_400_000</span> };
+
+<span class="tk-k">export</span> <span class="tk-k">function</span> fakeAcme() {
+  <span class="tk-k">const</span> now = Date.now();
+  <span class="tk-k">return</span> fakeNetwork({
+    http: (url) =&gt; {
+      <span class="tk-k">if</span> (url.includes(<span class="tk-s">'/v1/instruments/'</span>)) {
+        <span class="tk-k">return</span> { symbol: <span class="tk-s">'EURUSD'</span>, display: <span class="tk-s">'Euro / US dollar'</span>, digits: <span class="tk-n">5</span>, granularities: [<span class="tk-s">'M1'</span>, <span class="tk-s">'M5'</span>, <span class="tk-s">'H1'</span>, <span class="tk-s">'D'</span>], dayStartHour: <span class="tk-n">17</span> };
+      }
+      <span class="tk-k">const</span> query = <span class="tk-k">new</span> URL(url).searchParams;
+      <span class="tk-k">const</span> end = query.has(<span class="tk-s">'endTime'</span>) ? Number(query.get(<span class="tk-s">'endTime'</span>)) * <span class="tk-n">1000</span> : now;
+      <span class="tk-k">const</span> list = bars(end, STEP[query.get(<span class="tk-s">'granularity'</span>)], Number(query.get(<span class="tk-s">'count'</span>)));
+      <span class="tk-k">return</span> { hasMore: <span class="tk-k">true</span>, candles: list.map((b) =&gt; ({ ts: b.time / <span class="tk-n">1000</span>, o: b.open, h: b.high, l: b.low, c: b.close, v: b.volume })) };
+    },
+    stream: () =&gt; [
+      { type: <span class="tk-s">'candle'</span>, symbol: <span class="tk-s">'EURUSD'</span>, granularity: <span class="tk-s">'M5'</span>, ts: (Math.floor(now / <span class="tk-n">300_000</span>) + <span class="tk-n">1</span>) * <span class="tk-n">300</span>, o: <span class="tk-n">103</span>, h: <span class="tk-n">106</span>, l: <span class="tk-n">102</span>, c: <span class="tk-n">105</span>, v: <span class="tk-n">40</span> },
+    ],
+  });
+}</code></pre>
+<p>The kit also exports <code>FeedController</code>, the object the chart uses to drive a feed. It needs no browser, so a test can give it a feed and a <code>sink</code> that records what the chart would be told. This guide does not show it; its options are documented in <code>packages/tick/src/controller.ts</code>.</p>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<p><code>acme(options)</code>, as written here:</p>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>apiKey</code></td><td>string</td><td>none</td><td>Sent as a bearer token.</td></tr><tr><td><code>restUrl</code></td><td>string</td><td>the broker's</td><td>REST host.</td></tr><tr><td><code>streamUrl</code></td><td>string</td><td>the broker's</td><td>WebSocket URL.</td></tr><tr><td><code>fetch</code>, <code>WebSocket</code></td><td>functions</td><td>the globals</td><td>Network functions to use instead.</td></tr></tbody></table></div>
+<p>Give your own adapter the same options, so that it can be tested and pointed at a staging server.</p>
+<h2 id="events">Events<a class="anchor" href="#events" aria-label="Link to this section">#</a></h2>
+<p>The chart reports <code>feedState</code> and <code>error</code> for any feed, as in <a href="reconnect.html">Handle disconnects and stale data</a>. The adapter does not emit events. It calls <code>onData</code> and <code>onState</code>.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Seconds.</strong> The most common mistake. Check the first bar: its <code>time</code> should have 13 digits.</li><li><strong>The open time, not the update time.</strong> A stream message often carries the time of the update. The chart needs the open time of the candle: it is how an update replaces the forming candle instead of adding a new one.</li><li><strong><code>getBars</code> ignoring <code>before</code>.</strong> The chart then loads the same bars again and again. A test that calls <code>getBars</code> with <code>before</code> set to the time of the oldest bar must get older bars, or <code>noMore: true</code>.</li><li><strong>Returning <code>noMore: true</code> early.</strong> A short answer does not mean the end: the broker's cap may be lower than <code>limit</code>. Say <code>noMore</code> only when the broker does.</li><li><strong>Sending a base interval the broker lacks.</strong> <code>baseIntervals</code> is a promise. If it lists <code>'1m'</code>, <code>getBars</code> and <code>subscribe</code> must work with <code>'1m'</code>.</li><li><strong>Throwing from <code>subscribe</code>.</strong> Return the stop function even when the connection fails. Report the failure with <code>onState('reconnecting')</code>.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="feed-interface.html">Understand the four feed functions</a></li><li><a href="rest-websocket.html">Connect any REST + WebSocket API by URL templates</a></li><li><a href="symbols.html">Describe a symbol: tick size, session, timezone</a></li><li><a href="reconnect.html">Handle disconnects and stale data</a></li></ul>
+<nav class="pager"><a class="prev" href="feed-interface.html">← Understand the four feed functions</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#the-broker">The broker</a></li><li class="l2"><a href="#the-adapter">The adapter</a></li><li class="l3"><a href="#what-nxaitickfeedskit-gives-you">What @nxai/tick/feeds/kit gives you</a></li><li class="l2"><a href="#test-it-with-no-network">Test it with no network</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#events">Events</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

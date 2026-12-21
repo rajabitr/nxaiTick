@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run a backtest in ten lines · nxaiTick</title>
+<meta name="description" content="Run a built-in strategy over the bars of a chart and put its trades on the chart.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec" open><summary>Backtest</summary><ul><li><a href="index.html">All of backtest</a></li><li><a href="strategies.html">Choose a built-in strategy</a></li><li><a href="fill-policy.html">Choose how orders fill inside a bar</a></li><li><a href="reports.html">Produce JSON and HTML reports</a></li><li><a href="metrics.html">Read every metric and how it is computed</a></li><li><a href="signal-list.html">Replay recorded signals against history</a></li><li><a href="first-backtest.html" aria-current="page" class="current">Run a backtest in ten lines</a></li><li><a href="cli.html">Run backtests from the command line</a></li><li><a href="visual.html">See a backtest on the chart</a></li><li><a href="sweeps.html">Sweep parameters</a></li><li><a href="multi-timeframe.html">Use several timeframes and symbols</a></li><li><a href="strategy-js.html">Write a strategy in JavaScript</a></li><li><a href="strategy-rust.html">Write a strategy in Rust</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Backtest</a></p>
+<h1 id="run-a-backtest-in-ten-lines">Run a backtest in ten lines<a class="anchor" href="#run-a-backtest-in-ten-lines" aria-label="Link to this section">#</a></h1>
+<p>Run a built-in strategy over the bars of a chart and put its trades on the chart.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run"><a href="../../examples/guides/first-backtest.html">Run this example</a> <code>examples/guides/first-backtest.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { createSim } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/sim.js'</span>;
+  <span class="tk-k">import</span> { bars } <span class="tk-k">from</span> <span class="tk-s">'./fake-network.js'</span>;
+  <span class="tk-k">const</span> history = bars(Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">10</span>), <span class="tk-n">3_600_000</span>, <span class="tk-n">300</span>);
+  <span class="tk-k">const</span> chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>)), sim = createSim();
+  chart.setData(history, { interval: <span class="tk-s">'1h'</span> });
+  <span class="tk-k">const</span> report = <span class="tk-k">await</span> sim.backtest({
+    strategy: <span class="tk-s">'sma-cross'</span>, params: { fast: <span class="tk-n">5</span>, slow: <span class="tk-n">20</span>, qty: <span class="tk-n">50</span> }, bars: history, config: { closeAtEnd: <span class="tk-k">true</span> },
+  });
+  <span class="tk-k">const</span> { trades, net_profit, win_rate, max_drawdown } = report.metrics;
+  console.log({ trades, net_profit, win_rate, max_drawdown });
+  chart.trading.setTrades(report.trades);
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p>The page creates a chart and a simulator, runs the moving-average crossover (<code>sma-cross</code>) over the 300 bars of the chart, closes the position it still holds at the last close, and logs four of the metrics:</p>
+<pre data-lang=""><code>{
+  trades: 22,
+  net_profit: '1399.90269994',
+  win_rate: 0.4090909090909091,
+  max_drawdown: '304.7670128'
+}</code></pre>
+<p>It then draws the 22 trades on the chart.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>Candles with a pair of triangles for each trade: one at the entry, one at the exit, joined by a dashed line, in the profit color for a trade that won and the loss color for one that lost. Money values in a report (<code>net_profit</code>, <code>max_drawdown</code>) are strings with their exact decimals; ratios (<code>win_rate</code>) are numbers.</p>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<p><code>sim.backtest(options)</code> returns a promise of a report (<a href="reports.html">Produce JSON and HTML reports</a>). It runs on an engine of its own, so it never disturbs the paper broker of the same simulator (<a href="../70-trading/paper-broker.html">Trade on a simulated account</a>).</p>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>strategy</code></td><td>a name, or a function</td><td>none</td><td><code>'sma-cross'</code>, <code>'rsi-reversion'</code> or <code>'donchian'</code> (<a href="strategies.html">Choose a built-in strategy</a>), or a function (<a href="strategy-js.html">Write a strategy in JavaScript</a>).</td></tr><tr><td><code>params</code></td><td>object</td><td>none</td><td>The strategy's parameters. Numbers for a built-in strategy (a decimal string is exact).</td></tr><tr><td><code>name</code></td><td>string</td><td><code>'host'</code></td><td>The strategy's name in the report, for a function.</td></tr><tr><td><code>bars</code></td><td>bars</td><td>none</td><td>An array of <code>{ time, open, high, low, close, volume }</code>, or columns, the same as <code>chart.setData</code>. Times are milliseconds and strictly increase.</td></tr><tr><td><code>range</code></td><td><code>{ from, to }</code></td><td>all the bars</td><td>Run only the bars with <code>from ≤ time ≤ to</code>, both ends included.</td></tr><tr><td><code>config</code></td><td>object</td><td>the defaults</td><td>The account, costs and fill rules (<a href="../70-trading/costs.html">Configure fees, spread, slippage and margin</a>), plus the two below.</td></tr><tr><td><code>config.closeAtEnd</code></td><td>boolean</td><td><code>false</code></td><td>Close an open position at the last close, so that its trade counts.</td></tr><tr><td><code>config.periodsPerYear</code></td><td>whole number</td><td>the year divided by the spacing of the first two bars</td><td>The number of bars in a year, for the Sharpe and Sortino ratios. Hourly bars: 8760.</td></tr><tr><td><code>onProgress</code></td><td>function</td><td>none</td><td>Called with <code>{ requestId, done, total }</code>. A built-in strategy reports every 4096 bars, and at the end. The same events go to <code>sim.on('progress')</code>.</td></tr></tbody></table></div>
+<p><strong>How it decides.</strong> The strategy decides after a bar closes. It sees that bar and the bars before it, never a later one. The orders it places fill from the next bar on (see <a href="fill-policy.html">Choose how orders fill inside a bar</a>). So a run is not &quot;buy at the signal's close&quot; unless the fill policy says so.</p>
+<p><strong>Where it runs.</strong> A built-in strategy runs in a Web Worker, so the page stays responsive. A function runs in the page, because it is your code. Under Node, and when <code>workers</code> is 0, everything runs in the page.</p>
+<p><strong>Errors.</strong> The promise rejects with the engine's message: <code>unknown strategy &quot;bogus&quot;; use sma-cross, rsi-reversion, donchian or host</code>, <code>parameter fast (30) must be below slow (10)</code>, <code>unknown parameter &quot;foo&quot;; this strategy has fast, slow, qty</code>, or a message about the settings. A built-in strategy named <code>signals</code> exists in the command line only.</p>
+<h2 id="events">Events<a class="anchor" href="#events" aria-label="Link to this section">#</a></h2>
+<p><code>progress</code>, as above. The chart emits nothing: a backtest does not touch it until you call <code>chart.trading.setTrades(report.trades)</code>.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>A run with no trades.</strong> The order was bigger than the account. An order that costs more than the balance is refused when it would fill, so with a balance of 10000 and a price near 100, <code>qty: 200</code> trades nothing. Check <code>qty × price ÷ leverage</code> against <code>balance</code>.</li><li><strong>Trades missing at the end.</strong> The position still open at the last bar is not a trade yet: it is <code>report.open_trade</code>, and it is left out of <code>net_profit</code> and the win rate. Use <code>closeAtEnd: true</code>, or read <code>open_trade</code>.</li><li><strong>Metrics that do not agree with the final equity.</strong> <code>net_profit</code> sums closed trades. <code>final_equity</code> includes the open position at the last close. They differ by the open trade's result, and by nothing when <code>closeAtEnd</code> is on and the broker is flat (<a href="metrics.html">Read every metric and how it is computed</a>).</li><li><strong>Numbers as strings.</strong> <code>net_profit</code>, <code>final_equity</code> and every other money value is a string. Wrap it in <code>Number(...)</code> to calculate, or keep it as is to print the exact value.</li><li><strong>Bars out of order.</strong> Times must strictly increase. A bar with <code>low</code> above <code>open</code> is refused with <code>bad payload</code>.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="strategies.html">Choose a built-in strategy</a></li><li><a href="strategy-js.html">Write a strategy in JavaScript</a></li><li><a href="metrics.html">Read every metric and how it is computed</a></li><li><a href="visual.html">See a backtest on the chart</a></li><li><a href="cli.html">Run backtests from the command line</a></li></ul>
+<nav class="pager"><a class="prev" href="signal-list.html">← Replay recorded signals against history</a><a class="next" href="cli.html">Run backtests from the command line →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#events">Events</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

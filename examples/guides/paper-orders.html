@@ -1,0 +1,24 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { connectSim, createSim } from '../../packages/tick/dist/sim.js';
+  import { bars } from './fake-network.js';
+  const history = bars(Date.UTC(2026, 0, 10), 3_600_000, 300).slice(0, 250), last = history.at(-1);
+  const chart = createChart(document.getElementById('chart')), sim = createSim();
+  chart.setData(history, { interval: '1h' });
+  sim.on('order', (o) => console.log('order', o.id, o.type, o.role, o.status, o.cancelReason));
+  sim.on('fill', (f) => console.log('fill', f.role, f.side, f.qty, f.price, f.fee));
+  sim.on('rejected', (r) => console.log('rejected', r.code, r.message));
+  await sim.configure({ balance: 10000, takerFee: 0.0004, makerFee: 0.0002 });
+  await sim.bars(history);
+  connectSim(chart, sim);
+  const limit = await sim.place({ side: 'buy', type: 'limit', qty: 10, price: last.close - 6, stopLoss: last.close - 12 });
+  await sim.modify(limit.id, { price: last.close - 4 });             // move it, as a dragged line does
+  await sim.place({ side: 'buy', type: 'limit', qty: 10, price: -1 }).catch((e) => console.log(e.message)); // refused
+  await sim.tick({ time: last.time + 60_000, price: last.close - 4 }); // a trade at the limit
+  await sim.tick({ time: last.time + 120_000, price: last.close - 3 });
+  console.log([...sim.orders.keys()], sim.position.qty, sim.position.stopLoss);
+  await sim.close();                                                   // a reduce-only market order
+  await sim.tick({ time: last.time + 180_000, price: last.close - 3 });
+  console.log(sim.position.qty, sim.account.realized, sim.account.fees);
+</script>

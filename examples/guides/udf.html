@@ -1,0 +1,18 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { udf } from '../../packages/tick/dist/feeds/udf.js';
+  import { bars, fakeNetwork } from './fake-network.js';
+  const HOUR = 3_600_000;
+  const { fetch } = fakeNetwork({
+    http: (url) => {
+      if (url.includes('/config')) return { supported_resolutions: ['60', 'D'] };
+      if (url.includes('/symbols')) return { name: 'AAPL', ticker: 'AAPL', description: 'Apple Inc.', pricescale: 100, supported_resolutions: ['60'] };
+      const to = Number(/to=(\d+)/.exec(url)[1]) * 1000, count = Number(/countback=(\d+)/.exec(url)[1]);
+      const list = bars(to, HOUR, count);
+      return { s: 'ok', t: list.map((b) => b.time / 1000), o: list.map((b) => b.open), h: list.map((b) => b.high), l: list.map((b) => b.low), c: list.map((b) => b.close), v: list.map((b) => b.volume) };
+    },
+  });
+  // pollMs: this offline page has no live data to poll for.
+  createChart(document.getElementById('chart'), { feed: udf({ baseUrl: 'https://udf.example.com', fetch, pollMs: 600_000 }), symbol: 'AAPL', interval: '1h' });
+</script>

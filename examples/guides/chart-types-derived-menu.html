@@ -1,0 +1,24 @@
+<select id="type"><option>renko</option><option>kagi</option><option>line-break</option><option>point-figure</option></select>
+<span id="count"></span> <span id="error"></span>
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  chart.setData(bars(Date.UTC(2026, 0, 10), 3_600_000, 400), { interval: '1h' });
+  const options = {
+    renko: { box: 2, wicks: true },
+    kagi: { reversal: { percent: 1 } },
+    'line-break': { lines: 3 },
+    'point-figure': { box: 1, reversal: 3 },
+  };
+  const show = (id, text) => { document.getElementById(id).textContent = text; };
+  function choose(type) {
+    try { chart.setType(type, options[type]); show('error', ''); }
+    catch (error) { return show('error', error.message); }   // a refused option changes nothing
+    chart.values().then(([open]) => show('count', `${open.length} elements`));
+  }
+  document.getElementById('type').addEventListener('change', (event) => choose(event.target.value));
+  choose('renko');
+  try { chart.setType('line-break', { lines: 11 }); } catch (error) { show('error', error.message); }
+</script>

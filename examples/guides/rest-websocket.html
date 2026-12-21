@@ -1,0 +1,20 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { restWs } from '../../packages/tick/dist/feeds/restws.js';
+  import { bars, fakeNetwork } from './fake-network.js';
+  const NOW = Date.now(), FIVE = 300_000;
+  const row = (b) => ({ t: b.time, o: b.open, h: b.high, l: b.low, c: b.close, v: b.volume });
+  const { fetch, WebSocket } = fakeNetwork({
+    http: (url) => ({ candles: bars(Number(/to=(\d+)/.exec(url)[1]), FIVE, Number(/limit=(\d+)/.exec(url)[1])).map(row) }),
+    stream: () => [{ candle: { t: (Math.floor(NOW / FIVE) + 1) * FIVE, o: 103, h: 106, l: 102, c: 105, v: 40 } }],
+  });
+  const feed = restWs({
+    historyUrl: 'https://api.example.com/candles?symbol={symbol}&interval={interval}&to={to}&limit={limit}',
+    streamUrl: 'wss://stream.example.com/{symbol}/{interval}',
+    message: ({ candle: k }) => ({ time: k.t, open: k.o, high: k.h, low: k.l, close: k.c, volume: k.v }),
+    intervals: ['5m'], fields: { time: 't', open: 'o', high: 'h', low: 'l', close: 'c', volume: 'v' }, rows: (body) => body.candles,
+    fetch, WebSocket,
+  });
+  createChart(document.getElementById('chart'), { feed, symbol: 'BTC-USD', interval: '5m' });
+</script>

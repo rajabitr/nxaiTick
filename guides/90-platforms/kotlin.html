@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use the core from Kotlin · nxaiTick</title>
+<meta name="description" content="nxaitick in bindings/kotlin: the native chart core and the backtester through the JDK's Foreign Function &amp; Memory API (Java 22 or later), and a painter on Java2D.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec" open><summary>Platforms</summary><ul><li><a href="index.html">All of platforms</a></li><li><a href="migrate-from-tradingview-library.html">Move from the TradingView charting library</a></li><li><a href="desktop.html">Put the chart in a desktop app</a></li><li><a href="server-images.html">Render chart images on a server</a></li><li><a href="android.html">Run the chart on Android</a></li><li><a href="ios.html">Run the chart on iOS</a></li><li><a href="react-native.html">Show the chart in React Native</a></li><li><a href="go.html">Use the core from Go</a></li><li><a href="kotlin.html" aria-current="page" class="current">Use the core from Kotlin</a></li><li><a href="python.html">Use the core from Python</a></li><li><a href="swift.html">Use the core from Swift</a></li><li><a href="write-a-host.html">Write a host for a new platform</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Platforms</a></p>
+<h1 id="use-the-core-from-kotlin">Use the core from Kotlin<a class="anchor" href="#use-the-core-from-kotlin" aria-label="Link to this section">#</a></h1>
+<p><code>nxaitick</code> in <code>bindings/kotlin</code>: the native chart core and the backtester through the JDK's Foreign Function &amp; Memory API (Java 22 or later), and a painter on Java2D.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run">Example file: <code>bindings/kotlin/src/samples/kotlin/Quickstart.kt</code></p>
+<pre data-lang="kotlin"><code class="language-kotlin"><span class="tk-k">import</span> nxaitick.Bar
+<span class="tk-k">import</span> nxaitick.Commands
+<span class="tk-k">import</span> nxaitick.DrawOp
+<span class="tk-k">import</span> nxaitick.Engine
+
+<span class="tk-k">fun</span> main() {
+    <span class="tk-k">val</span> bars = List(<span class="tk-n">120</span>) { Bar(<span class="tk-n">1767225600000</span> + it * 60_000L, <span class="tk-n">100.0</span> + it, <span class="tk-n">101.0</span> + it, <span class="tk-n">99.0</span> + it, <span class="tk-n">100.5</span> + it, <span class="tk-n">10.0</span>) }
+    Engine().use { chart -&gt;
+        chart.send(Commands().resize(800f, 400f).setSymbol(<span class="tk-s">&quot;DEMO&quot;</span>).setBars(bars, <span class="tk-n">60_000</span>).addIndicator(<span class="tk-n">1</span>, <span class="tk-n">14</span>, listOf(<span class="tk-n">14.0</span>)))
+        <span class="tk-k">val</span> frame = chart.frame() <span class="tk-c">// renders, answers MeasureText, renders again</span>
+        frame.ops().filterIsInstance&lt;DrawOp.Text&gt;().forEach { println(<span class="tk-s">&quot;text at ${it.x}, ${it.y}: ${it.text}&quot;</span>) }
+    }
+}</code></pre>
+<p><strong>The guide checker compares this block with the file; it does not run it.</strong> The file was built with Kotlin 2.5 and run on OpenJDK 27 on macOS (arm64), against the libraries built from this repository (<code>./build.sh quickstart</code>). The binding's tests (<code>./build.sh test</code>) play the <span class="repo-file">conformance suite</span> through the binding, paint a frame with Java2D, and compare a backtest report byte for byte with <code>nxt backtest --json</code>.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>One line per label of a chart with 120 one-minute bars and an RSI pane, such as <code>text at 750.0, 207.0: 100</code> for a price on the axis.</p>
+<h2 id="install">Install<a class="anchor" href="#install" aria-label="Link to this section">#</a></h2>
+<ol><li>Build the native libraries: <code>cargo build --release -p nxt-abi -p nxt-sim-abi</code> (<span class="repo-file">Native libraries and C headers</span>).</li><li>Build the jar: <code>cd bindings/kotlin &amp;&amp; ./build.sh</code> writes <code>build/nxaitick.jar</code>. In a Gradle or Maven project, add <code>src/main/kotlin</code> as a source folder instead; there is no Gradle build in the repository.</li><li>Set <code>NXAITICK_LIB_DIR</code> (or <code>-Dnxaitick.lib.dir</code>) to the folder of the libraries, and run <code>java</code> with <code>--enable-native-access=ALL-UNNAMED</code>.</li></ol>
+<p>The FFM API is not on Android; there the calls need JNI or JNA. See the <span class="repo-file">binding's README</span>.</p>
+<h2 id="draw-a-frame">Draw a frame<a class="anchor" href="#draw-a-frame" aria-label="Link to this section">#</a></h2>
+<p><code>Java2DPainter</code> keeps one image per layer, paints the operations of a display list on them, and measures text in the font it draws with (Menlo, or the JDK's monospaced font where Menlo is missing):</p>
+<pre data-lang="kotlin"><code class="language-kotlin"><span class="tk-k">val</span> painter = Java2DPainter(1000f, 520f, dpr = 2f)
+<span class="tk-k">val</span> frame = chart.frame(painter::measure)
+painter.paint(frame.display)
+painter.writePng(File(<span class="tk-s">&quot;chart.png&quot;</span>))   <span class="tk-c">// or painter.image() for a Swing component</span></code></pre>
+<p>A layer the frame keeps is not touched, so a frame that changed only the crosshair redraws only the top layer. <code>./build.sh sample</code> draws the BTCUSDT sample into <code>build/chart.png</code> this way.</p>
+<p><code>Commands</code> has a method for the common commands. For any other, pass the tag and payload of the <a href="../../reference/protocol.html">protocol reference</a>: <code>Commands().raw(0x0007)</code> is Fit. <a href="write-a-host.html">Write a host</a> explains input, text and painting.</p>
+<h2 id="run-a-backtest">Run a backtest<a class="anchor" href="#run-a-backtest" aria-label="Link to this section">#</a></h2>
+<pre data-lang="kotlin"><code class="language-kotlin"><span class="tk-k">val</span> report = Simulator().use { sim -&gt;
+    sim.backtest(readCsvBars(<span class="tk-s">&quot;btcusdt-1h.csv&quot;</span>), <span class="tk-s">&quot;sma-cross&quot;</span>, listOf(<span class="tk-s">&quot;fast&quot;</span> to <span class="tk-s">&quot;10&quot;</span>, <span class="tk-s">&quot;slow&quot;</span> to <span class="tk-s">&quot;30&quot;</span>, <span class="tk-s">&quot;qty&quot;</span> to <span class="tk-s">&quot;0.5&quot;</span>),
+        SimConfig(balance = <span class="tk-s">&quot;100000&quot;</span>, makerFee = <span class="tk-s">&quot;0.0002&quot;</span>, spread = <span class="tk-s">&quot;0.01&quot;</span>), closeAtEnd = <span class="tk-k">true</span>)
+}</code></pre>
+<p><code>report</code> is the canonical report JSON, the bytes <code>nxt backtest --json</code> writes for the same inputs.</p>
+<h2 id="check-the-binding">Check the binding<a class="anchor" href="#check-the-binding" aria-label="Link to this section">#</a></h2>
+<pre data-lang="sh"><code class="language-sh"><span class="tk-k">cd</span> bindings/kotlin
+./build.sh test</code></pre>
+<p>It runs the tests and then the conformance runner, which prints <code>15 cases passed, 0 skipped</code>. <code>java --enable-native-access=ALL-UNNAMED -cp build/nxaitick.jar nxaitick.ConformanceKt --features replay</code> skips the case that needs the pattern detector, for a core built without it.</p>
+<nav class="pager"><a class="prev" href="go.html">← Use the core from Go</a><a class="next" href="python.html">Use the core from Python →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#install">Install</a></li><li class="l2"><a href="#draw-a-frame">Draw a frame</a></li><li class="l2"><a href="#run-a-backtest">Run a backtest</a></li><li class="l2"><a href="#check-the-binding">Check the binding</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

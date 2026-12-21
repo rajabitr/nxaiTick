@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>See what a replay hides after the cursor · nxaiTick</title>
+<meta name="description" content="Know what the chart shows, computes and fires during a replay, so that a replay gives what live data would have given.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec" open><summary>Replay</summary><ul><li><a href="index.html">All of replay</a></li><li><a href="bar.html">Add a replay bar</a></li><li><a href="control.html">Control a replay by code</a></li><li><a href="sub-bar.html">Form candles from a lower timeframe</a></li><li><a href="with-trading.html">Practice trading during a replay</a></li><li><a href="hidden.html" aria-current="page" class="current">See what a replay hides after the cursor</a></li><li><a href="start.html">Start a replay from a chosen bar</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Replay</a></p>
+<h1 id="see-what-a-replay-hides-after-the-cursor">See what a replay hides after the cursor<a class="anchor" href="#see-what-a-replay-hides-after-the-cursor" aria-label="Link to this section">#</a></h1>
+<p>Know what the chart shows, computes and fires during a replay, so that a replay gives what live data would have given.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run"><a href="../../examples/guides/replay-hidden.html">Run this example</a> <code>examples/guides/replay-hidden.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { bars } <span class="tk-k">from</span> <span class="tk-s">'./fake-network.js'</span>;
+  <span class="tk-k">const</span> chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>)), history = bars(Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">10</span>), <span class="tk-n">3_600_000</span>, <span class="tk-n">300</span>);
+  chart.setData(history, { interval: <span class="tk-s">'1h'</span> });
+  chart.replay.start(history[<span class="tk-n">200</span>].time);
+  chart.values().then(([, , , closes]) =&gt; console.log(closes.length)); <span class="tk-c">// 201 closes, not 300</span>
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p>The page starts a replay at bar 200 of 300 and asks for the close of every bar. It gets 201 closes, not 300. After a step it would get 202.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>The console shows <code>201</code>. The chart draws up to the cursor; so does everything that reads it.</p>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<p>There are none: this is how a replay behaves. The rules, by what you look at:</p>
+<div class="table-wrap"><table><thead><tr><th>What</th><th>During a replay</th></tr></thead><tbody><tr><td>Candles, volume</td><td>Only the bars up to the cursor. A triangle on the time axis marks the cursor.</td></tr><tr><td>The price and time scales</td><td>Fit the bars shown.</td></tr><tr><td>Crosshair and readout</td><td>Never reach a bar after the cursor. The <code>crosshair</code> event's <code>index</code> is never past it.</td></tr><tr><td><code>chart.values()</code>, <code>handle.values()</code></td><td>Cut at the cursor: the last bar is the one at the cursor (<a href="../20-chart/crosshair.html">Read values under the crosshair</a>).</td></tr><tr><td>Indicators</td><td>Computed as with live data, bar by bar. The values at a bar are those a live chart would have had at that bar.</td></tr><tr><td>Tools that read bars (date range, ghost feed, volume profile, regression trend and the like)</td><td>Read only up to the cursor.</td></tr><tr><td>Drawings</td><td>Stay as they are. A drawing anchored after the cursor is still drawn: they are your marks, not data.</td></tr><tr><td>Signals (<a href="../50-signals/overlay.html">Draw strategy signals</a>)</td><td>A signal with a time after the cursor is hidden until the cursor reaches it.</td></tr><tr><td>Alerts</td><td>Fire as with live data when you step forward or play.</td></tr></tbody></table></div>
+<p><strong>Custom JavaScript indicators.</strong> Their values are drawn and read only up to the cursor, like any other source. To make a replay agree with live data, write <code>compute</code> so that the value at bar <code>i` uses only bars up to </code>i<code>(no</code>bars[i + 1]`, no &quot;highest of the whole series&quot;). Then the values at the cursor are what live would give. See <a href="../30-indicators/custom-js.html">Write a custom indicator in JavaScript</a>.</p>
+<p><strong>Alerts.</strong> Forward steps are live data:</p>
+<pre data-lang="js"><code class="language-js">chart.on(<span class="tk-s">'alert'</span>, ({ replayed, time, direction }) =&gt; { <span class="tk-c">/* replayed is true for a replay */</span> });</code></pre>
+<p>An alert that fires in a replay has <code>replayed: true</code>, so you can tell it from one fired by the feed. Replaying a range gives the same alerts as loading that range live. <code>back</code>, <code>seek</code> and <code>start</code> are loads: <strong>no alert fires</strong>, and every alert starts over, so the first price after the move only learns which side of the line it is on. In the example page, bar 200's close is on the line, so the first step learns the side and a later step crosses it:</p>
+<p class="example-run"><a href="../../examples/guides/replay-alert.html">Run this example</a> <code>examples/guides/replay-alert.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { bars } <span class="tk-k">from</span> <span class="tk-s">'./fake-network.js'</span>;
+  <span class="tk-k">const</span> chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>)), history = bars(Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">10</span>), <span class="tk-n">3_600_000</span>, <span class="tk-n">300</span>);
+  chart.setData(history, { interval: <span class="tk-s">'1h'</span> });
+  chart.drawings.add(<span class="tk-s">'horizontal_line'</span>, [{ time: history[<span class="tk-n">200</span>].time, price: history[<span class="tk-n">200</span>].close }]).setAlert({ repeat: <span class="tk-s">'every'</span>, label: <span class="tk-s">'line'</span> });
+  chart.on(<span class="tk-s">'alert'</span>, (a) =&gt; console.log(a.label, a.direction, a.replayed, <span class="tk-k">new</span> Date(a.time).toISOString()));
+  chart.replay.start(history[<span class="tk-n">200</span>].time);
+  chart.replay.step(<span class="tk-n">40</span>); <span class="tk-c">// the first bar only learns the side; later bars cross</span>
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p><strong>Live data during a replay.</strong> Bars and ticks that arrive from a feed go into the history and are not shown. <code>stop()</code> shows them. Indicators compute them then, and nothing fires.</p>
+<p><strong>Back.</strong> Stepping back shows the earlier state of the chart again, with the values of that time. An indicator may need up to 256 bars of work for that; the chart does it before the next frame.</p>
+<h2 id="by-code-and-by-pointer">By code and by pointer<a class="anchor" href="#by-code-and-by-pointer" aria-label="Link to this section">#</a></h2>
+<p>Nothing to call. Read the cursor with <code>chart.replay.state.cursor</code>.</p>
+<h2 id="events">Events<a class="anchor" href="#events" aria-label="Link to this section">#</a></h2>
+<p><code>alert</code> with <code>replayed</code>. <code>crosshair</code> never reports a bar after the cursor. <code>replay</code> reports the cursor.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Indicators that look ahead.</strong> A custom <code>compute</code> that reads the future gives values a live chart never had.</li><li><strong>Drawings in the future.</strong> They are visible. If that gives away what follows, hide them (<code>handle.hide()</code>) before the replay.</li><li><strong>Waiting for an alert on the first step.</strong> A step after a load only learns the side. An alert needs two prices.</li><li><strong>Reading values and expecting all bars.</strong> The answer stops at the cursor.</li><li><strong>Counting alerts from <code>seek</code>.</strong> Jumping over a crossing fires nothing.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="control.html">Control a replay by code</a></li><li><a href="../50-signals/alerts.html">Fire an event when price crosses a line</a></li><li><a href="../20-chart/crosshair.html">Read values under the crosshair</a></li><li><a href="../30-indicators/custom-js.html">Write a custom indicator in JavaScript</a></li></ul>
+<nav class="pager"><a class="prev" href="with-trading.html">← Practice trading during a replay</a><a class="next" href="start.html">Start a replay from a chosen bar →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#by-code-and-by-pointer">By code and by pointer</a></li><li class="l2"><a href="#events">Events</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

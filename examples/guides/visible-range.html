@@ -1,0 +1,13 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  const data = bars(Date.UTC(2026, 0, 10), 3_600_000, 400);
+  chart.setData(data, { interval: '1h' });
+  chart.setVisibleRange({ from: data[100].time, to: data[199].time }); // bars 100 to 199 fill the plot
+  chart.setCrosshair({ time: data[150].time });                        // the crosshair on bar 150
+  chart.scale('right').setRange({ from: 90, to: 110 });                // prices 90 to 110 fill the height
+  chart.setPrecision(1);                                               // one decimal in every price
+  chart.on('range', ({ firstIndex, lastIndex }) => console.log('bars', firstIndex, 'to', lastIndex));
+</script>

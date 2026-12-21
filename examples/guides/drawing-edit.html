@@ -1,0 +1,15 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  const data = bars(Date.UTC(2026, 0, 10), 3_600_000, 400);
+  chart.setData(data, { interval: '1h' });
+  const at = (bar) => data[bar].time;   // the time of a bar, in milliseconds
+  const a = chart.drawings.add('rectangle', [{ time: at(330), price: 88 }, { time: at(370), price: 98 }], { fillColor: '#0ea5e955' });
+  const b = chart.drawings.add('rectangle', [{ time: at(350), price: 90 }, { time: at(390), price: 100 }], { fillColor: '#f59e0b55' });
+  a.toFront();            // a is painted over b
+  b.lock();               // the user can no longer move, edit or delete b
+  a.select();             // a shows its handles
+  chart.drawings.remove(b.id);   // code can still remove a locked drawing
+</script>

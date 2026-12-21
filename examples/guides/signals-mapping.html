@@ -1,0 +1,15 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  const data = bars(Date.UTC(2026, 0, 10), 3_600_000, 400);
+  chart.setData(data, { interval: '1h' });
+  const at = (bar) => data[bar].time;   // the time of a bar, in milliseconds
+  chart.signals.setMap('breakout', [
+    { tool: 'trend_line', anchors: [0, 1] },
+    { tool: 'arrow_up', anchors: [{ point: 1, offset: 1 }], labelText: true, direction: 'long' },
+  ]);
+  const p = (bar, price) => ({ time: at(bar), price });
+  chart.signals.set([{ id: 1, type: 'breakout', direction: 'long', points: [p(350, 92), p(380, 98)], label: 'Long' }]);
+</script>

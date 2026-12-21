@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add an exponential moving average (EMA) · nxaiTick</title>
+<meta name="description" content="A line over the price that weights recent prices more than old ones.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../../20-chart/index.html">All of chart</a></li></ul></details><details class="sec" open><summary>Indicators</summary><ul><li><a href="../index.html">All of indicators</a></li><li><a href="../add-indicator.html">Add, configure and remove an indicator</a></li><li><a href="../read-values.html">Read indicator values by code</a></li><li><a href="../custom-js.html">Write a custom indicator in JavaScript</a></li><li><a href="../custom-rust.html">Write a custom indicator in Rust</a></li><li class="group"><span>list</span><ul><li><a href="sma.html">Add a simple moving average (SMA)</a></li><li><a href="volume.html">Add a volume pane</a></li><li><a href="vp.html">Add a volume profile</a></li><li><a href="wma.html">Add a weighted moving average (WMA)</a></li><li><a href="ema.html" aria-current="page" class="current">Add an exponential moving average (EMA)</a></li><li><a href="bb.html">Add Bollinger Bands</a></li><li><a href="donchian.html">Add Donchian Channels</a></li><li><a href="keltner.html">Add Keltner Channels</a></li><li><a href="macd.html">Add MACD</a></li><li><a href="obv.html">Add on-balance volume (OBV)</a></li><li><a href="psar.html">Add Parabolic SAR</a></li><li><a href="pivots.html">Add pivot points</a></li><li><a href="supertrend.html">Add SuperTrend</a></li><li><a href="adx.html">Add the ADX and directional indicators</a></li><li><a href="atr.html">Add the average true range (ATR)</a></li><li><a href="cci.html">Add the commodity channel index (CCI)</a></li><li><a href="ichimoku.html">Add the Ichimoku cloud</a></li><li><a href="mfi.html">Add the money flow index (MFI)</a></li><li><a href="rsi.html">Add the relative strength index (RSI)</a></li><li><a href="stoch.html">Add the stochastic oscillator</a></li><li><a href="stochrsi.html">Add the stochastic RSI</a></li><li><a href="vwap.html">Add the volume-weighted average price (VWAP)</a></li><li><a href="willr.html">Add Williams %R</a></li></ul></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../../examples/index.html">Example gallery</a></li><li><a href="../../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="../index.html">Indicators</a> / list</p>
+<h1 id="add-an-exponential-moving-average-ema">Add an exponential moving average (EMA)<a class="anchor" href="#add-an-exponential-moving-average-ema" aria-label="Link to this section">#</a></h1>
+<p>A line over the price that weights recent prices more than old ones.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run"><a href="../../../examples/guides/indicator-ema.html">Run this example</a> <code>examples/guides/indicator-ema.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { bars } <span class="tk-k">from</span> <span class="tk-s">'./fake-network.js'</span>;
+  <span class="tk-k">const</span> chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>));
+  chart.setData(bars(Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">10</span>), <span class="tk-n">3_600_000</span>, <span class="tk-n">400</span>), { interval: <span class="tk-s">'1h'</span> });
+  chart.addIndicator(<span class="tk-s">'ema'</span>, { length: <span class="tk-n">21</span> });
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p>The bars are made up in the page, so it runs offline. How to add, change and remove an indicator is in <a href="../add-indicator.html">Add, configure and remove an indicator</a>.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>A single line over the candles that follows the price more closely than a simple average of the same length.</p>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<p>Kind 2, name <code>'ema'</code>. Every input is optional. Left out, it takes its default.</p>
+<div class="table-wrap"><table><thead><tr><th>Input</th><th>Type</th><th>Default</th><th>Range</th><th>Meaning</th></tr></thead><tbody><tr><td><code>length</code></td><td>whole number</td><td><code>20</code></td><td>1 to 10000</td><td>The span of the average. It sets α = 2 / (length + 1).</td></tr><tr><td><code>source</code></td><td>choice</td><td><code>'close'</code></td><td><code>'close'</code>, <code>'open'</code>, <code>'high'</code>, <code>'low'</code>, <code>'hl2'</code>, <code>'hlc3'</code>, <code>'ohlc4'</code>, <code>'hlcc4'</code></td><td>The price the indicator reads: <code>close</code>, <code>open</code>, <code>high</code>, <code>low</code>, <code>hl2</code> (high + low) / 2, <code>hlc3</code> (high + low + close) / 3, <code>ohlc4</code> (open + high + low + close) / 4, or <code>hlcc4</code> (high + low + close + close) / 4.</td></tr><tr><td><code>seed</code></td><td>choice</td><td><code>'sma'</code></td><td><code>'sma'</code>, <code>'first'</code></td><td>How the first value is chosen: <code>sma</code> (the mean of the first <code>length</code> prices, the textbook start) or <code>first</code> (start from the first price, so there is a value on every bar).</td></tr></tbody></table></div>
+<p>All inputs at their defaults:</p>
+<pre data-lang="js"><code class="language-js">chart.addIndicator(<span class="tk-s">'ema'</span>, { length: <span class="tk-n">20</span>, source: <span class="tk-s">'close'</span>, seed: <span class="tk-s">'sma'</span> });</code></pre>
+<p>Parameters by position, in the order of the table: <code>chart.addIndicator('ema', [20, 'close', 'sma'])</code>. A choice is given by its name or by its index in the Range column. A value outside its range, a fraction where a whole number is needed, or a name that is not in the list is refused: see Events.</p>
+<p>It is drawn over the price, in the main pane, and shares the price scale of the candles. Pass <code>{ pane, side }</code> to put it somewhere else (<a href="../../20-chart/panes.html">Add, resize and remove panes</a>).</p>
+<h2 id="outputs">Outputs<a class="anchor" href="#outputs" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Plot</th><th>Drawn as</th><th>Meaning</th></tr></thead><tbody><tr><td><code>ema</code></td><td>line</td><td>The average.</td></tr></tbody></table></div>
+<p>The plot names, in order, are <code>ema</code>. Style one with <code>handle.style('ema', { color: '#f59e0b', width: 2 })</code>; a plot you hide with <code>{ hidden: true }</code> stays in the legend.</p>
+<h2 id="how-it-is-computed">How it is computed<a class="anchor" href="#how-it-is-computed" aria-label="Link to this section">#</a></h2>
+<p>EMA(t) = α · x(t) + (1 − α) · EMA(t−1), with α = 2 / (n + 1) and n = <code>length</code>.</p>
+<p>With <code>seed: 'sma'</code> the first EMA is the simple average of the first n prices and the formula takes over from the next bar. With <code>seed: 'first'</code> the first EMA is the first price.</p>
+<h2 id="warm-up-and-edge-cases">Warm-up and edge cases<a class="anchor" href="#warm-up-and-edge-cases" aria-label="Link to this section">#</a></h2>
+<p>Bars are counted from 0, the oldest bar of the series being bar 0.</p>
+<ul><li><code>seed: 'sma'</code>: the first value is on bar <code>length</code> − 1. <code>seed: 'first'</code>: on bar 0.</li><li>The two seeds converge after a few multiples of <code>length</code> bars; the early values differ.</li><li>It is computed over the bars on screen, after the chart builds the interval you show. After <code>setInterval</code> or <code>setData</code> it is computed again from the first bar; a live update of the last bar changes only that bar's value.</li></ul>
+<h2 id="events">Events<a class="anchor" href="#events" aria-label="Link to this section">#</a></h2>
+<p>None of its own. If the core refuses the inputs, the indicator is not added and the chart's <code>error</code> event fires with the <code>source</code> (the handle's <code>id</code>) and a <code>code</code>: 1 unknown name, 2 too many or unknown inputs, 3 not finite, 4 out of range, 5 not a whole number, 6 a combination that is not valid. See <a href="../../20-chart/events.html">Listen to chart events</a>.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li>Comparing with another platform and seeing small differences at the left edge: check its seed. The values agree once the seed has faded.</li><li>A very long <code>length</code> is slow to react: α is small.</li><li>A mistake in the inputs does not throw. Without an <code>error</code> handler the chart writes it to the console, and the handle does nothing.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="../add-indicator.html">Add, configure and remove an indicator</a></li><li><a href="sma.html">Simple moving average (SMA)</a></li><li><a href="macd.html">MACD</a></li><li><a href="../custom-js.html">Write a custom indicator in JavaScript</a></li></ul>
+<nav class="pager"><a class="prev" href="wma.html">← Add a weighted moving average (WMA)</a><a class="next" href="bb.html">Add Bollinger Bands →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#outputs">Outputs</a></li><li class="l2"><a href="#how-it-is-computed">How it is computed</a></li><li class="l2"><a href="#warm-up-and-edge-cases">Warm-up and edge cases</a></li><li class="l2"><a href="#events">Events</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../../assets/site.js" defer></script>
+</body>
+</html>

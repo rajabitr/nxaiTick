@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Load older history as the user scrolls · nxaiTick</title>
+<meta name="description" content="Give the chart a getBars that understands before, and it loads older bars by itself whenever the user scrolls near the oldest one.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec" open><summary>Data</summary><ul><li><a href="index.html">All of data</a></li><li><a href="udf.html">Connect a UDF-compatible server</a></li><li><a href="rest-websocket.html">Connect any REST + WebSocket API by URL templates</a></li><li><a href="binance.html">Connect Binance</a></li><li><a href="hyperliquid.html">Connect Hyperliquid</a></li><li><a href="symbols.html">Describe a symbol: tick size, session, timezone</a></li><li><a href="ticks-to-candles.html">Feed raw ticks and let the chart build candles</a></li><li><a href="reconnect.html">Handle disconnects and stale data</a></li><li><a href="csv-file.html">Load candles from a file</a></li><li><a href="history-paging.html" aria-current="page" class="current">Load older history as the user scrolls</a></li><li><a href="timeframes.html">Switch and resample timeframes</a></li><li><a href="feed-interface.html">Understand the four feed functions</a></li><li><a href="write-an-adapter.html">Write an adapter for your own broker</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Data</a></p>
+<h1 id="load-older-history-as-the-user-scrolls">Load older history as the user scrolls<a class="anchor" href="#load-older-history-as-the-user-scrolls" aria-label="Link to this section">#</a></h1>
+<p>Give the chart a <code>getBars</code> that understands <code>before</code>, and it loads older bars by itself whenever the user scrolls near the oldest one.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run"><a href="../../examples/guides/history-paging.html">Run this example</a> <code>examples/guides/history-paging.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { bars } <span class="tk-k">from</span> <span class="tk-s">'./fake-network.js'</span>;
+  <span class="tk-k">const</span> all = bars(Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">1</span>), <span class="tk-n">60_000</span>, <span class="tk-n">5000</span>); <span class="tk-c">// 5,000 bars exist</span>
+  <span class="tk-k">const</span> feed = {
+    resolveSymbol: <span class="tk-k">async</span> (name) =&gt; ({ name, baseIntervals: [<span class="tk-s">'1m'</span>] }),
+    subscribe: () =&gt; () =&gt; {},
+    getBars: <span class="tk-k">async</span> ({ before = Infinity, limit }) =&gt; {
+      <span class="tk-k">const</span> older = all.filter((bar) =&gt; bar.time &lt; before); <span class="tk-c">// only bars that open before `before`</span>
+      <span class="tk-k">return</span> { bars: older.slice(-limit), noMore: older.length &lt;= limit };
+    },
+  };
+  createChart(document.getElementById(<span class="tk-s">'chart'</span>), { feed, symbol: <span class="tk-s">'DEMO'</span>, interval: <span class="tk-s">'1m'</span> });
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p>The feed has 5,000 bars. The chart asks for the newest 1,000 first, and asks again when you drag back in time to near the oldest of them.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>1,000 one-minute candles with the newest in view. Drag the chart to the right, back in time. When you come within a screen of the oldest bar, older bars appear and you can go on, until the 5,000 are loaded and the feed says <code>noMore</code>.</p>
+<p>To see the requests, this page does the same and counts the calls to <code>getBars</code> under the chart. It says 1 at first and goes up as you scroll back:</p>
+<p class="example-run"><a href="../../examples/guides/history-paging-count.html">Run this example</a> <code>examples/guides/history-paging-count.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;p&gt;</span>Requests to getBars: <span class="tk-t">&lt;span id=<span class="tk-s">&quot;requests&quot;</span>&gt;</span>0<span class="tk-t">&lt;/span&gt;</span><span class="tk-t">&lt;/p&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { bars } <span class="tk-k">from</span> <span class="tk-s">'./fake-network.js'</span>;
+  <span class="tk-k">const</span> all = bars(Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">1</span>), <span class="tk-n">60_000</span>, <span class="tk-n">5000</span>);
+  <span class="tk-k">let</span> requests = <span class="tk-n">0</span>;
+  <span class="tk-k">const</span> feed = {
+    resolveSymbol: <span class="tk-k">async</span> (name) =&gt; ({ name, baseIntervals: [<span class="tk-s">'1m'</span>] }),
+    subscribe: () =&gt; () =&gt; {},
+    getBars: <span class="tk-k">async</span> ({ before = Infinity, limit }) =&gt; {
+      document.getElementById(<span class="tk-s">'requests'</span>).textContent = ++requests;
+      <span class="tk-k">const</span> older = all.filter((bar) =&gt; bar.time &lt; before);
+      <span class="tk-k">return</span> { bars: older.slice(-limit), noMore: older.length &lt;= limit };
+    },
+  };
+  createChart(document.getElementById(<span class="tk-s">'chart'</span>), { feed, symbol: <span class="tk-s">'DEMO'</span>, interval: <span class="tk-s">'1m'</span> });
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<h2 id="how-it-works">How it works<a class="anchor" href="#how-it-works" aria-label="Link to this section">#</a></h2>
+<p>The core decides when. After each frame, if the first bar in view is within one screen width of the oldest bar the chart has, it sends a <strong>NeedHistory</strong> event with the time of its oldest bar and how many bars it would like: two screens at the current zoom. The controller of the chart answers it:</p>
+<ol><li>It calls <code>feed.getBars({ symbol, interval, before, limit })</code>. <code>before</code> is the time of the <strong>oldest</strong> bar the chart has (of the base interval). <code>limit</code> is the number asked for, in bars of the base interval, at most 1,000.</li><li>It keeps the bars that open before <code>before</code> and sends them to the core as <strong>PrependBars</strong>. The bars on screen do not move.</li><li>If you said <code>noMore: true</code>, or the answer holds no usable bar, the chart stops asking until the data is replaced (a new symbol or interval). Otherwise it may ask again at the next scroll.</li></ol>
+<p>The chart asks once and waits: it never has two requests at the same time. A feed never needs to know about scrolling.</p>
+<p>What your <code>getBars</code> must do:</p>
+<ul><li>Return only bars that open <strong>before</strong> <code>before</code>, oldest first. The newest of them is the one just before <code>before</code>.</li><li>Return up to <code>limit</code>, or fewer. A short answer is allowed: the chart asks again if the view still needs more.</li><li>Set <code>noMore: true</code> when there is nothing older. Without it, a chart at the start of the data asks forever.</li><li>Pass <code>signal</code> to <code>fetch</code>. A request the chart no longer wants (the user changed symbol) is cancelled.</li></ul>
+<p><strong>Failures.</strong> A failed request is tried again, up to three times in all, 1 second and then 2 seconds apart. If all three fail, the chart tells the core &quot;nothing now&quot;, and sends the error to the <code>error</code> event. The next time the view needs history, it asks again after a longer wait (1 second, then 2, up to 30).</p>
+<p><strong>The size of a page.</strong> The chart asks for at most 1,000 bars per request. The first request is for 1,000 bars. The built-in adapters ask the exchange for as many as it allows, up to that.</p>
+<p><strong>Intervals made from smaller ones.</strong> When the chart shows <code>'1h'</code> from <code>'5m'</code> bars, it counts in displayed bars and asks for twelve base bars for each. The <code>before</code> it sends is the time of the oldest <em>base</em> bar, so no base bar is skipped or repeated.</p>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<p>None. There are no settings for paging: the feed's <code>getBars</code> is all of it. The page size and the first page are fixed in the chart.</p>
+<h2 id="events">Events<a class="anchor" href="#events" aria-label="Link to this section">#</a></h2>
+<ul><li><code>range</code>: fires as the view moves. Its indexes count from the oldest bar, so they are not the same after older bars are added; use the times.</li><li><code>error</code>: a history request that failed after its tries.</li></ul>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Ignoring <code>before</code>.</strong> If <code>getBars</code> returns the newest bars every time, the chart receives bars it already has. It drops them, finds nothing older, and treats that as the end of the history.</li><li><strong>An end time that is included.</strong> Exchanges differ about whether the end time of a request is included. If yours includes it, ask for <code>before - 1</code> milliseconds, as the built-in adapters do. Otherwise the answer holds the bar at <code>before</code>, which the chart already has. It drops that bar, and every page is one bar short.</li><li><strong>No <code>noMore</code>.</strong> The chart keeps asking, and every answer is empty.</li><li><strong><code>limit</code> taken as exact.</strong> The exchange may allow fewer, and the chart may be satisfied by fewer.</li><li><strong>Testing the demo by scrolling too fast.</strong> Drag a long way: the chart asks only when you come within a screen of the oldest bar.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="feed-interface.html">Understand the four feed functions</a></li><li><a href="timeframes.html">Switch and resample timeframes</a></li><li><a href="../20-chart/time-navigation.html">Pan, zoom and fit</a></li><li><a href="reconnect.html">Handle disconnects and stale data</a></li></ul>
+<nav class="pager"><a class="prev" href="csv-file.html">← Load candles from a file</a><a class="next" href="timeframes.html">Switch and resample timeframes →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#how-it-works">How it works</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#events">Events</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

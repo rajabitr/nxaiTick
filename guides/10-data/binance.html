@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect Binance · nxaiTick</title>
+<meta name="description" content="Show Binance spot or USD-M futures candles, with history as you scroll back and live updates, using public endpoints and no API key.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec" open><summary>Data</summary><ul><li><a href="index.html">All of data</a></li><li><a href="udf.html">Connect a UDF-compatible server</a></li><li><a href="rest-websocket.html">Connect any REST + WebSocket API by URL templates</a></li><li><a href="binance.html" aria-current="page" class="current">Connect Binance</a></li><li><a href="hyperliquid.html">Connect Hyperliquid</a></li><li><a href="symbols.html">Describe a symbol: tick size, session, timezone</a></li><li><a href="ticks-to-candles.html">Feed raw ticks and let the chart build candles</a></li><li><a href="reconnect.html">Handle disconnects and stale data</a></li><li><a href="csv-file.html">Load candles from a file</a></li><li><a href="history-paging.html">Load older history as the user scrolls</a></li><li><a href="timeframes.html">Switch and resample timeframes</a></li><li><a href="feed-interface.html">Understand the four feed functions</a></li><li><a href="write-an-adapter.html">Write an adapter for your own broker</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Data</a></p>
+<h1 id="connect-binance">Connect Binance<a class="anchor" href="#connect-binance" aria-label="Link to this section">#</a></h1>
+<p>Show Binance spot or USD-M futures candles, with history as you scroll back and live updates, using public endpoints and no API key.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run">Example file: <code>examples/guides/binance.tsx</code></p>
+<pre data-lang="tsx"><code class="language-tsx"><span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'@nxai/tick'</span>;
+<span class="tk-k">import</span> { binance } <span class="tk-k">from</span> <span class="tk-s">'@nxai/tick/feeds/binance'</span>;
+
+<span class="tk-k">const</span> chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>)!, {
+  feed: binance(),
+  symbol: <span class="tk-s">'BTCUSDT'</span>,
+  interval: <span class="tk-s">'15m'</span>,
+});
+chart.on(<span class="tk-s">'feedState'</span>, (state) =&gt; console.log(<span class="tk-s">'Binance feed:'</span>, state));</code></pre>
+<p><strong>This example is checked for API names only. It is not run</strong>, because it needs the network. It is <a href="../00-start/first-chart-html.html">Mount a chart in a plain HTML page</a> with a feed: put a <code>&lt;div id=&quot;chart&quot; style=&quot;height: 400px&quot;&gt;</code> on the page. The adapter is imported from <code>@nxai/tick/feeds/binance</code>, so a chart that does not use it never downloads it.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>A chart of the last 1,000 fifteen-minute BTCUSDT candles with volume. Drag to the left and older candles load. The newest candle moves with the market. If the connection drops, the word &quot;Reconnecting&quot; shows at the top right, and the chart fills the gap when it is back.</p>
+<h2 id="run-it-with-no-network">Run it with no network<a class="anchor" href="#run-it-with-no-network" aria-label="Link to this section">#</a></h2>
+<p>The same adapter runs against made-up answers in this page, so that it can be tested. <code>binance({ fetch, WebSocket })</code> takes the two network functions as options (every built-in adapter does). The page passes stand-ins from <a href="write-an-adapter.html#test-it-with-no-network">Write an adapter for your own broker</a>, which answer <code>exchangeInfo</code>, <code>klines</code> and the kline stream.</p>
+<p class="example-run"><a href="../../examples/guides/binance.html">Run this example</a> <code>examples/guides/binance.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { binance } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/feeds/binance.js'</span>;
+  <span class="tk-k">import</span> { bars, fakeNetwork } <span class="tk-k">from</span> <span class="tk-s">'./fake-network.js'</span>;
+  <span class="tk-k">const</span> NOW = Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">5</span>, <span class="tk-n">1</span>);
+  <span class="tk-k">const</span> row = (b) =&gt; [b.time, b.open, b.high, b.low, b.close, b.volume].map(String);
+  <span class="tk-k">const</span> { fetch, WebSocket } = fakeNetwork({
+    http: (url) =&gt; {
+      <span class="tk-k">if</span> (url.includes(<span class="tk-s">'/exchangeInfo'</span>)) <span class="tk-k">return</span> { symbols: [{ symbol: <span class="tk-s">'BTCUSDT'</span>, baseAsset: <span class="tk-s">'BTC'</span>, quoteAsset: <span class="tk-s">'USDT'</span>, filters: [{ filterType: <span class="tk-s">'PRICE_FILTER'</span>, tickSize: <span class="tk-s">'0.01000000'</span> }] }] };
+      <span class="tk-k">const</span> limit = Number(/limit=(\d+)/.exec(url)[<span class="tk-n">1</span>]), end = /endTime=(\d+)/.exec(url)?.[<span class="tk-n">1</span>];
+      <span class="tk-k">return</span> bars(end ? Number(end) : NOW, <span class="tk-n">900_000</span>, limit).map(row);
+    },
+    stream: () =&gt; [{ e: <span class="tk-s">'kline'</span>, k: { t: NOW + <span class="tk-n">900_000</span>, o: <span class="tk-s">'103'</span>, h: <span class="tk-s">'106'</span>, l: <span class="tk-s">'102'</span>, c: <span class="tk-s">'105'</span>, v: <span class="tk-s">'40'</span> } }],
+  });
+  <span class="tk-k">const</span> chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>), { feed: binance({ fetch, WebSocket }), symbol: <span class="tk-s">'BTCUSDT'</span>, interval: <span class="tk-s">'15m'</span> });
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<p><code>binance(options?)</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>market</code></td><td><code>'spot'</code> or <code>'usdm'</code></td><td><code>'spot'</code></td><td>Spot, or the USD-M futures. Anything else throws.</td></tr><tr><td><code>restUrl</code></td><td>string</td><td>spot <code>https://data-api.binance.vision</code>, futures <code>https://fapi.binance.com</code></td><td>The REST host. <code>https://api.binance.com</code> works for spot too.</td></tr><tr><td><code>streamUrl</code></td><td>string</td><td>spot <code>wss://data-stream.binance.vision/ws</code>, futures <code>wss://fstream.binance.com/market/ws</code></td><td>The stream host and path. The adapter adds <code>/&lt;symbol&gt;@kline_&lt;interval&gt;</code>.</td></tr><tr><td><code>fetch</code>, <code>WebSocket</code></td><td>functions</td><td>the globals</td><td>Network functions to use instead.</td></tr><tr><td><code>timers</code>, <code>random</code></td><td></td><td>the globals</td><td>For tests: a clock and a source of jitter for reconnect delays.</td></tr></tbody></table></div>
+<p>The chart options that go with it: <code>symbol</code> is a Binance symbol such as <code>'BTCUSDT'</code> (upper or lower case), and <code>interval</code> is any interval you like.</p>
+<p><strong>Intervals.</strong> Binance serves <code>1s</code> (spot only), <code>1m</code>, <code>3m</code>, <code>5m</code>, <code>15m</code>, <code>30m</code>, <code>1h</code>, <code>2h</code>, <code>4h</code>, <code>6h</code>, <code>8h</code>, <code>12h</code>, <code>1d</code>, <code>3d</code>, <code>1w</code> and <code>1M</code>, and these are the chart's names too. For another interval the chart asks for the largest one that divides it and combines the bars: <code>'10m'</code> is built from <code>5m</code> bars, <code>'45m'</code> from <code>15m</code>, <code>'2d'</code> from <code>1d</code>. The exports <code>BINANCE_INTERVALS</code>, <code>toBinanceInterval(name, market?)</code> and <code>fromBinanceInterval(name, market?)</code> give the list and check a name.</p>
+<p><strong>Symbols.</strong> <code>resolveSymbol</code> reads Binance's <code>exchangeInfo</code> for the symbol: the price decimals come from its tick size, the description is <code>BTC / USDT</code>. An unknown symbol fails with <code>nxaiTick: binance: symbol XYZ not found on spot</code>. <code>feed.searchSymbols('BTC')</code> lists up to 50 trading symbols that contain the text; the chart does not call it.</p>
+<p><strong>History.</strong> One request returns up to 1,000 klines on spot and 1,500 on futures. The chart asks for 1,000.</p>
+<p><strong>Live data.</strong> The adapter opens one WebSocket per subscription to the kline stream and passes each update of the forming candle on. A reconnecting socket is used: it waits 1 second, then 2, doubling to 30, each spread by 20%, and starts again from 1 second once a message arrives. A quiet connection is sent a keep-alive every 30 seconds and replaced after 75 seconds of silence.</p>
+<p>Binance can reject requests from some regions and some cloud hosts. The error says so (<code>HTTP 451 from ...</code>) and arrives in the chart's <code>error</code> event.</p>
+<h2 id="events">Events<a class="anchor" href="#events" aria-label="Link to this section">#</a></h2>
+<p><code>feedState</code> reports <code>'live'</code> once the history is shown and the stream is open, <code>'reconnecting'</code> when the connection drops, <code>'live'</code> again after the gap is filled, and <code>'stale'</code> when no update has come for a while (twice the interval, at least one minute and at most ten). <code>error</code> carries a failed request. See <a href="reconnect.html">Handle disconnects and stale data</a>.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Symbol names.</strong> Binance names have no slash: <code>'BTCUSDT'</code>, not <code>'BTC/USDT'</code>. Case does not matter. USD-M futures and spot are different markets with their own lists: <code>'usdm'</code> needs <code>binance({ market: 'usdm' })</code>.</li><li><strong>A blocked region.</strong> If the first load fails with a 451 or 403, the page is in a region Binance blocks. A different <code>restUrl</code> (a proxy you run) is the way around it.</li><li><strong><code>1s</code> on futures.</strong> Futures have no one-second klines. Asking for <code>'1s'</code> builds nothing and fails with <code>no interval that 1s can be built from</code>.</li><li><strong>Many charts on one page.</strong> Each chart with a feed opens its own WebSocket, so ten charts open ten connections.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="feed-interface.html">Understand the four feed functions</a></li><li><a href="hyperliquid.html">Connect Hyperliquid</a></li><li><a href="history-paging.html">Load older history as the user scrolls</a></li><li><a href="reconnect.html">Handle disconnects and stale data</a></li></ul>
+<nav class="pager"><a class="prev" href="rest-websocket.html">← Connect any REST + WebSocket API by URL templates</a><a class="next" href="hyperliquid.html">Connect Hyperliquid →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#run-it-with-no-network">Run it with no network</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#events">Events</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use the keyboard · nxaiTick</title>
+<meta name="description" content="Every shortcut of the chrome and of the chart in one place, and how to install the chrome's shortcuts on your own page.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec" open><summary>UI</summary><ul><li><a href="index.html">All of ui</a></li><li><a href="toolbar.html">Add the drawing toolbar to your own page</a></li><li><a href="top-bar.html">Add the top bar to your own page</a></li><li><a href="dialogs.html">Add, change and remove indicators with the dialog</a></li><li><a href="theming.html">Change the colors of the chrome</a></li><li><a href="multi-chart.html">Show several charts in a grid</a></li><li><a href="locales.html">Show the chrome in another language</a></li><li><a href="terminal.html">Show the whole terminal in one call</a></li><li><a href="keyboard.html" aria-current="page" class="current">Use the keyboard</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">UI</a></p>
+<h1 id="use-the-keyboard">Use the keyboard<a class="anchor" href="#use-the-keyboard" aria-label="Link to this section">#</a></h1>
+<p>Every shortcut of the chrome and of the chart in one place, and how to install the chrome's shortcuts on your own page.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run">Example file: <code>examples/guides/keyboard.tsx</code></p>
+<pre data-lang="tsx"><code class="language-tsx"><span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'@nxai/tick'</span>;
+<span class="tk-k">import</span> { Session, installShortcuts } <span class="tk-k">from</span> <span class="tk-s">'@nxai/tick-ui'</span>;
+
+<span class="tk-k">const</span> bars = Array.<span class="tk-k">from</span>({ length: <span class="tk-n">500</span> }, (_, i) =&gt; {
+  <span class="tk-k">const</span> c = <span class="tk-n">100</span> + <span class="tk-n">10</span> * Math.sin(i / <span class="tk-n">40</span>);
+  <span class="tk-k">return</span> { time: Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">1</span>) + i * <span class="tk-n">3_600_000</span>, open: c - <span class="tk-n">1</span>, high: c + <span class="tk-n">2</span>, low: c - <span class="tk-n">2</span>, close: c + <span class="tk-n">1</span>, volume: <span class="tk-n">1000</span> };
+});
+<span class="tk-k">const</span> chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>)!);
+chart.setData(bars, { interval: <span class="tk-s">'1h'</span> });
+<span class="tk-k">const</span> session = <span class="tk-k">new</span> Session(chart);
+<span class="tk-c">// What mountTerminal does for you: Alt+T arms the trend line, Cmd/Ctrl+Z undoes, Delete removes the selection.</span>
+<span class="tk-k">const</span> stop = installShortcuts(document.getElementById(<span class="tk-s">'app'</span>)!, session, { document: <span class="tk-k">true</span> });
+window.addEventListener(<span class="tk-s">'pagehide'</span>, stop);   <span class="tk-c">// later, when the screen goes away</span></code></pre>
+<p><strong>This example is checked for API names only.</strong> The checker confirms that <code>createChart</code> is an export of <code>@nxai/tick</code> and that <code>chart.setData</code> is a method of a chart; it does not look at the <code>@nxai/tick-ui</code> import. I ran the file in a scratch script (not part of the checker) against a stand-in DOM and a recording chart, and it installed and removed the listeners without error. The key handling is the code in <code>packages/tick-ui/src/keyboard.ts</code> as read for this guide; the package's own tests cover the same keys.</p>
+<p><code>mountTerminal</code> does this for you. Use <code>installShortcuts</code> when you build the page from a <code>Session</code> and the elements (<a href="toolbar.html">Add the drawing toolbar to your own page</a>).</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>On the page, <strong>Alt+T</strong> arms the trend line, <strong>Escape</strong> goes back to the cursor, <strong>Cmd+Z</strong> (Ctrl+Z on Windows and Linux) undoes the last drawing change. <code>stop()</code> removes the listeners.</p>
+<h2 id="the-shortcuts">The shortcuts<a class="anchor" href="#the-shortcuts" aria-label="Link to this section">#</a></h2>
+<p><strong>Tools</strong> (the chrome; keys are matched by the physical key, so Alt+T is the T key on any layout, and Alt must be the only modifier):</p>
+<div class="table-wrap"><table><thead><tr><th>Keys</th><th>Tool</th></tr></thead><tbody><tr><td>Alt+T</td><td>Trend line</td></tr><tr><td>Alt+H</td><td>Horizontal line</td></tr><tr><td>Alt+J</td><td>Horizontal ray</td></tr><tr><td>Alt+V</td><td>Vertical line</td></tr><tr><td>Alt+C</td><td>Cross line</td></tr><tr><td>Alt+F</td><td>Fibonacci retracement</td></tr><tr><td>Alt+R</td><td>Rectangle</td></tr><tr><td>Alt+P</td><td>Pitchfork</td></tr><tr><td>Alt+N</td><td>Text</td></tr><tr><td>Alt+M</td><td>Measure</td></tr></tbody></table></div>
+<p>The toolbar menus and the buttons' tooltips show these (<code>Trend line (Alt+T)</code>). On a Mac, Alt is Option.</p>
+<p><strong>Editing</strong> (the chrome, from anywhere in the terminal and, in a terminal, on the page when nothing has the focus):</p>
+<div class="table-wrap"><table><thead><tr><th>Keys</th><th>Does</th></tr></thead><tbody><tr><td>Escape</td><td>Disarms the tool (back to the cursor). Does nothing when the cursor is already armed.</td></tr><tr><td>Delete or Backspace</td><td>Removes the selected drawing. Does nothing when nothing is selected.</td></tr><tr><td>Cmd/Ctrl+Z</td><td>Undo.</td></tr><tr><td>Cmd/Ctrl+Y, Cmd/Ctrl+Shift+Z</td><td>Redo.</td></tr></tbody></table></div>
+<p>Keys typed in an <code>&lt;input&gt;</code>, <code>&lt;textarea&gt;</code>, <code>&lt;select&gt;</code> or a content-editable element are ignored, so typing a symbol never arms a tool. A key whose default was already prevented is ignored too.</p>
+<p><strong>The chart's own keys</strong>, while the chart has the focus (see <a href="../40-drawings/edit-move-delete.html">Edit, move and delete drawings</a>): Delete and Backspace remove the selection; Escape cancels the drawing in progress, then disarms the tool, then clears the selection; Cmd/Ctrl+Z and Shift+Z undo and redo; Cmd/Ctrl+D clones the selected drawing.</p>
+<p><strong>Moving around the chrome:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Where</th><th>Keys</th></tr></thead><tbody><tr><td>Top bar</td><td>Left and right arrows move between the buttons (Home and End jump to the first and last); Enter or Space presses.</td></tr><tr><td>Symbol field</td><td>ArrowUp and ArrowDown choose a result, Enter takes it, Escape closes the list.</td></tr><tr><td>Menus</td><td>Arrows move, Enter chooses, Escape closes and returns the focus to the button.</td></tr><tr><td>Toolbar</td><td>Arrows move between buttons; ArrowRight (ArrowLeft on a right-to-left screen) opens the menu of a group.</td></tr><tr><td>Dialogs</td><td>Tab and Shift+Tab stay inside; Escape closes.</td></tr><tr><td>Replay bar</td><td>Space plays or pauses; arrows step (Shift: ten); Escape stops (<a href="../60-replay/bar.html">Add a replay bar</a>).</td></tr></tbody></table></div>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<p><code>installShortcuts(scope, session, options?)</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Argument</th><th>Meaning</th></tr></thead><tbody><tr><td><code>scope</code></td><td>The element that listens for <code>keydown</code>. Keys pressed while a control inside has the focus reach it.</td></tr><tr><td><code>session</code></td><td>The session whose active chart is acted on.</td></tr><tr><td><code>options.document</code></td><td><code>true</code>: also take keys pressed while <strong>nothing</strong> has the focus (the page body is the target). Default <code>false</code>.</td></tr></tbody></table></div>
+<p>It returns a function that removes the listeners.</p>
+<h2 id="events">Events<a class="anchor" href="#events" aria-label="Link to this section">#</a></h2>
+<p>None. The effects show as the session's <code>change</code> and the chart's own events.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>A scope that cannot take the focus.</strong> <code>keydown</code> goes to the focused element. With <code>document</code> left out, a click on a plain <code>&lt;div&gt;</code> that is not focusable does not reach <code>scope</code>. Pass <code>{ document: true }</code> for a page of one screen, or give the container <code>tabindex=&quot;-1&quot;</code> and focus it on a click.</li><li><strong>Two terminals with <code>document: true</code>.</strong> Both react to a key pressed with no focus. Use it for one.</li><li><strong>Browser shortcuts.</strong> The chrome calls <code>preventDefault</code> on the keys it uses. A browser or system that reserves a key (some Alt+letter combinations open menus) may still take it; I did not test the combinations in each browser.</li><li><strong>Remapping.</strong> The table is fixed. To change keys, do not call <code>installShortcuts</code>; write your own <code>keydown</code> handler and call <code>session.setTool(tool)</code> and <code>session.undo()</code>.</li><li><strong>Backspace in a field.</strong> Ignored in fields, so it cannot delete a drawing while you type. Outside fields, Backspace deletes the selection: confirm that your page has no other use for it.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="terminal.html">Show the whole terminal in one call</a></li><li><a href="toolbar.html">Add the drawing toolbar to your own page</a></li><li><a href="../40-drawings/edit-move-delete.html">Edit, move and delete drawings</a></li><li><a href="../40-drawings/undo-redo.html">Undo and redo</a></li></ul>
+<nav class="pager"><a class="prev" href="terminal.html">← Show the whole terminal in one call</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#the-shortcuts">The shortcuts</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#events">Events</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

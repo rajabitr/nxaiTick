@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control a replay by code · nxaiTick</title>
+<meta name="description" content="Play, pause, step forward and back, seek and change the speed, and read where the replay is.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec" open><summary>Replay</summary><ul><li><a href="index.html">All of replay</a></li><li><a href="bar.html">Add a replay bar</a></li><li><a href="control.html" aria-current="page" class="current">Control a replay by code</a></li><li><a href="sub-bar.html">Form candles from a lower timeframe</a></li><li><a href="with-trading.html">Practice trading during a replay</a></li><li><a href="hidden.html">See what a replay hides after the cursor</a></li><li><a href="start.html">Start a replay from a chosen bar</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Replay</a></p>
+<h1 id="control-a-replay-by-code">Control a replay by code<a class="anchor" href="#control-a-replay-by-code" aria-label="Link to this section">#</a></h1>
+<p>Play, pause, step forward and back, seek and change the speed, and read where the replay is.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run"><a href="../../examples/guides/replay-control.html">Run this example</a> <code>examples/guides/replay-control.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;p&gt;</span>Mode: <span class="tk-t">&lt;span id=<span class="tk-s">&quot;mode&quot;</span>&gt;</span>-<span class="tk-t">&lt;/span&gt;</span><span class="tk-t">&lt;/p&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { bars } <span class="tk-k">from</span> <span class="tk-s">'./fake-network.js'</span>;
+  <span class="tk-k">const</span> chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>)), history = bars(Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">10</span>), <span class="tk-n">3_600_000</span>, <span class="tk-n">300</span>);
+  chart.setData(history, { interval: <span class="tk-s">'1h'</span> });
+  chart.on(<span class="tk-s">'replay'</span>, ({ mode }) =&gt; { document.getElementById(<span class="tk-s">'mode'</span>).textContent = mode; });
+  chart.replay.start(history[<span class="tk-n">100</span>].time);
+  chart.replay.step(<span class="tk-n">5</span>);                 <span class="tk-c">// bar 105</span>
+  chart.replay.back(<span class="tk-n">2</span>);                 <span class="tk-c">// bar 103</span>
+  chart.replay.seek(history[<span class="tk-n">250</span>].time); <span class="tk-c">// bar 250</span>
+  chart.replay.play({ speed: <span class="tk-n">10</span> });     <span class="tk-c">// ten bars a second from here</span>
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p>The page starts a replay at bar 100, steps to 105, back to 103, seeks to bar 250 and plays at 10 bars a second. The line under the chart shows the mode: <code>paused</code>, then <code>playing</code>.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>The chart ends at bar 250 and then grows by ten bars a second until bar 299, when the mode becomes <code>ended</code>. The calls are applied in the order you make them.</p>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<p>All of these are methods of <code>chart.replay</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody><tr><td><code>start(at)</code></td><td>Start, paused (<a href="start.html">Start a replay</a>).</td></tr><tr><td><code>play({ speed })</code></td><td>Play. <code>speed</code> is steps per second, from 0.1 to 1000, or 0 for one step per animation frame. Left out, the last speed is used (1 at first). Calling it while playing changes the speed.</td></tr><tr><td><code>pause()</code></td><td>Stop the clock. The chart stays where it is.</td></tr><tr><td><code>step(n = 1)</code></td><td><code>n` steps forward. A negative </code>n` goes back.</td></tr><tr><td><code>back(n = 1)</code></td><td>`n` steps back.</td></tr><tr><td><code>seek(at)</code></td><td>Go to the last step at or before <code>at</code> (milliseconds or a <code>Date</code>). Playing goes on from there.</td></tr><tr><td><code>stop()</code></td><td>Leave the replay.</td></tr><tr><td><code>state</code></td><td><code>{ mode, cursor, index, speed, subBars, picking }</code>, as last reported.</td></tr></tbody></table></div>
+<p><code>step</code>, <code>back</code> and <code>seek</code> stop at the first and the last step. A step is one bar, or with sub-bars one sub-bar (<a href="sub-bar.html">Form candles from a lower timeframe</a>).</p>
+<p><strong>The state.</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td><code>mode</code></td><td><code>'off'</code>, <code>'paused'</code>, <code>'playing'</code> or <code>'ended'</code>.</td></tr><tr><td><code>cursor</code></td><td>The time of the newest step shown, in milliseconds. With sub-bars it is the time of the last sub-bar shown. <code>null</code> when off.</td></tr><tr><td><code>index</code></td><td>The index of the last bar shown in the displayed series, 0 the oldest. −1 when off.</td></tr><tr><td><code>speed</code></td><td>Steps per second. Kept when the replay is off and from one replay to the next.</td></tr><tr><td><code>subBars</code></td><td>Sub-bar simulation is on.</td></tr><tr><td><code>picking</code></td><td>Picking the start with the pointer is on.</td></tr></tbody></table></div>
+<p><code>chart.on('replay', handler)</code> gets this object after each change. <code>chart.replay.state</code> is the same object, so it is the one from the last event.</p>
+<p><strong>What &quot;ended&quot; means.</strong> The replay reached its last step. It paused itself, so the clock is stopped, and the mode is <code>'ended'</code>. The speed is kept. <code>play()</code> at the end does nothing: the replay stays ended. Go back with <code>back()</code> or <code>seek()</code> to play again.</p>
+<p><strong>The host owns the clock.</strong> The core never reads the time. While the mode is <code>'playing'</code>, the chart sends it the real time that passed (an Advance) at each animation frame, and the core turns time and speed into steps: <code>elapsed × speed / 1000</code> steps, with the fraction carried to the next frame. A frame counts at most 1000 ms and at most 1000 steps, so a tab that slept does not run its whole absence at once. Speed 0 takes one step per frame. When the page is hidden there are no animation frames; a 250 ms timer drives the clock instead. The same history, start and frames give the same chart and the same alerts.</p>
+<p><strong>Forward is live data, back is a load.</strong> A step forward goes through the same path as a live bar: indicators, signals and alerts follow it, and an alert that fires has <code>replayed: true</code>. <code>back</code>, <code>seek</code> and <code>start</code> are loads: no alert fires, and every alert starts over (<a href="hidden.html">What a replay hides</a>). An indicator costs at most 256 bars of work for a step back, so seeking in 100,000 bars is quick.</p>
+<h2 id="by-code-and-by-pointer">By code and by pointer<a class="anchor" href="#by-code-and-by-pointer" aria-label="Link to this section">#</a></h2>
+<p>By code, as above. For buttons that do the same, use the replay bar (<a href="bar.html">Add a replay bar</a>) or call these methods from your own buttons.</p>
+<h2 id="events">Events<a class="anchor" href="#events" aria-label="Link to this section">#</a></h2>
+<p><code>replay</code>, as above. It fires after the frame that changed the state, not inside your call, so <code>chart.replay.state</code> still holds the old state right after <code>step()</code>. <code>error</code> for a speed outside 0.1 to 1000 (and not 0), a <code>step</code> count that is not a whole number, or a time that is not a number or a <code>Date</code>.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Reading <code>state</code> right after a call.</strong> It changes when the core reports, at the next frame. Listen to <code>replay</code>.</li><li><strong>Calling <code>play</code> with no replay on.</strong> Nothing happens: there is nothing to play. Start one first.</li><li><strong>A speed of 0.05.</strong> It is refused through <code>error</code>. The slowest is 0.1 steps a second.</li><li><strong>Expecting <code>play()</code> to rewind.</strong> At the end it stays ended. <code>seek</code> first.</li><li><strong>Stepping in a replay that is not on.</strong> <code>step</code>, <code>back</code> and <code>seek</code> do nothing when the mode is <code>'off'</code>.</li><li><strong>Speed and sub-bars.</strong> Speed counts steps. With 12 sub-bars to a bar and speed 12, a bar takes a second.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="start.html">Start a replay from a chosen bar</a></li><li><a href="sub-bar.html">Form candles from a lower timeframe</a></li><li><a href="bar.html">Add a replay bar</a></li><li><a href="hidden.html">What a replay hides</a></li><li><a href="../50-signals/alerts.html">Fire an event when price crosses a line</a></li></ul>
+<nav class="pager"><a class="prev" href="bar.html">← Add a replay bar</a><a class="next" href="sub-bar.html">Form candles from a lower timeframe →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#by-code-and-by-pointer">By code and by pointer</a></li><li class="l2"><a href="#events">Events</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

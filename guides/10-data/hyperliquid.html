@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect Hyperliquid · nxaiTick</title>
+<meta name="description" content="Show Hyperliquid perpetual futures candles, with history and live updates, using public endpoints and no API key.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec" open><summary>Data</summary><ul><li><a href="index.html">All of data</a></li><li><a href="udf.html">Connect a UDF-compatible server</a></li><li><a href="rest-websocket.html">Connect any REST + WebSocket API by URL templates</a></li><li><a href="binance.html">Connect Binance</a></li><li><a href="hyperliquid.html" aria-current="page" class="current">Connect Hyperliquid</a></li><li><a href="symbols.html">Describe a symbol: tick size, session, timezone</a></li><li><a href="ticks-to-candles.html">Feed raw ticks and let the chart build candles</a></li><li><a href="reconnect.html">Handle disconnects and stale data</a></li><li><a href="csv-file.html">Load candles from a file</a></li><li><a href="history-paging.html">Load older history as the user scrolls</a></li><li><a href="timeframes.html">Switch and resample timeframes</a></li><li><a href="feed-interface.html">Understand the four feed functions</a></li><li><a href="write-an-adapter.html">Write an adapter for your own broker</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Data</a></p>
+<h1 id="connect-hyperliquid">Connect Hyperliquid<a class="anchor" href="#connect-hyperliquid" aria-label="Link to this section">#</a></h1>
+<p>Show Hyperliquid perpetual futures candles, with history and live updates, using public endpoints and no API key.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run">Example file: <code>examples/guides/hyperliquid.tsx</code></p>
+<pre data-lang="tsx"><code class="language-tsx"><span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'@nxai/tick'</span>;
+<span class="tk-k">import</span> { hyperliquid } <span class="tk-k">from</span> <span class="tk-s">'@nxai/tick/feeds/hyperliquid'</span>;
+
+<span class="tk-k">const</span> chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>)!, {
+  feed: hyperliquid(),
+  symbol: <span class="tk-s">'BTC'</span>,
+  interval: <span class="tk-s">'1h'</span>,
+});
+chart.on(<span class="tk-s">'feedState'</span>, (state) =&gt; console.log(<span class="tk-s">'Hyperliquid feed:'</span>, state));</code></pre>
+<p><strong>This example is checked for API names only. It is not run</strong>, because it needs the network. Put a <code>&lt;div id=&quot;chart&quot; style=&quot;height: 400px&quot;&gt;</code> on the page, as in <a href="../00-start/first-chart-html.html">Mount a chart in a plain HTML page</a>. The adapter is imported from <code>@nxai/tick/feeds/hyperliquid</code>.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>A chart of the last 1,000 one-hour BTC candles. Drag left for older candles, up to the 5,000 that Hyperliquid keeps. The newest candle moves with the market.</p>
+<h2 id="run-it-with-no-network">Run it with no network<a class="anchor" href="#run-it-with-no-network" aria-label="Link to this section">#</a></h2>
+<p><code>hyperliquid({ fetch, WebSocket })</code> takes the network functions as options, so the adapter can run against made-up answers. This page passes the stand-ins from <a href="write-an-adapter.html#test-it-with-no-network">Write an adapter for your own broker</a>: they answer <code>meta</code>, <code>candleSnapshot</code> and the candle stream.</p>
+<p class="example-run"><a href="../../examples/guides/hyperliquid.html">Run this example</a> <code>examples/guides/hyperliquid.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { hyperliquid } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/feeds/hyperliquid.js'</span>;
+  <span class="tk-k">import</span> { bars, fakeNetwork } <span class="tk-k">from</span> <span class="tk-s">'./fake-network.js'</span>;
+  <span class="tk-k">const</span> HOUR = <span class="tk-n">3_600_000</span>;
+  <span class="tk-k">const</span> candle = (b) =&gt; ({ t: b.time, T: b.time + HOUR - <span class="tk-n">1</span>, s: <span class="tk-s">'BTC'</span>, i: <span class="tk-s">'1h'</span>, o: String(b.open), h: String(b.high), l: String(b.low), c: String(b.close), v: String(b.volume), n: <span class="tk-n">10</span> });
+  <span class="tk-k">const</span> { fetch, WebSocket } = fakeNetwork({
+    http: (url, init) =&gt; {
+      <span class="tk-k">const</span> body = JSON.parse(init.body);
+      <span class="tk-k">if</span> (body.type === <span class="tk-s">'meta'</span>) <span class="tk-k">return</span> { universe: [{ name: <span class="tk-s">'BTC'</span>, szDecimals: <span class="tk-n">5</span> }] };
+      <span class="tk-k">const</span> { startTime, endTime } = body.req;
+      <span class="tk-k">return</span> bars(endTime, HOUR, Math.floor((endTime - startTime) / HOUR) + <span class="tk-n">1</span>).filter((b) =&gt; b.time &gt;= startTime).map(candle);
+    },
+    stream: () =&gt; [{ channel: <span class="tk-s">'candle'</span>, data: candle({ ...bars(Date.now(), HOUR, <span class="tk-n">1</span>)[<span class="tk-n">0</span>], time: Math.floor(Date.now() / HOUR) * HOUR }) }],
+  });
+  <span class="tk-k">const</span> chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>), { feed: hyperliquid({ fetch, WebSocket }), symbol: <span class="tk-s">'BTC'</span>, interval: <span class="tk-s">'1h'</span> });
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<p><code>hyperliquid(options?)</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>restUrl</code></td><td>string</td><td><code>https://api.hyperliquid.xyz</code></td><td>The REST host.</td></tr><tr><td><code>streamUrl</code></td><td>string</td><td><code>wss://api.hyperliquid.xyz/ws</code></td><td>The WebSocket URL.</td></tr><tr><td><code>fetch</code>, <code>WebSocket</code>, <code>timers</code>, <code>random</code></td><td></td><td>the globals</td><td>Stand-ins for tests.</td></tr></tbody></table></div>
+<p><code>symbol</code> is the coin name: <code>'BTC'</code>, <code>'ETH'</code>, not <code>'BTC-PERP'</code>. <code>resolveSymbol</code> reads Hyperliquid's <code>meta</code> once and keeps it; an unknown coin fails with <code>nxaiTick: hyperliquid: coin XYZ not found</code>.</p>
+<p><strong>Intervals.</strong> <code>1m</code>, <code>3m</code>, <code>5m</code>, <code>15m</code>, <code>30m</code>, <code>1h</code>, <code>2h</code>, <code>4h</code>, <code>8h</code>, <code>12h</code>, <code>1d</code>, <code>3d</code>, <code>1w</code> and <code>1M</code> (the exports <code>HYPERLIQUID_INTERVALS</code>, <code>toHyperliquidInterval</code> and <code>fromHyperliquidInterval</code> list and check them). A different interval is built from the largest listed one that divides it, as in <a href="feed-interface.html#the-base-interval">Understand the four feed functions</a>. There are no second candles.</p>
+<p><strong>Decimals.</strong> Hyperliquid prices have at most 6 decimals minus the coin's size decimals. The adapter sets <code>pricePrecision</code> to that. Hyperliquid also limits a price to five significant figures; the chart does not know that rule, and shows the decimals above.</p>
+<p><strong>History depth.</strong> Hyperliquid keeps only the most recent 5,000 candles of each interval (<code>HYPERLIQUID_DEPTH</code>). Past that, the adapter answers <code>noMore: true</code> and the chart stops asking. On <code>1m</code> that is about three and a half days; on <code>1d</code> about 13 years.</p>
+<p><strong>Live data.</strong> One WebSocket per subscription, with a ping every 30 seconds and a new connection after 75 seconds of silence. Reconnect delays go from 1 second doubling to 30 seconds, spread by 20%.</p>
+<h2 id="events">Events<a class="anchor" href="#events" aria-label="Link to this section">#</a></h2>
+<p><code>feedState</code> and <code>error</code>, as in <a href="reconnect.html">Handle disconnects and stale data</a>. A dropped connection shows &quot;Reconnecting&quot; at the top right, and the chart fills the gap when it is back.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Expecting years of minute data.</strong> The 5,000-candle limit is Hyperliquid's. Use a larger interval for a long history.</li><li><strong>Using the wrong name.</strong> Only the perpetuals in Hyperliquid's <code>meta</code> list are found, by their coin name (<code>'BTC'</code>). Anything else fails with &quot;coin ... not found&quot;.</li><li><strong>Delisted coins.</strong> A delisted coin resolves, with &quot;(delisted)&quot; in its description, and shows the history that is left.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="feed-interface.html">Understand the four feed functions</a></li><li><a href="binance.html">Connect Binance</a></li><li><a href="reconnect.html">Handle disconnects and stale data</a></li></ul>
+<nav class="pager"><a class="prev" href="binance.html">← Connect Binance</a><a class="next" href="symbols.html">Describe a symbol: tick size, session, timezone →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#run-it-with-no-network">Run it with no network</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#events">Events</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<div id="chart" style="height: 300px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  const chart = createChart(document.getElementById('chart'));
+  const t = Date.UTC(2026, 0, 1); // milliseconds
+  chart.setData([
+    { time: t, open: 10, high: 12, low: 9, close: 11 },
+    { time: t + 60_000, open: 11, high: 13, low: 10, close: 12 },
+    { time: t + 120_000, open: 12, high: 12.5, low: 8, close: 9 },
+  ]);
+</script>

@@ -1,0 +1,27 @@
+<div id="chart" style="height: 400px"></div>
+<p id="status"></p>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'), { calendar: 'jalali' });
+  chart.setData(bars(Date.UTC(2026, 0, 10), 3_600_000, 400), { interval: '1h' });
+  const say = (text) => { document.getElementById('status').textContent = text; };
+  let stored = null; // what the last session left; in a page: localStorage.getItem('layout')
+
+  // Restore what a session left, or start clean when the text is not a layout this chart reads.
+  async function restore(text) {
+    if (!text) return;
+    try { await chart.loadLayout(text); say('restored'); }
+    catch (error) { say(error.message); }                // a wrong version or a broken file changes nothing
+  }
+
+  // Save once after every burst of changes, but only after the restore is over:
+  // loading a layout is itself a change, and an early save would overwrite what is being loaded.
+  restore('{"version":2}').then(() => {
+    chart.on('layout', async () => {
+      stored = JSON.stringify(await chart.saveLayout());   // in a page: localStorage.setItem('layout', stored)
+      say(`saved ${stored.length} characters`);
+    });
+    chart.addIndicator('rsi');                             // a change: the layout event fires and the page saves
+  });
+</script>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nxaiTick detector protocol, version 0 · nxaiTick</title>
+<meta name="description" content="The pattern detector can run in a WebAssembly module of its own, nxt-detect-wasm (nxt-detect.wasm), next to the chart core. The web host builds the chart core without its detect feature, which keeps t">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../guides/00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../guides/10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../guides/20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../guides/30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../guides/40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../guides/50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../guides/60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../guides/70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../guides/80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../guides/90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../guides/95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../guides/99-internals/index.html">All of internals</a></li></ul></details><details class="sec" open><summary>Reference</summary><ul><li><a href="index.html">All of reference</a></li><li><a href="fill-policies.html">Fill policies</a></li><li><a href="detect-protocol.html" aria-current="page" class="current">nxaiTick detector protocol, version 0</a></li><li><a href="protocol.html">nxaiTick protocol, version 0</a></li><li><a href="sim-protocol.html">nxaiTick simulator protocol, version 0</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../examples/index.html">Example gallery</a></li><li><a href="../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Reference</a></p>
+<h1 id="nxaitick-detector-protocol-version-0">nxaiTick detector protocol, version 0<a class="anchor" href="#nxaitick-detector-protocol-version-0" aria-label="Link to this section">#</a></h1>
+<p>The pattern detector can run in a WebAssembly module of its own, <code>nxt-detect-wasm</code> (<code>nxt-detect.wasm</code>), next to the chart core. The web host builds the chart core without its <code>detect</code> feature, which keeps the core inside its size budget, and loads this module the first time <code>chart.detect()</code> is called. The host sends the bars it holds and the request; the module answers with the chart's own <a href="protocol.html#0x0221-detected">Detected</a> event, byte for byte what the chart's <a href="protocol.html#0x0035-detect">Detect</a> answers for the same bars and request.</p>
+<p>A host and the module exchange byte buffers in the format of the chart core: the same 8-byte headers, little-endian fields, 8-byte alignment and status codes. Read <a href="protocol.html">protocol.md</a>, sections &quot;Encoding&quot; and &quot;Alignment&quot;, first.</p>
+<div class="table-wrap"><table><thead><tr><th>Buffer</th><th>Direction</th><th>Holds</th></tr></thead><tbody><tr><td>Input</td><td>host to module</td><td>DetectRun commands</td></tr><tr><td>Events</td><td>module to host</td><td>One Detected event per DetectRun</td></tr></tbody></table></div>
+<h2 id="c-functions">C functions<a class="anchor" href="#c-functions" aria-label="Link to this section">#</a></h2>
+<p>The functions have the shape of the chart core's, with the prefix <code>nxd_</code>. Detectors are named by <code>u32</code> handles from one table; a handle that is 0, freed or made up is refused, never dereferenced. Calls are safe from any thread.</p>
+<pre data-lang="c"><code class="language-c"><span class="tk-k">uint32_t</span> nxd_abi_version(<span class="tk-k">void</span>);                     <span class="tk-c">// 0</span>
+<span class="tk-k">uint32_t</span> nxd_engine_new(<span class="tk-k">void</span>);                      <span class="tk-c">// 0 when no detector can be made</span>
+<span class="tk-k">void</span>     nxd_engine_free(<span class="tk-k">uint32_t</span> engine);
+<span class="tk-k">uint8_t</span> *nxd_input_reserve(<span class="tk-k">uint32_t</span> engine, <span class="tk-k">uint32_t</span> len);
+<span class="tk-k">uint32_t</span> nxd_input_submit(<span class="tk-k">uint32_t</span> engine, <span class="tk-k">uint32_t</span> len);   <span class="tk-c">// a status</span>
+<span class="tk-k">uint32_t</span> nxd_events_len(<span class="tk-k">uint32_t</span> engine);
+<span class="tk-k">const</span> <span class="tk-k">uint8_t</span> *nxd_events_ptr(<span class="tk-k">uint32_t</span> engine);</code></pre>
+<ul><li><code>nxd_input_reserve</code> follows the chart core's rules, with one difference: the largest buffer is 128 MiB (2²⁷ bytes).</li><li><code>nxd_input_submit</code> checks the whole buffer before it runs anything. A buffer with an error in any message runs nothing, leaves the events buffer empty and returns that error's status. Otherwise it runs the detections in order and <strong>closes the events buffer</strong>: <code>nxd_events_len</code> and <code>nxd_events_ptr</code> then give one Detected per DetectRun, in the order of the commands. The buffer stays valid until the next <code>nxd_input_submit</code> or <code>nxd_engine_free</code>.</li></ul>
+<p>Status codes are those of the chart core: <code>Ok</code> 0, <code>Truncated</code> 1, <code>UnknownTag</code> 2, <code>BadPayload</code> 3, <code>BadEngine</code> 4, <code>TooLarge</code> 5 (when the events do not fit in a <code>u32</code> length).</p>
+<h2 id="0x0070-detectrun"><code>0x0070</code> DetectRun<a class="anchor" href="#0x0070-detectrun" aria-label="Link to this section">#</a></h2>
+<p>Runs the detector over the bars of the command whose times are from <code>from_ms</code> to <code>to_ms</code>, at most the newest 20,000 of them, as the chart's Detect does over its displayed series.</p>
+<div class="table-wrap"><table><thead><tr><th>Offset</th><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td>0</td><td><code>request_id</code></td><td>u32</td><td>Chosen by the host; the answer carries it</td></tr><tr><td>4</td><td><code>kinds</code></td><td>u32</td><td>Not 0. Bits: 1 trend lines, 2 channels, 4 wedges and triangles, 8 Fibonacci swings, 16 horizontal levels. Every other bit must be 0</td></tr><tr><td>8</td><td><code>from_ms</code></td><td>i64</td><td></td></tr><tr><td>16</td><td><code>to_ms</code></td><td>i64</td><td>Not before <code>from_ms</code></td></tr><tr><td>24</td><td><code>sensitivity</code></td><td>f64</td><td>0 to 1; sets the lowest score kept (0.65 − 0.3 × sensitivity), so higher keeps weaker candidates too. 0.5 is the detector's default</td></tr><tr><td>32</td><td><code>count</code></td><td>u32</td><td>Number of bars. May be 0</td></tr><tr><td>36</td><td>reserved</td><td>u32</td><td>0</td></tr><tr><td>40 + 48·i</td><td>bar `i`</td><td>48 bytes</td><td><code>time_ms</code> i64, then <code>open</code>, <code>high</code>, <code>low</code>, <code>close</code>, <code>volume</code> as f64: the bars of the chart's <a href="protocol.html#0x0002-setbars">SetBars</a></td></tr></tbody></table></div>
+<p><code>payload_len</code> is <code>40 + 48 × count</code>. Times strictly increase and every price and volume is finite, as in SetBars. The header's <code>flags</code> are 0. A command that breaks a rule is <code>BadPayload</code>; a tag other than <code>0x0070</code> is <code>UnknownTag</code>.</p>
+<p>The first 32 bytes of the payload are those of the chart's Detect. The answer is an event with the chart's tag <code>0x0221</code> and its payload: see <a href="protocol.html#0x0221-detected">Detected</a>. A range without bars is answered with no candidates.</p>
+<p>Example: request 5, every kind, over every time, at the default sensitivity, with two one-minute bars.</p>
+<pre data-lang=""><code>70 00  00 00  88 00 00 00    tag 0x0070, flags 0, payload_len 136
+05 00 00 00                  request_id   5
+1F 00 00 00                  kinds        0x1F, every kind
+00 00 00 00 00 00 00 80      from_ms      the earliest
+FF FF FF FF FF FF FF 7F      to_ms        the latest
+00 00 00 00 00 00 E0 3F      sensitivity  0.5
+02 00 00 00                  count        2
+00 00 00 00                  reserved
+00 A8 DA 76 9B 01 00 00      time_ms      1767225600000
+00 00 00 00 00 00 59 40      open         100.0
+00 00 00 00 00 A0 5B 40      high         110.5
+00 00 00 00 00 E0 58 40      low          99.5
+00 00 00 00 00 50 5A 40      close        105.25
+00 00 00 00 00 C0 92 40      volume       1200.0
+60 92 DB 76 9B 01 00 00      time_ms      1767225660000
+00 00 00 00 00 50 5A 40      open         105.25
+00 00 00 00 00 80 5A 40      high         106.0
+00 00 00 00 00 00 5A 40      low          104.0
+00 00 00 00 00 20 5A 40      close        104.5
+00 00 00 00 00 00 89 40      volume       800.0</code></pre>
+<p>Two bars are too few for a pattern, so the answer has no candidates:</p>
+<pre data-lang=""><code>21 02  00 00  08 00 00 00    tag 0x0221 (Detected), flags 0, payload_len 8
+05 00 00 00                  request_id  5
+00 00 00 00                  count       0</code></pre>
+<nav class="pager"><a class="prev" href="fill-policies.html">← Fill policies</a><a class="next" href="protocol.html">nxaiTick protocol, version 0 →</a></nav>
+</main>
+
+</div>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

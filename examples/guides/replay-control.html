@@ -1,0 +1,14 @@
+<div id="chart" style="height: 400px"></div>
+<p>Mode: <span id="mode">-</span></p>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart')), history = bars(Date.UTC(2026, 0, 10), 3_600_000, 300);
+  chart.setData(history, { interval: '1h' });
+  chart.on('replay', ({ mode }) => { document.getElementById('mode').textContent = mode; });
+  chart.replay.start(history[100].time);
+  chart.replay.step(5);                 // bar 105
+  chart.replay.back(2);                 // bar 103
+  chart.replay.seek(history[250].time); // bar 250
+  chart.replay.play({ speed: 10 });     // ten bars a second from here
+</script>

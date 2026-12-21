@@ -1,0 +1,13 @@
+<div id="chart" style="height: 400px"></div>
+<p id="count"></p>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  const data = bars(Date.UTC(2026, 0, 10), 3_600_000, 400);
+  chart.setData(data, { interval: '1h' });
+  chart.setType('renko', { box: 2, wicks: true });              // one brick per 2 price units
+  chart.addIndicator('sma', { length: 5 });                     // computed on the bricks
+  chart.drawings.add('trend_line', [{ time: data[300].time, price: 95 }, { time: data[350].time, price: 100 }]);
+  chart.values().then(([open]) => { document.getElementById('count').textContent = `${open.length} bricks from ${data.length} bars`; });
+</script>

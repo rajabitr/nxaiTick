@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Move from the TradingView charting library · nxaiTick</title>
+<meta name="description" content="Map the parts of a typical integration of TradingView's charting library to nxaiTick, and keep your existing datafeed while you move.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec" open><summary>Platforms</summary><ul><li><a href="index.html">All of platforms</a></li><li><a href="migrate-from-tradingview-library.html" aria-current="page" class="current">Move from the TradingView charting library</a></li><li><a href="desktop.html">Put the chart in a desktop app</a></li><li><a href="server-images.html">Render chart images on a server</a></li><li><a href="android.html">Run the chart on Android</a></li><li><a href="ios.html">Run the chart on iOS</a></li><li><a href="react-native.html">Show the chart in React Native</a></li><li><a href="go.html">Use the core from Go</a></li><li><a href="kotlin.html">Use the core from Kotlin</a></li><li><a href="python.html">Use the core from Python</a></li><li><a href="swift.html">Use the core from Swift</a></li><li><a href="write-a-host.html">Write a host for a new platform</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Platforms</a></p>
+<h1 id="move-from-the-tradingview-charting-library">Move from the TradingView charting library<a class="anchor" href="#move-from-the-tradingview-charting-library" aria-label="Link to this section">#</a></h1>
+<p>Map the parts of a typical integration of TradingView's charting library to nxaiTick, and keep your existing datafeed while you move.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run"><a href="../../examples/guides/migrate-from-tradingview.html">Run this example</a> <code>examples/guides/migrate-from-tradingview.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { fromCallbackDatafeed } <span class="tk-k">from</span> <span class="tk-s">'./migrate-adapter.js'</span>;
+  <span class="tk-k">import</span> { oldDatafeed } <span class="tk-k">from</span> <span class="tk-s">'./migrate-old-datafeed.js'</span>;
+  <span class="tk-c">// The datafeed object you already have, unchanged, behind a small adapter.</span>
+  <span class="tk-k">const</span> feed = fromCallbackDatafeed(oldDatafeed, { resolutions: { <span class="tk-s">'1h'</span>: <span class="tk-s">'60'</span>, <span class="tk-s">'1d'</span>: <span class="tk-s">'1D'</span> } });
+  <span class="tk-k">const</span> chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>), { feed, symbol: <span class="tk-s">'DEMO'</span>, interval: <span class="tk-s">'1h'</span> });
+  chart.on(<span class="tk-s">'error'</span>, (error) =&gt; console.error(error));
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p>The page wraps a datafeed written in the callback style (<code>resolveSymbol</code>, <code>getBars</code>, <code>subscribeBars</code>, <code>unsubscribeBars</code>) in a nxaiTick feed and charts it. <code>migrate-old-datafeed.js</code> is a made-up stand-in for your datafeed: it serves 2,000 hourly bars from memory, and like many datafeeds it answers a range with at least <code>countBack</code> bars before the range's end.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>A chart of 1,000 hourly candles of <code>DEMO</code>, the newest 1,000 of the stand-in's 2,000. Scrolling to the left asks the old datafeed for the older ones.</p>
+<h2 id="the-adapter">The adapter<a class="anchor" href="#the-adapter" aria-label="Link to this section">#</a></h2>
+<p class="example-run">Example file: <code>examples/guides/migrate-adapter.js</code></p>
+<pre data-lang="js"><code class="language-js"><span class="tk-c">// Wraps a callback-style datafeed (resolveSymbol, getBars, subscribeBars, unsubscribeBars) in the</span>
+<span class="tk-c">// four functions of a nxaiTick feed. `resolutions` maps each chart interval you serve to the</span>
+<span class="tk-c">// resolution string your datafeed understands.</span>
+<span class="tk-c">// In your own project, import from '@nxai/tick'. This path is the one inside a clone.</span>
+<span class="tk-k">import</span> { intervalMs, parseInterval } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+
+<span class="tk-k">export</span> <span class="tk-k">function</span> fromCallbackDatafeed(old, { resolutions }) {
+  <span class="tk-k">const</span> symbols = <span class="tk-k">new</span> Map();
+  <span class="tk-k">const</span> info = (symbol) =&gt; {
+    <span class="tk-k">if</span> (!symbols.has(symbol)) {
+      symbols.set(symbol, <span class="tk-k">new</span> Promise((resolve, reject) =&gt; old.resolveSymbol(symbol, resolve, (reason) =&gt; reject(<span class="tk-k">new</span> Error(String(reason))))));
+    }
+    <span class="tk-k">return</span> symbols.get(symbol);
+  };
+  <span class="tk-k">let</span> nextId = <span class="tk-n">1</span>;
+
+  <span class="tk-k">return</span> {
+    <span class="tk-k">async</span> resolveSymbol(symbol) {
+      <span class="tk-k">const</span> found = <span class="tk-k">await</span> info(symbol);
+      <span class="tk-k">return</span> {
+        name: found.name,
+        description: found.description,
+        <span class="tk-c">// A price scale of 100 means two decimals.</span>
+        pricePrecision: Math.round(Math.log10(found.pricescale ?? <span class="tk-n">100</span>)),
+        baseIntervals: Object.keys(resolutions),
+      };
+    },
+
+    <span class="tk-c">// The chart asks for `limit` bars before a time; the old call takes a range in seconds.</span>
+    <span class="tk-k">async</span> getBars({ symbol, interval: name, before, limit }) {
+      <span class="tk-k">const</span> found = <span class="tk-k">await</span> info(symbol);
+      <span class="tk-k">const</span> step = intervalMs(parseInterval(name));
+      <span class="tk-k">const</span> to = Math.floor((before ?? Date.now() + step) / <span class="tk-n">1000</span>);
+      <span class="tk-k">const</span> <span class="tk-k">from</span> = to - Math.ceil((limit * step) / <span class="tk-n">1000</span>);
+      <span class="tk-k">const</span> period = { <span class="tk-k">from</span>, to, countBack: limit, firstDataRequest: before === <span class="tk-k">undefined</span> };
+      <span class="tk-k">return</span> <span class="tk-k">new</span> Promise((resolve, reject) =&gt;
+        old.getBars(
+          found,
+          resolutions[name],
+          period,
+          (bars, meta) =&gt; resolve({ bars: bars.slice(-limit), noMore: Boolean(meta?.noData) &amp;&amp; bars.length === <span class="tk-n">0</span> }),
+          (reason) =&gt; reject(<span class="tk-k">new</span> Error(String(reason))),
+        ),
+      );
+    },
+
+    <span class="tk-c">// Each update of the current bar goes to the chart as it is: bars there are in milliseconds too.</span>
+    subscribe({ symbol, interval: name }, onData) {
+      <span class="tk-k">const</span> id = <span class="tk-s">`nxaitick-${nextId++}`</span>;
+      <span class="tk-k">let</span> state = <span class="tk-s">'starting'</span>;
+      info(symbol).then((found) =&gt; {
+        <span class="tk-k">if</span> (state !== <span class="tk-s">'starting'</span>) <span class="tk-k">return</span>;
+        state = <span class="tk-s">'on'</span>;
+        old.subscribeBars(found, resolutions[name], (bar) =&gt; onData(bar), id, () =&gt; {});
+      });
+      <span class="tk-k">return</span> () =&gt; {
+        <span class="tk-k">if</span> (state === <span class="tk-s">'on'</span>) old.unsubscribeBars(id);
+        state = <span class="tk-s">'off'</span>;
+      };
+    },
+  };
+}</code></pre>
+<p>The stand-in datafeed of the page:</p>
+<p class="example-run">Example file: <code>examples/guides/migrate-old-datafeed.js</code></p>
+<pre data-lang="js"><code class="language-js"><span class="tk-c">// A made-up datafeed in the callback style, standing in for the one your application has. It</span>
+<span class="tk-c">// serves 2,000 hourly bars of an imaginary symbol, up to 10 January 2026, from memory, and has</span>
+<span class="tk-c">// no live data.</span>
+<span class="tk-k">const</span> HOUR = <span class="tk-n">3_600_000</span>;
+<span class="tk-k">const</span> END = Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">10</span>);
+<span class="tk-k">const</span> series = Array.<span class="tk-k">from</span>({ length: <span class="tk-n">2000</span> }, (_, i) =&gt; {
+  <span class="tk-k">const</span> open = <span class="tk-n">50</span> + <span class="tk-n">10</span> * Math.sin(i / <span class="tk-n">60</span>) + <span class="tk-n">2</span> * Math.sin(i / <span class="tk-n">7</span>);
+  <span class="tk-k">const</span> close = <span class="tk-n">50</span> + <span class="tk-n">10</span> * Math.sin((i + <span class="tk-n">1</span>) / <span class="tk-n">60</span>) + <span class="tk-n">2</span> * Math.sin((i + <span class="tk-n">1</span>) / <span class="tk-n">7</span>);
+  <span class="tk-k">return</span> { time: END - (<span class="tk-n">2000</span> - i) * HOUR, open, high: Math.max(open, close) + <span class="tk-n">0.4</span>, low: Math.min(open, close) - <span class="tk-n">0.4</span>, close, volume: <span class="tk-n">100</span> + (i % <span class="tk-n">50</span>) };
+});
+
+<span class="tk-k">export</span> <span class="tk-k">const</span> oldDatafeed = {
+  resolveSymbol(name, onResolved) {
+    setTimeout(() =&gt; onResolved({ name, description: <span class="tk-s">'An imaginary symbol'</span>, pricescale: <span class="tk-n">100</span>, timezone: <span class="tk-s">'Etc/UTC'</span> }), <span class="tk-n">0</span>);
+  },
+  <span class="tk-c">// The bars of the range, or at least the `countBack` bars before its end.</span>
+  getBars(symbolInfo, resolution, { <span class="tk-k">from</span>, to, countBack }, onResult) {
+    <span class="tk-k">const</span> before = series.filter((bar) =&gt; bar.time &lt; to * <span class="tk-n">1000</span>);
+    <span class="tk-k">const</span> inRange = before.filter((bar) =&gt; bar.time &gt;= <span class="tk-k">from</span> * <span class="tk-n">1000</span>);
+    <span class="tk-k">const</span> bars = inRange.length &gt;= countBack ? inRange : before.slice(-countBack);
+    setTimeout(() =&gt; onResult(bars, { noData: bars.length === <span class="tk-n">0</span> }), <span class="tk-n">0</span>);
+  },
+  subscribeBars() {},
+  unsubscribeBars() {},
+};</code></pre>
+<p>The adapter is a bridge for the move, not the end state. A feed written for nxaiTick is shorter: the chart asks by count, so there is no range to compute, and a feed may send trades instead of bars, because the core builds the candles. See <a href="../10-data/write-an-adapter.html">Write an adapter for your own broker</a>.</p>
+<h2 id="concepts-side-by-side">Concepts side by side<a class="anchor" href="#concepts-side-by-side" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>In a typical library integration</th><th>In nxaiTick</th></tr></thead><tbody><tr><td>A widget constructed with a container, a symbol, an interval, a datafeed and options; the library's files served from a folder you name</td><td><code>createChart(container, { feed, symbol, interval, theme, timeZone })</code>, or <code>&lt;NxaiChart&gt;</code> in React. One JavaScript package and <code>nxt.wasm</code>, found beside <code>index.js</code> or given as <code>wasm</code>. No iframe: the chart is elements in your page, styled by your CSS.</td></tr><tr><td>Waiting for the chart-ready callback before calling the chart</td><td>Not needed: calls made before the core is ready are queued and applied in order. <code>chart.ready</code> (or <code>onReady</code> in React) says when the first frame is painted.</td></tr><tr><td>Resolution strings such as <code>'60'</code> or <code>'1D'</code></td><td>Interval names: <code>'1h'</code>, <code>'1d'</code>, <code>'15m'</code>, <code>'1w'</code>, <code>'1M'</code>.</td></tr><tr><td>The datafeed's configuration call (supported resolutions, exchanges)</td><td>Nothing global. Each symbol says which intervals it can deliver (<code>baseIntervals</code>); the chart builds the others from them.</td></tr><tr><td><code>resolveSymbol(name, onResolved, onError)</code> with a price scale</td><td><code>resolveSymbol(symbol)</code> returns a promise of <code>{ name, pricePrecision, baseIntervals, … }</code>. A price scale of 100 is <code>pricePrecision: 2</code>.</td></tr><tr><td><code>getBars(symbolInfo, resolution, period, onResult, onError)</code> with a time range in seconds</td><td><code>getBars({ symbol, interval, before, limit, signal })</code> returns a promise of <code>{ bars, noMore }</code>: the most recent <code>limit</code> bars before <code>before</code>, times in milliseconds. <code>signal</code> aborts a request the chart no longer needs.</td></tr><tr><td><code>subscribeBars</code> and <code>unsubscribeBars</code> with a subscriber id</td><td><code>subscribe(request, onData, onState)</code> returns the function that stops it. <code>onData</code> takes bars or single trades; <code>onState</code> reports reconnects.</td></tr><tr><td>Symbol search in the datafeed</td><td><code>searchSymbols(query)</code>, optional.</td></tr><tr><td>Changing the symbol or the resolution of the active chart</td><td><code>chart.setSymbol('ETHUSDT')</code>, <code>chart.setInterval('4h')</code>, or <code>chart.setFeed(feed, { symbol, interval })</code> for both at once. In React, change the props.</td></tr><tr><td>Creating a single-point or multi-point shape from code, with points in seconds and style overrides</td><td><code>chart.drawings.add(tool, anchors, style)</code>, anchors <code>{ time, price }</code> with time in milliseconds. It returns a handle with <code>update</code>, <code>remove</code>, <code>lock</code>, <code>hide</code>, <code>select</code>. Tool names are generic, such as <code>trend_line</code>, <code>horizontal_line</code>, <code>fib_retracement</code>.</td></tr><tr><td>Looking up, removing and listing shapes by id</td><td><code>chart.drawings.get(id)</code>, <code>chart.drawings.remove(id)</code>, the <code>drawing:created</code>, <code>drawing:changed</code> and <code>drawing:removed</code> events.</td></tr><tr><td>Saving and loading the chart's state as JSON</td><td><code>chart.saveLayout()</code> and <code>chart.loadLayout(json)</code> save and restore the type, theme, panes, indicators, drawings and the rest (<a href="../20-chart/layouts-save-load.html">Save and load a layout</a>). <code>chart.drawings.export()</code> and <code>import(json)</code> do the drawings alone.</td></tr><tr><td>Adding a study by name with inputs</td><td><code>chart.addIndicator('rsi', { length: 14 })</code>; its handle has <code>set</code>, <code>style</code> and <code>remove</code>. Your own indicator in JavaScript: <code>registerIndicator</code>.</td></tr><tr><td>Order and position lines with drag and cancel callbacks</td><td><code>chart.trading.setOrder(…)</code> and <code>setPosition(…)</code>, with the <code>order:moving</code>, <code>order:drag</code>, <code>order:cancel</code>, <code>position:moving</code>, <code>position:drag</code> and <code>position:close</code> events.</td></tr><tr><td>Marks of trades on the bars</td><td><code>chart.trading.setTrades(trades)</code>.</td></tr><tr><td>Subscribing to crosshair moves and visible-range changes</td><td><code>chart.on('crosshair', …)</code> and <code>chart.on('range', …)</code>. <code>chart.fit()</code> shows the whole series.</td></tr><tr><td>Theme and color overrides</td><td><code>chart.setTheme('light')</code> and <code>chart.setStyle({ up, down, background, … })</code>.</td></tr></tbody></table></div>
+<h2 id="steps">Steps<a class="anchor" href="#steps" aria-label="Link to this section">#</a></h2>
+<ol><li>Put the adapter above in front of your datafeed and replace the widget with <code>createChart</code> (or <code>&lt;NxaiChart&gt;</code>). The chart should show the same bars.</li><li>Move each shape your code creates to <code>chart.drawings.add</code>. Convert times from seconds to milliseconds.</li><li>Move studies to <code>addIndicator</code>, and order and position lines to <code>chart.trading</code>.</li><li>Replace the saved chart state with <code>drawings.export()</code> plus your own record of indicators and settings.</li><li>When everything works, write a nxaiTick feed directly and drop the adapter.</li></ol>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li>Times: the library's bars are in milliseconds, but its ranges and shape points are in seconds. nxaiTick uses milliseconds everywhere.</li><li>The chart asks for bars by count. If your server can only answer by range, compute the range from the interval, as the adapter does, and expect to return fewer bars at weekends and holidays.</li><li>Saved layouts of the library cannot be imported. Re-create the drawings once with <code>drawings.add</code> and save them with <code>drawings.export()</code>.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="../10-data/feed-interface.html">Understand the four feed functions</a></li><li><a href="../10-data/write-an-adapter.html">Write an adapter for your own broker</a></li><li><a href="../40-drawings/save-load.html">Store and restore drawings</a></li><li><a href="../70-trading/order-lines.html">Show and drag order and position lines</a></li><li><a href="../00-start/first-chart-react.html">Mount a chart in React</a></li></ul>
+<nav class="pager"><span></span><a class="next" href="desktop.html">Put the chart in a desktop app →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#the-adapter">The adapter</a></li><li class="l2"><a href="#concepts-side-by-side">Concepts side by side</a></li><li class="l2"><a href="#steps">Steps</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mount a chart in a plain HTML page · nxaiTick</title>
+<meta name="description" content="Put a candlestick chart in a &lt;div&gt; with one module script and no build tool.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec" open><summary>Start</summary><ul><li><a href="index.html">All of start</a></li><li><a href="choose-your-package.html">Choose your package</a></li><li><a href="install.html">Install the package</a></li><li><a href="concepts.html">Chart, pane, series, scale, drawing: the five words to know</a></li><li><a href="first-chart-html.html" aria-current="page" class="current">Mount a chart in a plain HTML page</a></li><li><a href="first-chart-react.html">Mount a chart in React</a></li><li><a href="first-chart-nextjs.html">Mount a chart in Next.js</a></li><li><a href="static-data.html">Show candles from an array</a></li><li><a href="errors.html">Handle errors</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Start</a></p>
+<h1 id="mount-a-chart-in-a-plain-html-page">Mount a chart in a plain HTML page<a class="anchor" href="#mount-a-chart-in-a-plain-html-page" aria-label="Link to this section">#</a></h1>
+<p>Put a candlestick chart in a <code>&lt;div&gt;</code> with one module script and no build tool.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run"><a href="../../examples/guides/first-chart.html">Run this example</a> <code>examples/guides/first-chart.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">const</span> chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>));
+  <span class="tk-k">const</span> bars = Array.<span class="tk-k">from</span>({ length: <span class="tk-n">300</span> }, (_, i) =&gt; {
+    <span class="tk-k">const</span> open = <span class="tk-n">100</span> + <span class="tk-n">10</span> * Math.sin(i / <span class="tk-n">20</span>), close = open + <span class="tk-n">3</span> * Math.sin(i * <span class="tk-n">1.7</span>);
+    <span class="tk-k">return</span> { time: Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">1</span>) + i * <span class="tk-n">60_000</span>, open, high: Math.max(open, close) + <span class="tk-n">1</span>, low: Math.min(open, close) - <span class="tk-n">1</span>, close };
+  });
+  chart.setData(bars, { interval: <span class="tk-s">'1m'</span> });
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p>The file is <code>examples/guides/first-chart.html</code>. Serve the repository root and open it (see <a href="install.html">Install the package</a>). The <code>import</code> path is the one that works inside a clone. Once the package is on npm, you will write <code>import { createChart } from '@nxai/tick'</code> and your bundler or an import map will resolve it.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>A dark chart 400 pixels high with 300 one-minute candles, a price axis on the right and a time axis at the bottom. It shows the last 150 bars or so; drag to see the rest.</p>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>wasm</code></td><td>bytes, URL, <code>Response</code> or a promise of one</td><td><code>nxt.wasm</code> next to <code>index.js</code></td><td>Where the core is. Leave it out when the file sits next to <code>index.js</code>, as it does in <code>dist/</code>. Set it when your server puts the file elsewhere.</td></tr><tr><td><code>theme</code></td><td><code>'dark'</code> or <code>'light'</code></td><td><code>'dark'</code></td><td>The palette.</td></tr><tr><td><code>fontFamily</code></td><td>string</td><td>a system interface font</td><td>CSS font family of all text.</td></tr><tr><td><code>onFrame</code></td><td><code>(ms: number) =&gt; void</code></td><td>none</td><td>Called after each painted frame with the script time in milliseconds.</td></tr></tbody></table></div>
+<p><code>createChart</code> is synchronous: it returns the chart at once and loads the WebAssembly core in the background. Everything you call before the core is loaded (<code>setData</code>, <code>setTheme</code>, <code>fit</code>) waits and is applied in order when it is. <code>chart.ready</code> is a promise that resolves after the first frame is painted. You rarely need it; <code>await chart.ready</code> if you must know the chart is on screen, and it rejects if the core cannot be loaded. <code>await createChart(...)</code> still works, because awaiting a value that is not a promise gives the value back, but it is no longer needed.</p>
+<p>The core must be reachable. With no <code>wasm</code> option, the chart fetches <code>nxt.wasm</code> from the folder <code>index.js</code> was loaded from. To load it from somewhere else, pass its URL: <code>createChart(el, { wasm: '/assets/nxt.wasm' })</code>, or its bytes. A core that cannot be loaded rejects <code>chart.ready</code> and fires the <code>error</code> event (listen with <code>chart.on('error', handler)</code>).</p>
+<p><code>createChart</code> must run in a browser (it needs <code>document</code>, <code>ResizeObserver</code> and <code>requestAnimationFrame</code>), or it throws.</p>
+<h2 id="events">Events<a class="anchor" href="#events" aria-label="Link to this section">#</a></h2>
+<p><code>chart.on(name, handler)</code> returns a function that removes the handler. There are three events:</p>
+<div class="table-wrap"><table><thead><tr><th>Event</th><th>Value</th><th>When</th></tr></thead><tbody><tr><td><code>range</code></td><td><code>{ from, to, firstIndex, lastIndex }</code></td><td>The visible part of the series changed: the user panned or zoomed, or new data arrived. <code>from</code> and <code>to</code> are the times of the first and last visible bars.</td></tr><tr><td><code>feedState</code></td><td><code>'live'</code>, <code>'stale'</code>, <code>'reconnecting'</code> or <code>'ended'</code></td><td>A data feed changed state. See <a href="../10-data/reconnect.html">Handle disconnects and stale data</a>.</td></tr><tr><td><code>error</code></td><td><code>Error</code></td><td>Something failed with no caller to throw to: the core did not load, a feed request failed. With no <code>error</code> handler, the error goes to <code>console.error</code>.</td></tr></tbody></table></div>
+<p>See <a href="../20-chart/time-navigation.html">Pan, zoom and fit</a> for what the user can do with the pointer.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li>Do not wait for the chart before you use it. Calls made while the core loads are queued and applied in order. The one thing that does not wait is input: a pointer event before the core is ready is dropped.</li><li>Nothing is on screen until the core has loaded. If the chart stays blank, look in the console and the network tab for <code>nxt.wasm</code>, or listen to <code>chart.on('error', ...)</code>.</li><li>The container needs a height. The width is the container's width. If the container is resized, the chart follows.</li><li>Call <code>chart.destroy()</code> before you remove the container from the page. It removes the chart's listeners and frees the core.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="static-data.html">Show candles from an array</a></li><li><a href="concepts.html">Chart, pane, series, scale, drawing: the five words to know</a></li><li><a href="first-chart-react.html">Mount a chart in React</a></li></ul>
+<nav class="pager"><a class="prev" href="concepts.html">← Chart, pane, series, scale, drawing: the five words to know</a><a class="next" href="first-chart-react.html">Mount a chart in React →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#events">Events</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

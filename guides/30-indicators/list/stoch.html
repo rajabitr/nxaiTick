@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add the stochastic oscillator · nxaiTick</title>
+<meta name="description" content="Two lines from 0 to 100 that show where the close is inside the recent high-low range.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body data-root="../../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../../20-chart/index.html">All of chart</a></li></ul></details><details class="sec" open><summary>Indicators</summary><ul><li><a href="../index.html">All of indicators</a></li><li><a href="../add-indicator.html">Add, configure and remove an indicator</a></li><li><a href="../read-values.html">Read indicator values by code</a></li><li><a href="../custom-js.html">Write a custom indicator in JavaScript</a></li><li><a href="../custom-rust.html">Write a custom indicator in Rust</a></li><li class="group"><span>list</span><ul><li><a href="sma.html">Add a simple moving average (SMA)</a></li><li><a href="volume.html">Add a volume pane</a></li><li><a href="vp.html">Add a volume profile</a></li><li><a href="wma.html">Add a weighted moving average (WMA)</a></li><li><a href="ema.html">Add an exponential moving average (EMA)</a></li><li><a href="bb.html">Add Bollinger Bands</a></li><li><a href="donchian.html">Add Donchian Channels</a></li><li><a href="keltner.html">Add Keltner Channels</a></li><li><a href="macd.html">Add MACD</a></li><li><a href="obv.html">Add on-balance volume (OBV)</a></li><li><a href="psar.html">Add Parabolic SAR</a></li><li><a href="pivots.html">Add pivot points</a></li><li><a href="supertrend.html">Add SuperTrend</a></li><li><a href="adx.html">Add the ADX and directional indicators</a></li><li><a href="atr.html">Add the average true range (ATR)</a></li><li><a href="cci.html">Add the commodity channel index (CCI)</a></li><li><a href="ichimoku.html">Add the Ichimoku cloud</a></li><li><a href="mfi.html">Add the money flow index (MFI)</a></li><li><a href="rsi.html">Add the relative strength index (RSI)</a></li><li><a href="stoch.html" aria-current="page" class="current">Add the stochastic oscillator</a></li><li><a href="stochrsi.html">Add the stochastic RSI</a></li><li><a href="vwap.html">Add the volume-weighted average price (VWAP)</a></li><li><a href="willr.html">Add Williams %R</a></li></ul></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../../examples/index.html">Example gallery</a></li><li><a href="../../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="../index.html">Indicators</a> / list</p>
+<h1 id="add-the-stochastic-oscillator">Add the stochastic oscillator<a class="anchor" href="#add-the-stochastic-oscillator" aria-label="Link to this section">#</a></h1>
+<p>Two lines from 0 to 100 that show where the close is inside the recent high-low range.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run"><a href="../../../examples/guides/indicator-stoch.html">Run this example</a> <code>examples/guides/indicator-stoch.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { bars } <span class="tk-k">from</span> <span class="tk-s">'./fake-network.js'</span>;
+  <span class="tk-k">const</span> chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>));
+  chart.setData(bars(Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">10</span>), <span class="tk-n">3_600_000</span>, <span class="tk-n">400</span>), { interval: <span class="tk-s">'1h'</span> });
+  chart.addIndicator(<span class="tk-s">'stoch'</span>, { k_length: <span class="tk-n">14</span>, k_smooth: <span class="tk-n">3</span>, d_length: <span class="tk-n">3</span> });
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p>The bars are made up in the page, so it runs offline. How to add, change and remove an indicator is in <a href="../add-indicator.html">Add, configure and remove an indicator</a>.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>A new pane under the price with the %K and %D lines and dashed levels at 80 and 20.</p>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<p>Kind 16, name <code>'stoch'</code>. Every input is optional. Left out, it takes its default.</p>
+<div class="table-wrap"><table><thead><tr><th>Input</th><th>Type</th><th>Default</th><th>Range</th><th>Meaning</th></tr></thead><tbody><tr><td><code>k_length</code></td><td>whole number</td><td><code>14</code></td><td>1 to 10000</td><td>Bars of the high-low range.</td></tr><tr><td><code>k_smooth</code></td><td>whole number</td><td>`1`</td><td>1 to 10000</td><td>Bars of the simple average that smooths %K. 1 is the fast stochastic, 3 the usual slow one.</td></tr><tr><td><code>d_length</code></td><td>whole number</td><td>`3`</td><td>1 to 10000</td><td>Bars of the simple average of %K that makes %D.</td></tr></tbody></table></div>
+<p>All inputs at their defaults:</p>
+<pre data-lang="js"><code class="language-js">chart.addIndicator(<span class="tk-s">'stoch'</span>, { k_length: <span class="tk-n">14</span>, k_smooth: <span class="tk-n">1</span>, d_length: <span class="tk-n">3</span> });</code></pre>
+<p>Parameters by position, in the order of the table: <code>chart.addIndicator('stoch', [14, 1, 3])</code>. A value outside its range, a fraction where a whole number is needed, or a name that is not in the list is refused: see Events.</p>
+<p>It gets a pane of its own under the others, with a height weight of 1. The pane goes when the indicator is removed. Pass <code>{ pane }</code> to draw it in a pane you made with <code>addPane</code>.</p>
+<h2 id="outputs">Outputs<a class="anchor" href="#outputs" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Plot</th><th>Drawn as</th><th>Meaning</th></tr></thead><tbody><tr><td>`k`</td><td>line</td><td>%K, 0 to 100.</td></tr><tr><td>`d`</td><td>line</td><td>%D, the average of %K.</td></tr><tr><td><code>overbought</code></td><td>level</td><td>A dashed line at 80.</td></tr><tr><td><code>oversold</code></td><td>level</td><td>A dashed line at 20.</td></tr></tbody></table></div>
+<p>The plot names, in order, are <code>k`, </code>d<code>, </code>overbought<code>, </code>oversold<code>. Style one with </code>handle.style('k', { color: '#f59e0b', width: 2 })<code>; a plot you hide with </code>{ hidden: true }<code> stays in the legend. The levels (</code>overbought<code>, </code>oversold`) are dashed lines at fixed values in the level color; you can style or hide them, not move them.</p>
+<h2 id="how-it-is-computed">How it is computed<a class="anchor" href="#how-it-is-computed" aria-label="Link to this section">#</a></h2>
+<p>raw %K = 100 · (close − lowest low) / (highest high − lowest low) over the last <code>k_length</code> bars.</p>
+<p>%K = the simple average of raw %K over <code>k_smooth</code> bars; %D = the simple average of %K over <code>d_length</code> bars.</p>
+<h2 id="warm-up-and-edge-cases">Warm-up and edge cases<a class="anchor" href="#warm-up-and-edge-cases" aria-label="Link to this section">#</a></h2>
+<p>Bars are counted from 0, the oldest bar of the series being bar 0.</p>
+<ul><li>%K starts on bar <code>k_length</code> + <code>k_smooth</code> − 2; %D on bar <code>k_length</code> + <code>k_smooth</code> + <code>d_length</code> − 3.</li><li>When the highest high equals the lowest low (a flat window) the raw value is 50.</li><li>The defaults are <code>k_smooth: 1</code>, the fast stochastic. Many platforms default to 3.</li><li>It is computed over the bars on screen, after the chart builds the interval you show. After <code>setInterval</code> or <code>setData</code> it is computed again from the first bar; a live update of the last bar changes only that bar's value.</li></ul>
+<h2 id="events">Events<a class="anchor" href="#events" aria-label="Link to this section">#</a></h2>
+<p>None of its own. If the core refuses the inputs, the indicator is not added and the chart's <code>error</code> event fires with the <code>source</code> (the handle's <code>id</code>) and a <code>code</code>: 1 unknown name, 2 too many or unknown inputs, 3 not finite, 4 out of range, 5 not a whole number, 6 a combination that is not valid. See <a href="../../20-chart/events.html">Listen to chart events</a>.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li>If your reference platform shows the slow stochastic, pass <code>k_smooth: 3</code>.</li><li>The levels are 80 and 20, not 70 and 30 as for the RSI.</li><li>A mistake in the inputs does not throw. Without an <code>error</code> handler the chart writes it to the console, and the handle does nothing.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="../add-indicator.html">Add, configure and remove an indicator</a></li><li><a href="rsi.html">Relative strength index (RSI)</a></li><li><a href="willr.html">Williams %R</a></li><li><a href="cci.html">Commodity channel index (CCI)</a></li><li><a href="../custom-js.html">Write a custom indicator in JavaScript</a></li></ul>
+<nav class="pager"><a class="prev" href="rsi.html">← Add the relative strength index (RSI)</a><a class="next" href="stochrsi.html">Add the stochastic RSI →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#outputs">Outputs</a></li><li class="l2"><a href="#how-it-is-computed">How it is computed</a></li><li class="l2"><a href="#warm-up-and-edge-cases">Warm-up and edge cases</a></li><li class="l2"><a href="#events">Events</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../../assets/site.js" defer></script>
+</body>
+</html>

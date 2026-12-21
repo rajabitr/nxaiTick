@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>nxaiTick: first chart</title>
+  <style>
+    html, body { height: 100%; margin: 0; font: 13px system-ui, sans-serif; }
+    body { display: flex; flex-direction: column; background: #0f131a; color: #cbd5e1; }
+    body.light { background: #ffffff; color: #1e293b; }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 12px; }
+    button { font: inherit; padding: 4px 10px; cursor: pointer; }
+    #help { opacity: 0.75; }
+    /* The chart fills its container, so the container needs a size. */
+    #chart { flex: 1; min-height: 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <button id="theme" type="button">Light theme</button>
+    <button id="fit" type="button">Fit</button>
+    <span id="help">Drag to pan. Wheel to zoom. Drag the price axis or the time axis to scale it. Double click to fit.</span>
+    <span id="status">Loading…</span>
+  </header>
+  <div id="chart"></div>
+  <script type="module">
+    import { createChart } from '../../packages/tick/dist/index.js';
+
+    /**
+     * 5,000 one-hour bars of a random walk that is the same on every load. The generator is
+     * a small seeded one, not Math.random. Volatility comes in clusters, the trend turns
+     * slowly, and volume rises with the size of the move.
+     */
+    function generate(count, intervalMs, seed) {
+      let state = seed >>> 0;
+      const uniform = () => {
+        // mulberry32
+        state = (state + 0x6d2b79f5) >>> 0;
+        let t = state;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      const normal = () => Math.sqrt(-2 * Math.log(1 - uniform())) * Math.cos(2 * Math.PI * uniform());
+      const columns = {};
+      for (const key of ['time', 'open', 'high', 'low', 'close', 'volume']) columns[key] = new Float64Array(count);
+      const start = Date.UTC(2026, 0, 1) - count * intervalMs;
+      let price = 42_000;
+      let volatility = 0.004;
+      for (let i = 0; i < count; i++) {
+        const trend = 0.0004 * Math.sin(i / 400) + 0.00005;
+        const shock = normal();
+        // Today's volatility leans on yesterday's and on the size of the last shock.
+        volatility = Math.min(0.03, 0.0004 + 0.88 * volatility + 0.1 * 0.004 * Math.abs(shock));
+        const open = price;
+        const close = open * Math.exp(trend + volatility * shock);
+        const reach = open * volatility;
+        columns.time[i] = start + i * intervalMs;
+        columns.open[i] = open;
+        columns.close[i] = close;
+        columns.high[i] = Math.max(open, close) + reach * Math.abs(normal()) * 0.6;
+        columns.low[i] = Math.min(open, close) - reach * Math.abs(normal()) * 0.6;
+        columns.volume[i] = 40 * (1 + 120 * Math.abs(close / open - 1)) * Math.exp(0.4 * normal());
+        price = close;
+      }
+      return columns;
+    }
+
+    const status = document.getElementById('status');
+    try {
+      const response = await fetch('../../packages/tick/dist/nxt.wasm');
+      if (!response.ok) throw new Error(`nxt.wasm: HTTP ${response.status}. Build the package first.`);
+      const wasm = await response.arrayBuffer();
+      const bars = generate(5000, 3_600_000, 20261220);
+
+      // Time to the first painted frame with data: from before createChart until the chart
+      // has painted the frame that holds the bars.
+      let dataSent = false;
+      let firstPaint;
+      const started = performance.now();
+      const chart = await createChart(document.getElementById('chart'), {
+        wasm,
+        onFrame() {
+          if (!dataSent || firstPaint !== undefined) return;
+          firstPaint = performance.now() - started;
+          window.__firstPaintMs = firstPaint;
+          status.textContent = `First frame with data: ${firstPaint.toFixed(1)} ms`;
+        },
+      });
+      chart.setData(bars, { interval: '1h', pricePrecision: 2 });
+      dataSent = true;
+
+      let theme = 'dark';
+      const themeButton = document.getElementById('theme');
+      themeButton.addEventListener('click', () => {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        chart.setTheme(theme);
+        document.body.classList.toggle('light', theme === 'light');
+        themeButton.textContent = theme === 'dark' ? 'Light theme' : 'Dark theme';
+      });
+      document.getElementById('fit').addEventListener('click', () => chart.fit());
+      window.chart = chart;
+    } catch (error) {
+      status.textContent = 'Failed: ' + error.message;
+      throw error;
+    }
+  </script>
+</body>
+</html>

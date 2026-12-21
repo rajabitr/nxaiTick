@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentation · nxaiTick</title>
+<meta name="description" content="nxaiTick documentation: guides, reference and examples.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-root="">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="index.html" aria-current="page" class="current">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="guides/00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="guides/10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="guides/20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="guides/30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="guides/40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="guides/50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="guides/60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="guides/70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="guides/80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="guides/90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="guides/95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="guides/99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="examples/index.html">Example gallery</a></li><li><a href="examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<h1>nxaiTick documentation</h1>
+<p>A fast, small, portable charting and market-simulation engine. One Rust core draws charts, runs indicators, holds every drawing tool, replays candles and runs backtests, in the browser (WebAssembly), in apps (a native library) and on servers (the <code>nxt</code> command line).</p>
+<p class="cta"><a href="guides/00-start/install.html">Install and draw a first chart</a> <a href="examples/index.html">Open the example gallery</a> <a href="reference/index.html">Read the protocol reference</a></p>
+<h2>Guides</h2>
+<ul class="cards"><li><a href="guides/00-start/index.html"><strong>Start</strong><span>8 pages</span></a></li><li><a href="guides/10-data/index.html"><strong>Data</strong><span>12 pages</span></a></li><li><a href="guides/20-chart/index.html"><strong>Chart</strong><span>14 pages</span></a></li><li><a href="guides/30-indicators/index.html"><strong>Indicators</strong><span>27 pages</span></a></li><li><a href="guides/40-drawings/index.html"><strong>Drawings</strong><span>98 pages</span></a></li><li><a href="guides/50-signals/index.html"><strong>Signals</strong><span>5 pages</span></a></li><li><a href="guides/60-replay/index.html"><strong>Replay</strong><span>6 pages</span></a></li><li><a href="guides/70-trading/index.html"><strong>Trading</strong><span>5 pages</span></a></li><li><a href="guides/80-backtest/index.html"><strong>Backtest</strong><span>12 pages</span></a></li><li><a href="guides/90-platforms/index.html"><strong>Platforms</strong><span>11 pages</span></a></li><li><a href="guides/95-ui/index.html"><strong>UI</strong><span>8 pages</span></a></li><li><a href="guides/99-internals/index.html"><strong>Internals</strong><span>5 pages</span></a></li></ul>
+<h2>More</h2>
+<ul class="index">
+<li><a href="reference/index.html">Reference</a><span>The byte-level specifications of the core, the simulator and the detector.</span></li>
+<li><a href="examples/index.html">Examples</a><span>Runnable pages for every feature area, served from this site.</span></li>
+<li><a href="project/versioning.html">Versioning</a><span>What a breaking change is, deprecations, and which versions are supported.</span></li>
+<li><a href="project/changelog.html">Changelog</a><span>What each release contains.</span></li>
+<li><a href="project/contributing.html">Contributing</a><span>Run <code>pnpm run ci</code>, the rules, the license.</span></li>
+</ul>
+<p class="note">The example pages load modules and WebAssembly, so open this site through a web server (for example <code>python3 -m http.server</code> in the <code>site</code> folder), not from <code>file://</code>.</p>
+</main>
+
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

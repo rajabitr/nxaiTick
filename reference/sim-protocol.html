@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nxaiTick simulator protocol, version 0 · nxaiTick</title>
+<meta name="description" content="The simulator is a second WebAssembly module, nxt-sim-wasm, next to the chart core. It holds a paper broker, which trades live bars and ticks the host sends, and a backtester, which runs a strategy ov">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../guides/00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../guides/10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../guides/20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../guides/30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../guides/40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../guides/50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../guides/60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../guides/70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../guides/80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../guides/90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../guides/95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../guides/99-internals/index.html">All of internals</a></li></ul></details><details class="sec" open><summary>Reference</summary><ul><li><a href="index.html">All of reference</a></li><li><a href="fill-policies.html">Fill policies</a></li><li><a href="detect-protocol.html">nxaiTick detector protocol, version 0</a></li><li><a href="protocol.html">nxaiTick protocol, version 0</a></li><li><a href="sim-protocol.html" aria-current="page" class="current">nxaiTick simulator protocol, version 0</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../examples/index.html">Example gallery</a></li><li><a href="../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Reference</a></p>
+<h1 id="nxaitick-simulator-protocol-version-0">nxaiTick simulator protocol, version 0<a class="anchor" href="#nxaitick-simulator-protocol-version-0" aria-label="Link to this section">#</a></h1>
+<p>The simulator is a second WebAssembly module, <code>nxt-sim-wasm</code>, next to the chart core. It holds a <strong>paper broker</strong>, which trades live bars and ticks the host sends, and a <strong>backtester</strong>, which runs a strategy over a bar history. It draws nothing: a host shows its orders, position and trades on the chart through the chart core's trading overlay (see <a href="protocol.html#trading-overlay">protocol.md, Trading overlay</a>): the host turns OrderUpdate, PositionUpdate and a BacktestResult's trades into SetOrderLine, SetPositionLine and SetTrades, and the overlay's drag and click events into OrderModify, OrderCancel and PositionClose.</p>
+<p>A host and the simulator exchange byte buffers in the format of the chart core: the same 8-byte headers, little-endian fields, 8-byte alignment, padded strings and status codes. Read <a href="protocol.html">protocol.md</a>, sections &quot;Encoding&quot;, &quot;Alignment&quot; and &quot;Strings&quot;, first; this document only adds what differs.</p>
+<div class="table-wrap"><table><thead><tr><th>Buffer</th><th>Direction</th><th>Holds</th></tr></thead><tbody><tr><td>Input</td><td>host to simulator</td><td><strong>Commands</strong>: settings, bars and ticks, orders, backtests, strategy replies</td></tr><tr><td>Events</td><td>simulator to host</td><td><strong>Events</strong>: orders, fills, the position, the account, backtest progress and results, strategy calls, refusals</td></tr></tbody></table></div>
+<p>There is no display list.</p>
+<h2 id="numbers">Numbers<a class="anchor" href="#numbers" aria-label="Link to this section">#</a></h2>
+<p>Every money amount, price, quantity, rate and multiple is an <strong>i64 fixed-point number with 8 decimals</strong>: the field holds the value times 10⁸. 1 is <code>100000000</code> (<code>00 E1 F5 05 00 00 00 00</code>), 0.0004 is <code>40000</code>. The simulator computes in these units with no floating point, so the same commands give the same bytes on every machine. Times are i64 milliseconds since the Unix epoch, UTC.</p>
+<p>A price field that is not used is 0.</p>
+<h2 id="tags">Tags<a class="anchor" href="#tags" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Range</th><th>Use</th></tr></thead><tbody><tr><td><code>0x0060</code>–<code>0x0068</code></td><td>Commands (host to simulator)</td></tr><tr><td><code>0x0260</code>–<code>0x0267</code></td><td>Events (simulator to host)</td></tr></tbody></table></div>
+<p>No tag here is also a tag of the chart protocol, so a buffer sent to the wrong module is refused with <code>UnknownTag</code> at its first message.</p>
+<h2 id="c-functions">C functions<a class="anchor" href="#c-functions" aria-label="Link to this section">#</a></h2>
+<p>The functions have the shape of the chart core's, with the prefix <code>nxs_</code>. Engines are named by <code>u32</code> handles from one table; a handle that is 0, freed or made up is refused, never dereferenced. Calls are safe from any thread.</p>
+<pre data-lang="c"><code class="language-c"><span class="tk-k">uint32_t</span> nxs_abi_version(<span class="tk-k">void</span>);                     <span class="tk-c">// 0</span>
+<span class="tk-k">uint32_t</span> nxs_engine_new(<span class="tk-k">void</span>);                      <span class="tk-c">// 0 when no engine can be made</span>
+<span class="tk-k">void</span>     nxs_engine_free(<span class="tk-k">uint32_t</span> engine);
+<span class="tk-k">uint8_t</span> *nxs_input_reserve(<span class="tk-k">uint32_t</span> engine, <span class="tk-k">uint32_t</span> len);
+<span class="tk-k">uint32_t</span> nxs_input_submit(<span class="tk-k">uint32_t</span> engine, <span class="tk-k">uint32_t</span> len);   <span class="tk-c">// a status</span>
+<span class="tk-k">uint32_t</span> nxs_step(<span class="tk-k">uint32_t</span> engine, <span class="tk-k">uint32_t</span> max_bars);      <span class="tk-c">// a status</span>
+<span class="tk-k">uint32_t</span> nxs_events_len(<span class="tk-k">uint32_t</span> engine);
+<span class="tk-k">const</span> <span class="tk-k">uint8_t</span> *nxs_events_ptr(<span class="tk-k">uint32_t</span> engine);</code></pre>
+<ul><li><code>nxs_input_reserve</code> and <code>nxs_input_submit</code> follow the chart core's rules, with one difference: the largest buffer is 128 MiB (2²⁷ bytes), room for about 2.7 million bars.</li><li><code>nxs_input_submit</code> checks the whole buffer before it applies anything. A buffer with an error in any message changes nothing and returns that error's status. Once it decodes, the commands are applied in order. A command the simulator refuses for what it asks (an unknown order, a bar out of time order, bad settings) sends a <a href="#0x0267-simrejected">SimRejected</a> event and does not stop the commands after it; the status is still <code>Ok</code>.</li><li><code>nxs_step</code> runs the backtest in progress, if any, for at most <code>max_bars</code> bars (0: until it ends or waits for a <a href="#0x0068-strategyreply">StrategyReply</a>). Then it <strong>closes the events buffer</strong>: from that point <code>nxs_events_len</code> and <code>nxs_events_ptr</code> give every event produced since the previous step, by submits and by this step. The buffer stays valid until the next <code>nxs_step</code> or <code>nxs_engine_free</code>. A host calls <code>nxs_step</code> after its submits even when no backtest runs, to read their events.</li></ul>
+<p>Status codes are those of the chart core: <code>Ok</code> 0, <code>Truncated</code> 1, <code>UnknownTag</code> 2, <code>BadPayload</code> 3, <code>BadEngine</code> 4, <code>TooLarge</code> 5 (from <code>nxs_step</code>, when the events do not fit in a <code>u32</code> length).</p>
+<h2 id="commands-host-to-simulator">Commands (host to simulator)<a class="anchor" href="#commands-host-to-simulator" aria-label="Link to this section">#</a></h2>
+<p>Every command has <code>flags</code> 0; anything else is <code>BadPayload</code>. A <code>payload_len</code> that is wrong for the command, a reserved field that is not 0, or a value outside its type's list is <code>BadPayload</code>.</p>
+<h3 id="order-specification">Order specification<a class="anchor" href="#order-specification" aria-label="Link to this section">#</a></h3>
+<p>OrderPlace and StrategyReply carry an order in 64 bytes:</p>
+<div class="table-wrap"><table><thead><tr><th>Offset</th><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td>0</td><td><code>side</code></td><td>u32</td><td>0 buy, 1 sell</td></tr><tr><td>4</td><td><code>type</code></td><td>u32</td><td>0 market, 1 limit, 2 stop, 3 stop-limit</td></tr><tr><td>8</td><td><code>flags</code></td><td>u32</td><td>Bit 0 reduce-only, bit 1 stop-loss present, bit 2 take-profit present, bit 3 OCO group present. Other bits 0</td></tr><tr><td>12</td><td><code>oco</code></td><td>u32</td><td>OCO group; 0 unless bit 3</td></tr><tr><td>16</td><td><code>qty</code></td><td>i64</td><td>Quantity, rounded down to the quantity step</td></tr><tr><td>24</td><td><code>price</code></td><td>i64</td><td>Limit price of a limit or stop-limit; trigger of a stop; 0 for a market</td></tr><tr><td>32</td><td><code>trigger</code></td><td>i64</td><td>Trigger of a stop-limit; 0 otherwise</td></tr><tr><td>40</td><td><code>stop_loss</code></td><td>i64</td><td>Stop-loss price; 0 unless bit 1</td></tr><tr><td>48</td><td><code>take_profit</code></td><td>i64</td><td>Take-profit price; 0 unless bit 2</td></tr><tr><td>56</td><td><code>tag</code></td><td>u32</td><td>The host's label, copied into fills and the report</td></tr><tr><td>60</td><td><code>client_id</code></td><td>u32</td><td>The host's number for the order, echoed in OrderUpdate</td></tr></tbody></table></div>
+<p>A stop-loss and a take-profit are attached exits: when the order fills, the broker places a stop and a limit on the other side, reduce-only and in one OCO group, and they appear as orders of their own with roles stop-loss and take-profit. Prices that are 0 or negative and a quantity that rounds to 0 are refused by the broker (<a href="#0x0267-simrejected">SimRejected</a> code 2), not by the decoder.</p>
+<h3 id="0x0060-simconfigure"><code>0x0060</code> SimConfigure<a class="anchor" href="#0x0060-simconfigure" aria-label="Link to this section">#</a></h3>
+<p>Account, costs and fill rules. They reset the paper broker (orders, position and account start again; the bar history is kept) and apply to every later BacktestRun. Before the first SimConfigure the settings are a balance of 10000, leverage 1, no costs and the <code>conservative</code> fill policy.</p>
+<div class="table-wrap"><table><thead><tr><th>Offset</th><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td>0</td><td><code>balance</code></td><td>i64</td><td>Starting cash. &gt; 0</td></tr><tr><td>8</td><td><code>leverage</code></td><td>i64</td><td>≥ 1</td></tr><tr><td>16</td><td><code>maintenance_rate</code></td><td>i64</td><td>Maintenance margin rate, ≥ 0</td></tr><tr><td>24</td><td><code>maker_fee_rate</code></td><td>i64</td><td>Fee rate of fills that rest on the book</td></tr><tr><td>32</td><td><code>taker_fee_rate</code></td><td>i64</td><td>Fee rate of fills that take liquidity</td></tr><tr><td>40</td><td><code>fixed_fee</code></td><td>i64</td><td>Fee per fill</td></tr><tr><td>48</td><td><code>spread</code></td><td>i64</td><td>Full spread; half is paid on each side</td></tr><tr><td>56</td><td><code>tick_size</code></td><td>i64</td><td>Price step; 0 for none</td></tr><tr><td>64</td><td><code>qty_step</code></td><td>i64</td><td>Quantity step; 0 for none</td></tr><tr><td>72</td><td><code>slippage_kind</code></td><td>u32</td><td>0 none, 1 ticks, 2 a multiple of the ATR</td></tr><tr><td>76</td><td><code>slippage_n</code></td><td>u32</td><td>Ticks for kind 1; the ATR length for kind 2; 0 for kind 0</td></tr><tr><td>80</td><td><code>atr_mult</code></td><td>i64</td><td>The ATR multiple for kind 2; 0 otherwise</td></tr><tr><td>88</td><td><code>position_mode</code></td><td>u32</td><td>0 netting, 1 hedged</td></tr><tr><td>92</td><td><code>policy_len</code></td><td>u32</td><td>≤ 64</td></tr><tr><td>96</td><td><code>currency_len</code></td><td>u32</td><td>≤ 64</td></tr><tr><td>100</td><td>reserved</td><td>u32</td><td>0</td></tr><tr><td>104</td><td><code>policy</code></td><td>bytes</td><td>A fill-policy preset name, see <code>fill-policies.md</code>; empty for <code>conservative</code></td></tr><tr><td>104 + pad8(<code>policy_len</code>)</td><td><code>currency</code></td><td>bytes</td><td>A label for the account currency, echoed in AccountUpdate</td></tr></tbody></table></div>
+<p><code>payload_len</code> is <code>104 + pad8(policy_len) + pad8(currency_len)</code>. Settings the broker finds inconsistent (leverage below 1, a negative rate, tick slippage with no tick size, an unknown preset) are refused with code 1 and change nothing. Position mode 1 is refused with code 9: version 0 nets every fill into one position.</p>
+<p>After a SimConfigure the simulator sends a PositionUpdate and an AccountUpdate.</p>
+<p>Example: 10000 USDT, maker 0.02 %, taker 0.04 %, tick 0.01, quantity step 0.001, two ticks of slippage, the <code>conservative</code> preset.</p>
+<pre data-lang=""><code>60 00  00 00  80 00 00 00    tag 0x0060, flags 0, payload_len 128
+00 10 A5 D4 E8 00 00 00      balance           10000
+00 E1 F5 05 00 00 00 00      leverage          1
+00 00 00 00 00 00 00 00      maintenance_rate  0
+20 4E 00 00 00 00 00 00      maker_fee_rate    0.0002
+40 9C 00 00 00 00 00 00      taker_fee_rate    0.0004
+00 00 00 00 00 00 00 00      fixed_fee         0
+00 00 00 00 00 00 00 00      spread            0
+40 42 0F 00 00 00 00 00      tick_size         0.01
+A0 86 01 00 00 00 00 00      qty_step          0.001
+01 00 00 00                  slippage_kind     1 (ticks)
+02 00 00 00                  slippage_n        2 ticks
+00 00 00 00 00 00 00 00      atr_mult          0
+00 00 00 00                  position_mode     0 (netting)
+0C 00 00 00                  policy_len        12
+04 00 00 00                  currency_len      4
+00 00 00 00                  reserved
+63 6F 6E 73 65 72 76 61      &quot;conservative&quot; and 4 bytes of padding
+74 69 76 65 00 00 00 00
+55 53 44 54 00 00 00 00      &quot;USDT&quot; and 4 bytes of padding</code></pre>
+<h3 id="0x0061-simbars"><code>0x0061</code> SimBars<a class="anchor" href="#0x0061-simbars" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Offset</th><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td>0</td><td><code>mode</code></td><td>u32</td><td>0 replace the history; 1 trade</td></tr><tr><td>4</td><td><code>count</code></td><td>u32</td><td>Number of bars</td></tr><tr><td>8</td><td>bars</td><td>48 bytes each</td><td><code>time</code> i64, then <code>open</code>, <code>high</code>, <code>low</code>, <code>close</code>, <code>volume</code> as i64 fixed point</td></tr></tbody></table></div>
+<p><code>payload_len</code> is <code>8 + 48 × count</code>. Times strictly increase. Every bar has positive prices, <code>low ≤ open, close ≤ high</code>, and a volume ≥ 0. A bar that breaks one of these makes the whole message <code>BadPayload</code>, in both modes.</p>
+<ul><li><strong>Mode 0</strong> replaces the history that backtests run on. The paper broker does not see these bars.</li><li><strong>Mode 1</strong> sends each bar through the paper broker in order, then appends it to the history. The first bar must be later than the paper broker's last bar or tick and later than the last bar of the history; if not, nothing happens and a SimRejected with code 3 is sent. After each bar the simulator sends what changed: fills, order updates, the position, the account.</li></ul>
+<p>Example: one bar to trade.</p>
+<pre data-lang=""><code>61 00  00 00  38 00 00 00    tag 0x0061, flags 0, payload_len 56
+01 00 00 00                  mode   1 (trade)
+01 00 00 00                  count  1
+00 A8 DA 76 9B 01 00 00      time   2026-01-01 00:00 UTC
+00 E4 0B 54 02 00 00 00      open   100
+80 9E A1 92 02 00 00 00      high   110.5
+80 F3 10 51 02 00 00 00      low    99.5
+40 C1 56 73 02 00 00 00      close  105.25
+00 B0 8E F0 1B 00 00 00      volume 1200</code></pre>
+<h3 id="0x0062-simtick"><code>0x0062</code> SimTick<a class="anchor" href="#0x0062-simtick" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Offset</th><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td>0</td><td><code>time</code></td><td>i64</td><td>Later than the paper broker's last bar or tick, else SimRejected code 3</td></tr><tr><td>8</td><td><code>price</code></td><td>i64</td><td>&gt; 0</td></tr><tr><td>16</td><td><code>size</code></td><td>i64</td><td>≥ 0</td></tr></tbody></table></div>
+<p>One trade for the paper broker, processed as a bar whose open, high, low and close are <code>price</code>. It is not added to the history. Then the simulator sends what changed.</p>
+<pre data-lang=""><code>62 00  00 00  18 00 00 00    tag 0x0062, flags 0, payload_len 24
+30 1D DB 76 9B 01 00 00      time   2026-01-01 00:00:30 UTC
+80 39 D4 74 02 00 00 00      price  105.5
+40 78 7D 01 00 00 00 00      size   0.25</code></pre>
+<h3 id="0x0063-orderplace"><code>0x0063</code> OrderPlace<a class="anchor" href="#0x0063-orderplace" aria-label="Link to this section">#</a></h3>
+<p>One <a href="#order-specification">order specification</a>, 64 bytes. The paper broker places it; it can fill from the next bar or tick on, or at once for a market order under a policy that fills market orders at the decision bar's close. The simulator sends an OrderUpdate with the new order's number (status working, or filled with its Fill before it).</p>
+<p>A refused order is reported twice: an OrderUpdate with <code>order_id</code> <code>0xFFFFFFFFFFFFFFFF</code>, status 3 (rejected) and the host's <code>client_id</code>, so a pending order line can be removed, then a SimRejected with code 2 and <code>ref</code> = <code>client_id</code>.</p>
+<p>Example: buy 0.5 at 100 with a stop-loss at 95, host number 17.</p>
+<pre data-lang=""><code>63 00  00 00  40 00 00 00    tag 0x0063, flags 0, payload_len 64
+00 00 00 00                  side         0 (buy)
+01 00 00 00                  type         1 (limit)
+02 00 00 00                  flags        bit 1: stop-loss
+00 00 00 00                  oco          0
+80 F0 FA 02 00 00 00 00      qty          0.5
+00 E4 0B 54 02 00 00 00      price        100
+00 00 00 00 00 00 00 00      trigger      0
+00 7F 3E 36 02 00 00 00      stop_loss    95
+00 00 00 00 00 00 00 00      take_profit  0
+00 00 00 00                  tag          0
+11 00 00 00                  client_id    17</code></pre>
+<h3 id="0x0064-ordermodify"><code>0x0064</code> OrderModify<a class="anchor" href="#0x0064-ordermodify" aria-label="Link to this section">#</a></h3>
+<p>Changes a working order of the paper broker between bars: what a dragged order line or a dragged stop line sends. The order keeps its number, its type and its place in the queue.</p>
+<div class="table-wrap"><table><thead><tr><th>Offset</th><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td>0</td><td><code>order_id</code></td><td>u64</td><td>A working order</td></tr><tr><td>8</td><td><code>flags</code></td><td>u32</td><td>Bit 0 price, bit 1 trigger, bit 2 qty, bit 3 set stop-loss, bit 4 set take-profit, bit 5 remove stop-loss, bit 6 remove take-profit. Other bits 0; bits 3 and 5, or 4 and 6, not both</td></tr><tr><td>12</td><td>reserved</td><td>u32</td><td>0</td></tr><tr><td>16</td><td><code>price</code></td><td>i64</td><td>New limit price (limit, stop-limit) or trigger (stop); 0 unless bit 0</td></tr><tr><td>24</td><td><code>trigger</code></td><td>i64</td><td>New trigger of a stop-limit; 0 unless bit 1</td></tr><tr><td>32</td><td><code>qty</code></td><td>i64</td><td>New quantity, rounded down to the step; 0 unless bit 2</td></tr><tr><td>40</td><td><code>stop_loss</code></td><td>i64</td><td>0 unless bit 3</td></tr><tr><td>48</td><td><code>take_profit</code></td><td>i64</td><td>0 unless bit 4</td></tr></tbody></table></div>
+<p>The stop-loss and take-profit bits change what an entry order will attach when it fills; they are refused (code 2) on any other order. To move the stop of an open position, modify its stop-loss order: its number is in PositionUpdate. An order that is not working is refused with code 4; a market order's price, a trigger on anything but a stop-limit, and prices or a quantity that are not positive with code 2. A refused change leaves the order as it was. The simulator sends the order's OrderUpdate and, when an exit moved, a PositionUpdate.</p>
+<pre data-lang=""><code>64 00  00 00  38 00 00 00    tag 0x0064, flags 0, payload_len 56
+03 00 00 00 00 00 00 00      order_id     3
+01 00 00 00                  flags        bit 0: price
+00 00 00 00                  reserved
+80 31 25 45 02 00 00 00      price        97.5
+00 00 00 00 00 00 00 00      trigger
+00 00 00 00 00 00 00 00      qty
+00 00 00 00 00 00 00 00      stop_loss
+00 00 00 00 00 00 00 00      take_profit</code></pre>
+<h3 id="0x0065-ordercancel"><code>0x0065</code> OrderCancel<a class="anchor" href="#0x0065-ordercancel" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Offset</th><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td>0</td><td><code>order_id</code></td><td>u64</td><td>A working order, or <code>0xFFFFFFFFFFFFFFFF</code> for every working order</td></tr></tbody></table></div>
+<p>An order that is not working is refused with code 4.</p>
+<pre data-lang=""><code>65 00  00 00  08 00 00 00    tag 0x0065, flags 0, payload_len 8
+FF FF FF FF FF FF FF FF      order_id  all working orders</code></pre>
+<h3 id="0x0066-positionclose"><code>0x0066</code> PositionClose<a class="anchor" href="#0x0066-positionclose" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Offset</th><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td>0</td><td><code>qty</code></td><td>i64</td><td>≥ 0. 0, or at least the position's size, closes all of it</td></tr><tr><td>8</td><td><code>client_id</code></td><td>u32</td><td>The host's number for the closing order</td></tr><tr><td>12</td><td>reserved</td><td>u32</td><td>0</td></tr></tbody></table></div>
+<p>Places a reduce-only market order on the other side; closing all of it also cancels the position's exits once it fills. With no position the command is refused with code 2.</p>
+<pre data-lang=""><code>66 00  00 00  10 00 00 00    tag 0x0066, flags 0, payload_len 16
+00 2D 31 01 00 00 00 00      qty        0.2
+12 00 00 00                  client_id  18
+00 00 00 00                  reserved</code></pre>
+<h3 id="0x0067-backtestrun"><code>0x0067</code> BacktestRun<a class="anchor" href="#0x0067-backtestrun" aria-label="Link to this section">#</a></h3>
+<p>Starts a backtest over the history's bars with <code>from_ms ≤ time ≤ to_ms</code>, with the settings of the last SimConfigure. It runs during later <code>nxs_step</code> calls. A BacktestRun while another runs cancels the old one, whose BacktestResult has status 2.</p>
+<div class="table-wrap"><table><thead><tr><th>Offset</th><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td>0</td><td><code>request_id</code></td><td>u32</td><td>The host's number for the run, in every event about it</td></tr><tr><td>4</td><td><code>flags</code></td><td>u32</td><td>Bit 0: close an open position at the last close. Other bits 0</td></tr><tr><td>8</td><td><code>from_ms</code></td><td>i64</td><td>≤ <code>to_ms</code></td></tr><tr><td>16</td><td><code>to_ms</code></td><td>i64</td><td></td></tr><tr><td>24</td><td><code>periods_per_year</code></td><td>u64</td><td>For annualized metrics; 0 derives it from the spacing of the first two bars</td></tr><tr><td>32</td><td><code>name_len</code></td><td>u32</td><td>1 to 64</td></tr><tr><td>36</td><td><code>params_len</code></td><td>u32</td><td>≤ 65536</td></tr><tr><td>40</td><td><code>name</code></td><td>bytes</td><td>The strategy</td></tr><tr><td>40 + pad8(<code>name_len</code>)</td><td><code>params</code></td><td>bytes</td><td>JSON</td></tr></tbody></table></div>
+<p><code>payload_len</code> is <code>40 + pad8(name_len) + pad8(params_len)</code>.</p>
+<div class="table-wrap"><table><thead><tr><th><code>name</code></th><th><code>params</code></th></tr></thead><tbody><tr><td><code>sma-cross</code></td><td>An object of numbers: <code>fast</code> (10), <code>slow</code> (30), <code>qty</code> (1). <code>fast</code> below <code>slow</code></td></tr><tr><td><code>rsi-reversion</code></td><td><code>length</code> (14), <code>lower</code> (30), <code>exit</code> (50), <code>qty</code> (1). Levels 0 to 100</td></tr><tr><td><code>donchian</code></td><td><code>entry</code> (20), <code>exit</code> (10), <code>qty</code> (1)</td></tr><tr><td><code>host</code></td><td><code>{&quot;name&quot;: &quot;…&quot;, &quot;params&quot;: {&quot;key&quot;: &quot;value&quot;, …}}</code>: a strategy the host runs, see <a href="#0x0266-strategycall">StrategyCall</a>. The name and the string parameters are written into the report as given</td></tr></tbody></table></div>
+<p>These are the strategies, parameter names, defaults and checks of the <code>nxt backtest</code> command. Lengths are whole numbers from 1. Empty <code>params</code> is <code>{}</code>. An unknown name is refused with code 7, an unknown parameter, a value of the wrong type or a value out of range with code 8; then the run ends at once with a BacktestResult of status 1 and the same message. Every BacktestRun ends with exactly one BacktestResult.</p>
+<p>Example: request 5, SMA cross with a fast length of 10 and the other parameters at their defaults, over the whole history.</p>
+<pre data-lang=""><code>67 00  00 00  48 00 00 00    tag 0x0067, flags 0, payload_len 72
+05 00 00 00                  request_id        5
+01 00 00 00                  flags             bit 0: close_at_end
+00 00 00 00 00 00 00 80      from_ms           the earliest
+FF FF FF FF FF FF FF 7F      to_ms             the latest
+00 00 00 00 00 00 00 00      periods_per_year  0 (from the bar spacing)
+09 00 00 00                  name_len          9
+0B 00 00 00                  params_len        11
+73 6D 61 2D 63 72 6F 73      &quot;sma-cross&quot; and 7 bytes of padding
+73 00 00 00 00 00 00 00
+7B 22 66 61 73 74 22 3A      {&quot;fast&quot;:10} and 5 bytes of padding
+31 30 7D 00 00 00 00 00</code></pre>
+<h3 id="0x0068-strategyreply"><code>0x0068</code> StrategyReply<a class="anchor" href="#0x0068-strategyreply" aria-label="Link to this section">#</a></h3>
+<p>A host strategy's decision on one bar: the answer to a StrategyCall.</p>
+<div class="table-wrap"><table><thead><tr><th>Offset</th><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td>0</td><td><code>request_id</code></td><td>u32</td><td>The run's number</td></tr><tr><td>4</td><td><code>count</code></td><td>u32</td><td>Number of actions</td></tr><tr><td>8</td><td><code>bar_index</code></td><td>u32</td><td>The bar of the StrategyCall it answers</td></tr><tr><td>12</td><td>reserved</td><td>u32</td><td>0</td></tr><tr><td>16</td><td>actions</td><td>80 bytes each</td><td>See below</td></tr></tbody></table></div>
+<p>Each action:</p>
+<div class="table-wrap"><table><thead><tr><th>Offset</th><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td>0</td><td><code>kind</code></td><td>u32</td><td>1 place, 2 cancel, 3 cancel all, 4 close the position</td></tr><tr><td>4</td><td>reserved</td><td>u32</td><td>0</td></tr><tr><td>8</td><td><code>order_id</code></td><td>u64</td><td>The order to cancel (kind 2); 0 otherwise</td></tr><tr><td>16</td><td>order</td><td>64 bytes</td><td>An <a href="#order-specification">order specification</a> for kind 1; for kind 4 only <code>qty</code> (0 closes all); all 0 for kinds 2 and 3</td></tr></tbody></table></div>
+<p>The actions are applied in order, as a Rust strategy's calls would be, and then the bar ends. A reply that answers no waiting call (another run, another bar, or no call) is refused with code 6 and changes nothing. An action the broker refuses sends a SimRejected (code 2 or 4, <code>ref</code> = <code>request_id</code>); the actions after it still apply.</p>
+<p>Example: on bar 30 of run 5, sell 1 at market.</p>
+<pre data-lang=""><code>68 00  00 00  60 00 00 00    tag 0x0068, flags 0, payload_len 96
+05 00 00 00                  request_id  5
+01 00 00 00                  count       1
+1E 00 00 00                  bar_index   30
+00 00 00 00                  reserved
+01 00 00 00                  kind        1 (place)
+00 00 00 00                  reserved
+00 00 00 00 00 00 00 00      order_id    0
+01 00 00 00                  side        1 (sell)
+00 00 00 00                  type        0 (market)
+00 00 00 00                  flags       0
+00 00 00 00                  oco         0
+00 E1 F5 05 00 00 00 00      qty         1
+00 00 00 00 00 00 00 00      price
+00 00 00 00 00 00 00 00      trigger
+00 00 00 00 00 00 00 00      stop_loss
+00 00 00 00 00 00 00 00      take_profit
+00 00 00 00                  tag         0
+1E 00 00 00                  client_id   30</code></pre>
+<h2 id="events-simulator-to-host">Events (simulator to host)<a class="anchor" href="#events-simulator-to-host" aria-label="Link to this section">#</a></h2>
+<p>A host that does not know an event tag skips the message.</p>
+<h3 id="0x0260-orderupdate"><code>0x0260</code> OrderUpdate<a class="anchor" href="#0x0260-orderupdate" aria-label="Link to this section">#</a></h3>
+<p>Sent when a paper order appears or any field below changes.</p>
+<div class="table-wrap"><table><thead><tr><th>Offset</th><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody><tr><td>0</td><td><code>order_id</code></td><td>u64</td><td><code>0xFFFFFFFFFFFFFFFF</code> for a refused OrderPlace</td></tr><tr><td>8</td><td><code>client_id</code></td><td>u32</td><td>From the order specification; 0 for orders the broker made (exits, liquidations)</td></tr><tr><td>12</td><td><code>status</code></td><td>u32</td><td>0 working, 1 filled, 2 cancelled, 3 rejected</td></tr><tr><td>16</td><td><code>cancel_reason</code></td><td>u32</td><td>0 none, 1 by the host, 2 OCO, 3 the position went flat, 4 margin</td></tr><tr><td>20</td><td><code>role</code></td><td>u32</td><td>0 entry, 1 stop-loss, 2 take-profit, 3 liquidation, 4 end of data</td></tr><tr><td>24</td><td><code>side</code></td><td>u32</td><td>0 buy, 1 sell</td></tr><tr><td>28</td><td><code>type</code></td><td>u32</td><td>0 market, 1 limit, 2 stop, 3 stop-limit</td></tr><tr><td>32</td><td><code>qty</code></td><td>i64</td><td></td></tr><tr><td>40</td><td><code>price</code></td><td>i64</td><td>As in the order specification</td></tr><tr><td>48</td><td><code>trigger</code></td><td>i64</td><td></td></tr><tr><td>56</td><td><code>stop_loss</code></td><td>i64</td><td>What an entry attaches; 0 for none</td></tr><tr><td>64</td><td><code>take_profit</code></td><td>i64</td><td></td></tr><tr><td>72</td><td><code>flags</code></td><td>u32</td><td>Bit 0 reduce-only, bit 1 triggered (a stop-limit whose trigger was reached)</td></tr><tr><td>76</td><td><code>tag</code></td><td>u32</td><td></td></tr></tbody></table></div>
+<pre data-lang=""><code>60 02  00 00  50 00 00 00    tag 0x0260, flags 0, payload_len 80
+03 00 00 00 00 00 00 00      order_id       3
+11 00 00 00                  client_id      17
+00 00 00 00                  status         0 (working)
+00 00 00 00                  cancel_reason  0
+00 00 00 00                  role           0 (entry)
+00 00 00 00                  side           0 (buy)
+01 00 00 00                  type           1 (limit)
+80 F0 FA 02 00 00 00 00      qty            0.5
+00 E4 0B 54 02 00 00 00      price          100
+00 00 00 00 00 00 00 00      trigger        0
+00 7F 3E 36 02 00 00 00      stop_loss      95
+00 00 00 00 00 00 00 00      take_profit    0
+00 00 00 00                  flags          0
+00 00 00 00                  tag            0</code></pre>
+<h3 id="0x0261-fill"><code>0x0261</code> Fill<a class="anchor" href="#0x0261-fill" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Offset</th><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody><tr><td>0</td><td><code>order_id</code></td><td>u64</td><td><code>0xFFFFFFFFFFFFFFFF</code> for a liquidation</td></tr><tr><td>8</td><td><code>time</code></td><td>i64</td><td>Time of the bar or tick that filled it</td></tr><tr><td>16</td><td><code>side</code></td><td>u32</td><td></td></tr><tr><td>20</td><td><code>role</code></td><td>u32</td><td>As in OrderUpdate</td></tr><tr><td>24</td><td><code>liquidity</code></td><td>u32</td><td>0 maker, 1 taker</td></tr><tr><td>28</td><td><code>tag</code></td><td>u32</td><td></td></tr><tr><td>32</td><td><code>qty</code></td><td>i64</td><td></td></tr><tr><td>40</td><td><code>price</code></td><td>i64</td><td>After spread and slippage</td></tr><tr><td>48</td><td><code>fee</code></td><td>i64</td><td></td></tr><tr><td>56</td><td><code>realized</code></td><td>i64</td><td>Profit or loss this fill closed, before the fee</td></tr></tbody></table></div>
+<pre data-lang=""><code>61 02  00 00  40 00 00 00    tag 0x0261, flags 0, payload_len 64
+03 00 00 00 00 00 00 00      order_id   3
+60 92 DB 76 9B 01 00 00      time       2026-01-01 00:01 UTC
+00 00 00 00                  side       0 (buy)
+00 00 00 00                  role       0 (entry)
+00 00 00 00                  liquidity  0 (maker)
+00 00 00 00                  tag        0
+80 F0 FA 02 00 00 00 00      qty        0.5
+00 E4 0B 54 02 00 00 00      price      100
+40 42 0F 00 00 00 00 00      fee        0.01
+00 00 00 00 00 00 00 00      realized   0</code></pre>
+<h3 id="0x0262-positionupdate"><code>0x0262</code> PositionUpdate<a class="anchor" href="#0x0262-positionupdate" aria-label="Link to this section">#</a></h3>
+<p>Sent when any field changes; with a position open that is every bar, since the mark moves.</p>
+<div class="table-wrap"><table><thead><tr><th>Offset</th><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody><tr><td>0</td><td><code>qty</code></td><td>i64</td><td>Signed: negative is short, 0 flat</td></tr><tr><td>8</td><td><code>avg_price</code></td><td>i64</td><td>0 when flat</td></tr><tr><td>16</td><td><code>unrealized</code></td><td>i64</td><td>At <code>mark</code></td></tr><tr><td>24</td><td><code>mark</code></td><td>i64</td><td>The last close or tick price; 0 before the first</td></tr><tr><td>32</td><td><code>stop_loss_order</code></td><td>u64</td><td>The working stop-loss order; <code>0xFFFFFFFFFFFFFFFF</code> for none</td></tr><tr><td>40</td><td><code>stop_loss</code></td><td>i64</td><td>Its trigger; 0 for none</td></tr><tr><td>48</td><td><code>take_profit_order</code></td><td>u64</td><td>The working take-profit order; <code>0xFFFFFFFFFFFFFFFF</code> for none</td></tr><tr><td>56</td><td><code>take_profit</code></td><td>i64</td><td>Its limit price; 0 for none</td></tr></tbody></table></div>
+<pre data-lang=""><code>62 02  00 00  40 00 00 00    tag 0x0262, flags 0, payload_len 64
+80 F0 FA 02 00 00 00 00      qty                0.5 (long)
+00 E4 0B 54 02 00 00 00      avg_price          100
+C0 68 78 04 00 00 00 00      unrealized         0.75
+80 B5 FC 5C 02 00 00 00      mark               101.5
+04 00 00 00 00 00 00 00      stop_loss_order    4
+00 7F 3E 36 02 00 00 00      stop_loss          95
+FF FF FF FF FF FF FF FF      take_profit_order  none
+00 00 00 00 00 00 00 00      take_profit        0</code></pre>
+<h3 id="0x0263-accountupdate"><code>0x0263</code> AccountUpdate<a class="anchor" href="#0x0263-accountupdate" aria-label="Link to this section">#</a></h3>
+<p>Sent when a number changes. All amounts are at the mark of PositionUpdate.</p>
+<div class="table-wrap"><table><thead><tr><th>Offset</th><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody><tr><td>0</td><td><code>balance</code></td><td>i64</td><td>Cash: starting balance plus realized results minus fees</td></tr><tr><td>8</td><td><code>equity</code></td><td>i64</td><td>Balance plus the unrealized result</td></tr><tr><td>16</td><td><code>realized</code></td><td>i64</td><td>Sum of realized results</td></tr><tr><td>24</td><td><code>fees</code></td><td>i64</td><td>Sum of fees</td></tr><tr><td>32</td><td><code>initial_margin</code></td><td>i64</td><td>`</td></tr><tr><td>40</td><td><code>free_margin</code></td><td>i64</td><td>Equity above the maintenance requirement</td></tr><tr><td>48</td><td><code>available</code></td><td>i64</td><td>Equity above the initial margin: what new positions can use</td></tr><tr><td>56</td><td><code>currency_len</code></td><td>u32</td><td></td></tr><tr><td>60</td><td>reserved</td><td>u32</td><td>0</td></tr><tr><td>64</td><td><code>currency</code></td><td>bytes</td><td>From SimConfigure</td></tr></tbody></table></div>
+<pre data-lang=""><code>63 02  00 00  48 00 00 00    tag 0x0263, flags 0, payload_len 72
+C0 CD 95 D4 E8 00 00 00      balance         9999.99
+80 36 0E D9 E8 00 00 00      equity          10000.74
+00 00 00 00 00 00 00 00      realized        0
+40 42 0F 00 00 00 00 00      fees            0.01
+00 F2 05 2A 01 00 00 00      initial_margin  50
+40 EB C1 D8 E8 00 00 00      free_margin     10000.69
+80 44 08 AF E7 00 00 00      available       9950.74
+04 00 00 00                  currency_len    4
+00 00 00 00                  reserved
+55 53 44 54 00 00 00 00      &quot;USDT&quot; and 4 bytes of padding</code></pre>
+<h3 id="0x0264-backtestprogress"><code>0x0264</code> BacktestProgress<a class="anchor" href="#0x0264-backtestprogress" aria-label="Link to this section">#</a></h3>
+<p>Sent once per <code>nxs_step</code> while a backtest runs, before that step's StrategyCall or BacktestResult.</p>
+<div class="table-wrap"><table><thead><tr><th>Offset</th><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody><tr><td>0</td><td><code>request_id</code></td><td>u32</td><td></td></tr><tr><td>4</td><td>reserved</td><td>u32</td><td>0</td></tr><tr><td>8</td><td><code>bars_done</code></td><td>u64</td><td>Bars that have ended</td></tr><tr><td>16</td><td><code>bars_total</code></td><td>u64</td><td>Bars in the run</td></tr></tbody></table></div>
+<pre data-lang=""><code>64 02  00 00  18 00 00 00    tag 0x0264, flags 0, payload_len 24
+05 00 00 00                  request_id  5
+00 00 00 00                  reserved
+00 10 00 00 00 00 00 00      bars_done   4096
+A0 86 01 00 00 00 00 00      bars_total  100000</code></pre>
+<h3 id="0x0265-backtestresult"><code>0x0265</code> BacktestResult<a class="anchor" href="#0x0265-backtestresult" aria-label="Link to this section">#</a></h3>
+<p>The end of a run.</p>
+<div class="table-wrap"><table><thead><tr><th>Offset</th><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody><tr><td>0</td><td><code>request_id</code></td><td>u32</td><td></td></tr><tr><td>4</td><td><code>status</code></td><td>u32</td><td>0 done, 1 error, 2 cancelled by a later BacktestRun</td></tr><tr><td>8</td><td><code>byte_len</code></td><td>u32</td><td></td></tr><tr><td>12</td><td>reserved</td><td>u32</td><td>0</td></tr><tr><td>16</td><td>text</td><td>bytes</td><td>Status 0: the report as canonical JSON (format <code>nxaitick-backtest/1</code>), byte for byte what <code>nxt backtest --json</code> writes for the same bars, strategy and settings. Otherwise a message</td></tr></tbody></table></div>
+<pre data-lang=""><code>65 02  00 00  30 00 00 00    tag 0x0265, flags 0, payload_len 48
+05 00 00 00                  request_id  5
+02 00 00 00                  status      2 (cancelled)
+20 00 00 00                  byte_len    32
+00 00 00 00                  reserved
+63 61 6E 63 65 6C 6C 65      &quot;cancelled by a later BacktestRun&quot;
+64 20 62 79 20 61 20 6C
+61 74 65 72 20 42 61 63
+6B 74 65 73 74 52 75 6E</code></pre>
+<h3 id="0x0266-strategycall"><code>0x0266</code> StrategyCall<a class="anchor" href="#0x0266-strategycall" aria-label="Link to this section">#</a></h3>
+<p>A bar of a <code>host</code> run has begun: the broker has filled what the bar fills, and the run waits for a StrategyReply for <code>bar_index</code>. Later steps send nothing more for the run until that reply arrives (a BacktestProgress each). The host computes its indicators from the bars of the calls, as a Rust strategy reads them from its context.</p>
+<div class="table-wrap"><table><thead><tr><th>Offset</th><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody><tr><td>0</td><td><code>request_id</code></td><td>u32</td><td></td></tr><tr><td>4</td><td><code>bar_index</code></td><td>u32</td><td>Index of the bar in the run, from 0</td></tr><tr><td>8</td><td><code>time</code></td><td>i64</td><td>The bar</td></tr><tr><td>16</td><td><code>open</code></td><td>i64</td><td></td></tr><tr><td>24</td><td><code>high</code></td><td>i64</td><td></td></tr><tr><td>32</td><td><code>low</code></td><td>i64</td><td></td></tr><tr><td>40</td><td><code>close</code></td><td>i64</td><td></td></tr><tr><td>48</td><td><code>volume</code></td><td>i64</td><td></td></tr><tr><td>56</td><td><code>position_qty</code></td><td>i64</td><td>Signed</td></tr><tr><td>64</td><td><code>avg_price</code></td><td>i64</td><td>0 when flat</td></tr><tr><td>72</td><td><code>balance</code></td><td>i64</td><td></td></tr><tr><td>80</td><td><code>equity</code></td><td>i64</td><td>At the bar's close</td></tr><tr><td>88</td><td><code>working_count</code></td><td>u32</td><td></td></tr><tr><td>92</td><td>reserved</td><td>u32</td><td>0</td></tr><tr><td>96</td><td>orders</td><td>40 bytes each</td><td><code>order_id</code> u64, <code>client_id</code> u32, <code>side</code> u32, <code>type</code> u32, <code>role</code> u32, <code>qty</code> i64, <code>price</code> i64 (limit price, or a stop's trigger)</td></tr></tbody></table></div>
+<p>Example: bar 30 of run 5, long 1 at 98, with the position's stop-loss working at 95.</p>
+<pre data-lang=""><code>66 02  00 00  88 00 00 00    tag 0x0266, flags 0, payload_len 136
+05 00 00 00                  request_id     5
+1E 00 00 00                  bar_index      30
+40 1F F6 76 9B 01 00 00      time           2026-01-01 00:30 UTC
+00 E4 0B 54 02 00 00 00      open           100
+00 C5 01 5A 02 00 00 00      high           101
+00 03 16 4E 02 00 00 00      low            99
+80 D4 06 57 02 00 00 00      close          100.5
+00 8C 86 47 00 00 00 00      volume         12
+00 E1 F5 05 00 00 00 00      position_qty   1
+00 22 20 48 02 00 00 00      avg_price      98
+00 10 A5 D4 E8 00 00 00      balance        10000
+80 C2 8B E3 E8 00 00 00      equity         10002.5
+01 00 00 00                  working_count  1
+00 00 00 00                  reserved
+07 00 00 00 00 00 00 00      order_id       7
+00 00 00 00                  client_id      0
+01 00 00 00                  side           1 (sell)
+02 00 00 00                  type           2 (stop)
+01 00 00 00                  role           1 (stop-loss)
+00 E1 F5 05 00 00 00 00      qty            1
+00 7F 3E 36 02 00 00 00      price          95</code></pre>
+<h3 id="0x0267-simrejected"><code>0x0267</code> SimRejected<a class="anchor" href="#0x0267-simrejected" aria-label="Link to this section">#</a></h3>
+<p>A command the simulator decoded but would not carry out.</p>
+<div class="table-wrap"><table><thead><tr><th>Offset</th><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody><tr><td>0</td><td><code>tag</code></td><td>u32</td><td>The command's tag</td></tr><tr><td>4</td><td><code>code</code></td><td>u32</td><td>1 bad settings, 2 bad order, 3 bad bar, 4 unknown order, 5 overflow, 6 unexpected reply, 7 unknown strategy, 8 bad parameters, 9 not supported</td></tr><tr><td>8</td><td><code>ref</code></td><td>u32</td><td>The command's <code>client_id</code> or <code>request_id</code>, else 0</td></tr><tr><td>12</td><td><code>byte_len</code></td><td>u32</td><td></td></tr><tr><td>16</td><td>message</td><td>bytes</td><td>For people, not for parsing</td></tr></tbody></table></div>
+<pre data-lang=""><code>67 02  00 00  28 00 00 00    tag 0x0267, flags 0, payload_len 40
+65 00 00 00                  tag        0x0065 (OrderCancel)
+04 00 00 00                  code       4 (unknown order)
+00 00 00 00                  ref        0
+16 00 00 00                  byte_len   22
+6F 72 64 65 72 20 39 20      &quot;order 9 is not working&quot; and 1 byte of padding
+69 73 20 6E 6F 74 20 77
+6F 72 6B 69 6E 67 00 00</code></pre>
+<h2 id="determinism">Determinism<a class="anchor" href="#determinism" aria-label="Link to this section">#</a></h2>
+<p>A backtest's report depends only on the bars, the strategy, its parameters and the settings: the simulator, the <code>nxt</code> command line and the <code>nxt-backtest</code> library give the same bytes, natively and in WebAssembly. A <code>host</code> strategy that places the same orders as a built-in one gives the same report but for the name and parameters, which come from its <code>params</code>.</p>
+<nav class="pager"><a class="prev" href="protocol.html">← nxaiTick protocol, version 0</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#numbers">Numbers</a></li><li class="l2"><a href="#tags">Tags</a></li><li class="l2"><a href="#c-functions">C functions</a></li><li class="l2"><a href="#commands-host-to-simulator">Commands (host to simulator)</a></li><li class="l3"><a href="#order-specification">Order specification</a></li><li class="l3"><a href="#0x0060-simconfigure">0x0060 SimConfigure</a></li><li class="l3"><a href="#0x0061-simbars">0x0061 SimBars</a></li><li class="l3"><a href="#0x0062-simtick">0x0062 SimTick</a></li><li class="l3"><a href="#0x0063-orderplace">0x0063 OrderPlace</a></li><li class="l3"><a href="#0x0064-ordermodify">0x0064 OrderModify</a></li><li class="l3"><a href="#0x0065-ordercancel">0x0065 OrderCancel</a></li><li class="l3"><a href="#0x0066-positionclose">0x0066 PositionClose</a></li><li class="l3"><a href="#0x0067-backtestrun">0x0067 BacktestRun</a></li><li class="l3"><a href="#0x0068-strategyreply">0x0068 StrategyReply</a></li><li class="l2"><a href="#events-simulator-to-host">Events (simulator to host)</a></li><li class="l3"><a href="#0x0260-orderupdate">0x0260 OrderUpdate</a></li><li class="l3"><a href="#0x0261-fill">0x0261 Fill</a></li><li class="l3"><a href="#0x0262-positionupdate">0x0262 PositionUpdate</a></li><li class="l3"><a href="#0x0263-accountupdate">0x0263 AccountUpdate</a></li><li class="l3"><a href="#0x0264-backtestprogress">0x0264 BacktestProgress</a></li><li class="l3"><a href="#0x0265-backtestresult">0x0265 BacktestResult</a></li><li class="l3"><a href="#0x0266-strategycall">0x0266 StrategyCall</a></li><li class="l3"><a href="#0x0267-simrejected">0x0267 SimRejected</a></li><li class="l2"><a href="#determinism">Determinism</a></li></ul></aside>
+</div>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

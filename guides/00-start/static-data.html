@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Show candles from an array · nxaiTick</title>
+<meta name="description" content="Give the chart an array of bars, or typed-array columns, and it draws candles and volume.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec" open><summary>Start</summary><ul><li><a href="index.html">All of start</a></li><li><a href="choose-your-package.html">Choose your package</a></li><li><a href="install.html">Install the package</a></li><li><a href="concepts.html">Chart, pane, series, scale, drawing: the five words to know</a></li><li><a href="first-chart-html.html">Mount a chart in a plain HTML page</a></li><li><a href="first-chart-react.html">Mount a chart in React</a></li><li><a href="first-chart-nextjs.html">Mount a chart in Next.js</a></li><li><a href="static-data.html" aria-current="page" class="current">Show candles from an array</a></li><li><a href="errors.html">Handle errors</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Start</a></p>
+<h1 id="show-candles-from-an-array">Show candles from an array<a class="anchor" href="#show-candles-from-an-array" aria-label="Link to this section">#</a></h1>
+<p>Give the chart an array of bars, or typed-array columns, and it draws candles and volume.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run"><a href="../../examples/guides/static-data.html">Run this example</a> <code>examples/guides/static-data.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">const</span> chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>));
+  <span class="tk-k">const</span> columns = Object.fromEntries([<span class="tk-s">'time'</span>, <span class="tk-s">'open'</span>, <span class="tk-s">'high'</span>, <span class="tk-s">'low'</span>, <span class="tk-s">'close'</span>, <span class="tk-s">'volume'</span>].map((k) =&gt; [k, <span class="tk-k">new</span> Float64Array(<span class="tk-n">300</span>)]));
+  <span class="tk-k">for</span> (<span class="tk-k">let</span> i = <span class="tk-n">0</span>; i &lt; <span class="tk-n">300</span>; i++) {
+    <span class="tk-k">const</span> open = <span class="tk-n">100</span> + <span class="tk-n">10</span> * Math.sin(i / <span class="tk-n">20</span>), close = open + <span class="tk-n">3</span> * Math.sin(i * <span class="tk-n">1.7</span>);
+    <span class="tk-k">const</span> row = { time: Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">1</span>) + i * <span class="tk-n">900_000</span>, open, high: Math.max(open, close) + <span class="tk-n">1</span>, low: Math.min(open, close) - <span class="tk-n">1</span>, close, volume: <span class="tk-n">1000</span> + <span class="tk-n">500</span> * Math.abs(Math.sin(i)) };
+    <span class="tk-k">for</span> (<span class="tk-k">const</span> k <span class="tk-k">in</span> columns) columns[k][i] = row[k];
+  }
+  chart.setData(columns, { interval: <span class="tk-s">'15m'</span>, pricePrecision: <span class="tk-n">2</span> });
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p>This is the columns form. The array form is the same call with <code>chart.setData(bars)</code>, where <code>bars</code> is an array of <code>{ time, open, high, low, close, volume }</code> objects; <a href="first-chart-html.html">Mount a chart in a plain HTML page</a> uses it.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>300 fifteen-minute candles with a volume histogram under them. Price labels show two decimals.</p>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<p><code>chart.setData(bars, { interval?, pricePrecision? })</code> replaces the whole series. It copies the data, so you may reuse or change your arrays afterwards.</p>
+<p><strong>The two shapes</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Shape</th><th>Looks like</th></tr></thead><tbody><tr><td>Array of bars</td><td><code>[{ time, open, high, low, close, volume? }, ...]</code></td></tr><tr><td>Columns</td><td><code>{ time, open, high, low, close, volume? }</code>, each a <code>Float64Array</code> or a plain array of numbers, all of the same length</td></tr></tbody></table></div>
+<p>Use columns for large series: they avoid one object per bar. The core takes at most 349,524 bars in one call.</p>
+<p><strong>The fields</strong></p>
+<ul><li><code>time</code> is <strong>milliseconds</strong> since the Unix epoch, a whole number (<code>Date.now()</code>, <code>Date.UTC(...)</code>). Not seconds.</li><li>Bars must be in strictly ascending time order: each <code>time</code> is greater than the one before.</li><li><code>open</code>, <code>high</code>, <code>low</code>, <code>close</code> and <code>volume</code> are finite numbers. <code>volume</code> may be left out; it counts as 0.</li></ul>
+<p><strong><code>interval</code></strong>: the usual time from one bar to the next.</p>
+<div class="table-wrap"><table><thead><tr><th>Form</th><th>Example</th></tr></thead><tbody><tr><td>Whole number of milliseconds, above 0</td><td><code>900000</code></td></tr><tr><td>A count and a unit: <code>s`, </code>m<code>, </code>h<code>, </code>d<code>, </code>w`</td><td><code>'1s'</code>, <code>'15m'</code>, <code>'4h'</code>, <code>'1d'</code>, <code>'1w'</code></td></tr><tr><td>Left out</td><td>the median gap between consecutive bars (60 seconds for fewer than two bars)</td></tr></tbody></table></div>
+<p>The units are lower case. <code>'15 min'</code>, <code>'1M'</code> and <code>'0m'</code> are errors. Set it yourself when your data has gaps (weekends, halts) and you want the interval to be the nominal one.</p>
+<p><strong><code>pricePrecision</code></strong>: a whole number from 0 to 12, the decimals of a price label. Left out, the core chooses.</p>
+<h2 id="what-happens-on-bad-input">What happens on bad input<a class="anchor" href="#what-happens-on-bad-input" aria-label="Link to this section">#</a></h2>
+<p><code>setData</code> checks everything before it sends anything. If it throws, the chart keeps the series it had. The message starts with <code>nxaiTick:</code> and names the first bad bar:</p>
+<div class="table-wrap"><table><thead><tr><th>Input</th><th>Error says</th></tr></thead><tbody><tr><td>A time that is not after the one before</td><td><code>bar 1 has time 1, which is not after the time of bar 0 (2)</code></td></tr><tr><td>A time with a fraction</td><td><code>bar 0 has time 1.5, which is not a whole number of milliseconds</code></td></tr><tr><td><code>open: &quot;1&quot;</code> or <code>NaN</code></td><td><code>bar 0 has open &quot;1&quot;, which is not a finite number</code></td></tr><tr><td>A missing column</td><td><code>the open column is missing</code></td></tr><tr><td>Columns of different length</td><td><code>the close column has 2 values and the time column has 3</code></td></tr><tr><td>Not an array or columns</td><td><code>setData needs an array of bars, or columns { ... }</code></td></tr><tr><td>An unusable <code>interval</code></td><td><code>interval &quot;15 min&quot; is not a whole number of milliseconds above 0, nor a count and a unit ...</code></td></tr><tr><td>A <code>pricePrecision</code> outside 0 to 12</td><td><code>pricePrecision 13 is not a whole number from 0 to 12</code></td></tr><tr><td>More than 349,524 bars</td><td><code>... are more than one call to setData takes (349524)</code></td></tr></tbody></table></div>
+<p>What it does <strong>not</strong> check: that <code>high</code> is at least <code>low</code>, or that <code>open</code> and <code>close</code> lie between them. A bar with <code>high</code> below <code>low</code> is accepted and drawn as it is. An empty array is accepted. After <code>destroy()</code>, <code>setData</code> does nothing.</p>
+<h2 id="events">Events<a class="anchor" href="#events" aria-label="Link to this section">#</a></h2>
+<p>None from <code>setData</code> itself. The chart's <code>range</code> event fires when the visible range changes. Live data and the feed events are in <a href="../10-data/feed-interface.html">Understand the four feed functions</a>.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Seconds instead of milliseconds.</strong> Many data sources give Unix seconds. They pass the checks and draw a chart dated January 1970. Multiply by 1000. The chart prints one console warning, <code>the bar times look like seconds since the Unix epoch</code>, when the last bar is before 1973.</li><li><strong>Newest first.</strong> Some APIs return the newest bar first. Reverse the array, or you get the &quot;not after the time of bar&quot; error.</li><li><strong>Calling <code>setData</code> for each new bar.</strong> It replaces the series and sends all of it. To add bars as they happen, use a feed (<a href="../10-data/feed-interface.html">Understand the four feed functions</a>) or send ticks (<a href="../10-data/ticks-to-candles.html">Feed raw ticks and let the chart build candles</a>).</li><li><strong>Expecting <code>setData</code> to keep a feed running.</strong> It stops any feed. The chart then shows only the bars you gave it.</li><li><strong>Mutating your array after the call and expecting the chart to change.</strong> The data was copied. Call <code>setData</code> again.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="first-chart-html.html">Mount a chart in a plain HTML page</a></li><li><a href="../20-chart/time-navigation.html">Pan, zoom and fit</a></li><li><a href="concepts.html">Chart, pane, series, scale, drawing: the five words to know</a></li></ul>
+<nav class="pager"><a class="prev" href="first-chart-nextjs.html">← Mount a chart in Next.js</a><a class="next" href="errors.html">Handle errors →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#what-happens-on-bad-input">What happens on bad input</a></li><li class="l2"><a href="#events">Events</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

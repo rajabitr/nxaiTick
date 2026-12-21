@@ -1,0 +1,15 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const all = bars(Date.UTC(2026, 0, 1), 60_000, 5000); // 5,000 bars exist
+  const feed = {
+    resolveSymbol: async (name) => ({ name, baseIntervals: ['1m'] }),
+    subscribe: () => () => {},
+    getBars: async ({ before = Infinity, limit }) => {
+      const older = all.filter((bar) => bar.time < before); // only bars that open before `before`
+      return { bars: older.slice(-limit), noMore: older.length <= limit };
+    },
+  };
+  createChart(document.getElementById('chart'), { feed, symbol: 'DEMO', interval: '1m' });
+</script>

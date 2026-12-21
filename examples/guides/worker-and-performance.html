@@ -1,0 +1,15 @@
+<a id="download" download="chart.png">Download a picture</a> <span id="ms"></span>
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  let frames = 0, total = 0;
+  const chart = createChart(document.getElementById('chart'), {
+    worker: true,                                   // the core and the painting run in a Web Worker
+    onFrame: (ms) => { frames++; total += ms; document.getElementById('ms').textContent = `${frames} frames, ${(total / frames).toFixed(2)} ms each`; },
+  });
+  chart.setData(bars(Date.UTC(2026, 0, 10), 60_000, 100_000), { interval: '1m' });
+  chart.screenshot({ scale: 2 })
+    .then((blob) => { document.getElementById('download').href = URL.createObjectURL(blob); })
+    .catch((error) => { document.getElementById('ms').textContent = error.message; });
+</script>

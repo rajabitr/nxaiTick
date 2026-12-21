@@ -1,0 +1,11 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const feed = {
+    resolveSymbol: async (name) => ({ name, description: 'Euro / US dollar', pricePrecision: 5, baseIntervals: ['1h'], sessionStartSeconds: 17 * 3600, timeZone: 'America/New_York' }),
+    getBars: async ({ limit }) => ({ bars: bars(Date.UTC(2026, 2, 1), 3_600_000, Math.min(limit, 1000)), noMore: true }),
+    subscribe: (request, onData, onState) => { onState('ended'); return () => {}; },
+  };
+  createChart(document.getElementById('chart'), { feed, symbol: 'EURUSD', interval: '1d', timeZone: 'America/New_York' });
+</script>

@@ -1,0 +1,25 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { createSim } from '../../packages/tick/dist/sim.js';
+  import { bars } from './fake-network.js';
+  const history = bars(Date.UTC(2026, 0, 10), 3_600_000, 300), chart = createChart(document.getElementById('chart')), sim = createSim();
+  chart.setData(history, { interval: '1h' });
+  const { metrics: m, trades, equity, config } = await sim.backtest({ strategy: 'sma-cross', params: { fast: 5, slow: 20, qty: 50 }, bars: history });
+  const sum = (a) => a.reduce((x, y) => x + y, 0), curve = equity.map(Number), start = Number(m.initial_balance);
+  // One return per bar, from the curve that starts at the initial balance.
+  const r = curve.map((e, i) => e / (i ? curve[i - 1] : start) - 1), mean = sum(r) / r.length;
+  const sd = Math.sqrt(sum(r.map((x) => (x - mean) ** 2)) / (r.length - 1));          // sample deviation
+  const down = Math.sqrt(sum(r.map((x) => Math.min(x, 0) ** 2)) / r.length);            // downside deviation
+  const scale = Math.sqrt(config.periods_per_year);
+  let peak = start, fall = 0, pct = 0, since = 0, bars_below = 0;
+  curve.forEach((e, i) => {
+    if (e >= peak) { peak = e; since = i + 1; return; }
+    fall = Math.max(fall, peak - e); pct = Math.max(pct, ((peak - e) / peak) * 100); bars_below = Math.max(bars_below, i + 1 - since);
+  });
+  console.log('sharpe', m.sharpe, (mean / sd) * scale);
+  console.log('sortino', m.sortino, (mean / down) * scale);
+  console.log('max_drawdown', m.max_drawdown, fall, 'pct', m.max_drawdown_pct, pct, 'bars', m.max_drawdown_bars, bars_below);
+  console.log('return_pct', m.return_pct, ((curve.at(-1) - start) / start) * 100);
+  console.log('trades', trades.length, m.trades, 'fees', m.fees);
+</script>

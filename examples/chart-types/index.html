@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>nxaiTick: Renko, Kagi, Line Break, Point &amp; Figure</title>
+  <style>
+    html, body { height: 100%; margin: 0; font: 13px system-ui, sans-serif; }
+    body { display: flex; flex-direction: column; background: #0f131a; color: #cbd5e1; }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 12px; }
+    main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; padding: 0 6px 6px; }
+    section { display: flex; flex-direction: column; min-height: 0; border: 1px solid #1e293b; }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 4px 8px; background: #111827; }
+    .bar b { color: #f8fafc; }
+    .bar .readout { margin-left: auto; font: 12px ui-monospace, monospace; color: #94a3b8; }
+    input, select { font: inherit; width: 5.5em; }
+    .chart { flex: 1; min-height: 0; }
+    .error { color: #f87171; }
+  </style>
+</head>
+<body>
+  <header>
+    <b>BTCUSDT 1h</b>
+    <span id="status">Loading…</span>
+    <label><input id="worker" type="checkbox" style="width:auto"> in a worker</label>
+    <button id="tick" type="button">last bar +2%</button>
+  </header>
+  <main id="grid"></main>
+  <script type="module">
+    import { createChart } from '../../packages/tick/dist/index.js';
+
+    const LIVE = 'https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1h&limit=1000';
+    const RECORDED = '../detect/btcusdt-1h-1000.json';
+    const params = new URLSearchParams(location.search);
+    const offline = params.has('offline');
+    const status = document.getElementById('status');
+    const workerBox = document.getElementById('worker');
+    workerBox.checked = params.has('worker');
+
+    // The bars: Binance's public REST endpoint, or with ?offline the recording of the detect example.
+    let rows;
+    let source = offline ? 'recorded' : 'Binance REST';
+    try {
+      const response = await fetch(offline ? RECORDED : LIVE);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      rows = await response.json();
+    } catch (error) {
+      if (offline) throw error;
+      source = `recorded (Binance failed: ${error.message})`;
+      rows = await (await fetch(RECORDED)).json();
+    }
+    const bars = rows.map(([time, open, high, low, close, volume]) => ({ time, open: +open, high: +high, low: +low, close: +close, volume: +volume }));
+    status.textContent = `${bars.length} bars, ${source}`;
+
+    // Each panel: a chart type, the inputs of its parameters, and how they become options.
+    const PANELS = [
+      {
+        type: 'renko', title: 'Renko',
+        inputs: [['box', 'select', ['ATR 14', '250', '500', '1000']], ['wicks', 'checkbox', true]],
+        options: ({ box, wicks }) => ({ box: box === 'ATR 14' ? { atr: 14 } : +box, wicks }),
+      },
+      {
+        type: 'kagi', title: 'Kagi',
+        inputs: [['reversal', 'select', ['1 %', '2 %', 'ATR 14', '500']]],
+        options: ({ reversal }) => ({ reversal: reversal.endsWith('%') ? { percent: parseFloat(reversal) } : reversal.startsWith('ATR') ? { atr: 14 } : +reversal }),
+      },
+      {
+        type: 'line-break', title: 'Line Break',
+        inputs: [['lines', 'number', 3]],
+        options: ({ lines }) => ({ lines: +lines }),
+      },
+      {
+        type: 'point-figure', title: 'Point & Figure',
+        inputs: [['box', 'number', 250], ['reversal', 'number', 3]],
+        options: ({ box, reversal }) => ({ box: +box, reversal: +reversal }),
+      },
+    ];
+
+    const charts = [];
+    const grid = document.getElementById('grid');
+    for (const panel of PANELS) {
+      const section = document.createElement('section');
+      const bar = document.createElement('div');
+      bar.className = 'bar';
+      const title = document.createElement('b');
+      title.textContent = panel.title;
+      bar.append(title);
+      const fields = {};
+      for (const [name, kind, value] of panel.inputs) {
+        const label = document.createElement('label');
+        label.textContent = `${name} `;
+        let input;
+        if (kind === 'select') {
+          input = document.createElement('select');
+          for (const option of value) input.add(new Option(option));
+        } else {
+          input = document.createElement('input');
+          input.type = kind;
+          if (kind === 'checkbox') input.checked = value;
+          else input.value = value;
+        }
+        fields[name] = input;
+        label.append(input);
+        bar.append(label);
+      }
+      const readout = document.createElement('span');
+      readout.className = 'readout';
+      bar.append(readout);
+      const holder = document.createElement('div');
+      holder.className = 'chart';
+      section.append(bar, holder);
+      grid.append(section);
+
+      const chart = createChart(holder, { worker: workerBox.checked });
+      chart.setData(bars, { interval: '1h', pricePrecision: 2 });
+      const read = () => Object.fromEntries(Object.entries(fields).map(([name, input]) => [name, input.type === 'checkbox' ? input.checked : input.value]));
+      const apply = () => {
+        readout.classList.remove('error');
+        readout.textContent = '';
+        try {
+          chart.setType(panel.type, panel.options(read()));
+        } catch (error) {
+          // The host checks the parameters at once: a box of 0 or 11 lines never reaches the core.
+          readout.textContent = error.message;
+          readout.classList.add('error');
+        }
+      };
+      for (const input of Object.values(fields)) input.addEventListener('change', apply);
+      apply();
+      // The crosshair names an element: its index among the elements and the time of the bar that made it.
+      chart.on('crosshair', async ({ index, time }) => {
+        if (index < 0) return void (readout.textContent = '');
+        const [open, high, low, close] = await chart.values({ from: index, count: 1 });
+        readout.classList.remove('error');
+        readout.textContent = `#${index} ${new Date(time).toISOString().slice(0, 16)} O ${open[0]?.toFixed(0)} H ${high[0]?.toFixed(0)} L ${low[0]?.toFixed(0)} C ${close[0]?.toFixed(0)}`;
+      });
+      chart.on('error', (error) => {
+        readout.textContent = error.message;
+        readout.classList.add('error');
+      });
+      charts.push(chart);
+    }
+
+    // The last bar closes 2% higher. Static data has no feed, so the page sets the series again
+    // with that bar changed; the elements are built again from it.
+    document.getElementById('tick').addEventListener('click', () => {
+      const last = bars.at(-1);
+      last.close *= 1.02;
+      last.high = Math.max(last.high, last.close);
+      for (const chart of charts) chart.setData(bars, { interval: '1h', pricePrecision: 2 });
+    });
+    workerBox.addEventListener('change', () => {
+      params.delete('worker');
+      if (workerBox.checked) params.set('worker', '');
+      location.search = params.toString();
+    });
+    window.__charts = charts;
+    await Promise.all(charts.map((chart) => chart.ready));
+    status.textContent += ` — ready${workerBox.checked ? ', in workers' : ''}`;
+  </script>
+</body>
+</html>

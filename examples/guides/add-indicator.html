@@ -1,0 +1,12 @@
+<div id="chart" style="height: 500px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  chart.setData(bars(Date.UTC(2026, 0, 10), 3_600_000, 400), { interval: '1h' });
+  const ema = chart.addIndicator('ema', { length: 50 });   // over the price
+  const rsi = chart.addIndicator('rsi');                    // in a pane of its own, with the defaults
+  ema.set({ length: 21 });                                  // change a parameter, keep the others
+  rsi.style('rsi', { color: '#f59e0b', width: 2 });         // style a plot by name
+  chart.addIndicator('macd', [12, 26, 9]).remove();         // parameters by position; remove it again
+</script>

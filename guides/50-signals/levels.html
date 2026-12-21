@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Show entry, stop-loss and take-profit levels · nxaiTick</title>
+<meta name="description" content="Draw a trade idea from its numbers: a position box from the entry to the first target, and a labelled line for the entry, the stop and every target.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec" open><summary>Signals</summary><ul><li><a href="index.html">All of signals</a></li><li><a href="overlay.html">Draw strategy signals from a points payload</a></li><li><a href="detect.html">Find patterns in the bars</a></li><li><a href="alerts.html">Fire an event when price crosses a line</a></li><li><a href="mapping.html">Map a signal type to a tool and style</a></li><li><a href="levels.html" aria-current="page" class="current">Show entry, stop-loss and take-profit levels</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Signals</a></p>
+<h1 id="show-entry-stop-loss-and-take-profit-levels">Show entry, stop-loss and take-profit levels<a class="anchor" href="#show-entry-stop-loss-and-take-profit-levels" aria-label="Link to this section">#</a></h1>
+<p>Draw a trade idea from its numbers: a position box from the entry to the first target, and a labelled line for the entry, the stop and every target.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run"><a href="../../examples/guides/signals-levels.html">Run this example</a> <code>examples/guides/signals-levels.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { bars } <span class="tk-k">from</span> <span class="tk-s">'./fake-network.js'</span>;
+  <span class="tk-k">const</span> chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>));
+  <span class="tk-k">const</span> data = bars(Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">10</span>), <span class="tk-n">3_600_000</span>, <span class="tk-n">400</span>);
+  chart.setData(data, { interval: <span class="tk-s">'1h'</span> });
+  <span class="tk-k">const</span> at = (bar) =&gt; data[bar].time;   <span class="tk-c">// the time of a bar, in milliseconds</span>
+  chart.signals.setMap(<span class="tk-s">'idea'</span>, [{ preset: <span class="tk-s">'levels'</span> }]);
+  chart.signals.set([{
+    id: <span class="tk-n">1</span>, type: <span class="tk-s">'idea'</span>, direction: <span class="tk-s">'long'</span>, points: [{ time: at(<span class="tk-n">340</span>), price: <span class="tk-n">92</span> }], entry: <span class="tk-n">92</span>, stop: <span class="tk-n">89</span>, targets: [<span class="tk-n">95</span>, <span class="tk-n">98</span>],
+  }]);
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p>The page maps the type <code>idea</code> to the <code>levels</code> preset and sends one long signal with an entry of 92, a stop of 89 and two targets. The bars are made up in the page, so it runs offline. <code>at(bar)</code> gives the time of one of the 400 bars.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>From bar 340 to bar 360, a green zone from 92 up to 95 and a red zone from 92 down to 89 (the position box), and a line at each level with a label at its right end: <code>Entry</code> at 92, <code>Stop</code> at 89, <code>TP1</code> at 95 and <code>TP2</code> at 98. The stop line is red, the target lines are green and the entry line is blue.</p>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<p>The preset is a template of the mapping table, like <a href="mapping.html">a tool template</a>, written <code>{ preset: 'levels' }</code> instead of <code>{ tool: ... }</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead><tbody><tr><td><code>preset</code></td><td><code>'levels'</code></td><td>The only preset.</td></tr><tr><td><code>anchors</code></td><td>two anchor references</td><td>Where the drawing starts and where it ends, in time. Default <code>[0, { point: 0, offset: 20 }]</code>: from point 0 to 20 bars after it. Only the times of the two are used; their prices are ignored.</td></tr><tr><td><code>style</code></td><td>style</td><td>Only the keys in the table below. Another key is refused by the core, code 3.</td></tr><tr><td><code>direction</code></td><td><code>'long'</code>, <code>'short'</code> or <code>'any'</code></td><td>As for a tool template. Default <code>'any'</code>.</td></tr></tbody></table></div>
+<p><strong>What it draws for each signal.</strong></p>
+<ul><li><strong>The position box.</strong> Only when the signal's <code>direction</code> is <code>'long'</code> or <code>'short'</code>, it has an <code>entry</code>, a <code>stop</code> and a first target, and that target is not the entry. It is a <a href="../40-drawings/tools/long_position.html">long position</a> or a <a href="../40-drawings/tools/short_position.html">short position</a> from the entry (at the start time) to the first target (at the end time). The stop is placed so that the distance from the entry to the stop over the distance from the entry to the first target is its <code>stopRatio</code>, kept between 0.01 and 100. A signal with no direction gets lines but no box.</li><li><strong>One line for each level the signal has.</strong> A horizontal line from the start time to the end time at the price of the <code>entry</code>, of the <code>stop</code>, and of each target, and a text at its right end: <code>Entry</code>, <code>Stop</code>, <code>TP1</code> to <code>TP8</code>. A level the signal does not have is left out.</li></ul>
+<p><strong>Style keys.</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Meaning</th><th>Default</th></tr></thead><tbody><tr><td><code>lineColor</code></td><td>The color of the entry line.</td><td><code>#2962ff</code>, blue</td></tr><tr><td><code>stopColor</code></td><td>The color of the stop line. When you give it, it is also the fill of the stop zone of the box; without it the box keeps its own pale red.</td><td><code>#f23645</code>, red</td></tr><tr><td><code>targetColor</code></td><td>The color of the target lines. When you give it, it is also the fill of the target zone of the box; without it the box keeps its own pale green.</td><td><code>#089881</code>, green</td></tr><tr><td><code>lineWidth</code></td><td>The width of every level line.</td><td>2</td></tr><tr><td><code>textColor</code></td><td>The color of the labels <code>Entry</code>, <code>Stop</code>, <code>TP1</code>.</td><td><code>#d1d4dc</code>, light gray</td></tr><tr><td><code>fontSize</code></td><td>The size of the labels.</td><td>14</td></tr></tbody></table></div>
+<pre data-lang="js"><code class="language-js">chart.signals.setMap(<span class="tk-s">'idea'</span>, [{
+  preset: <span class="tk-s">'levels'</span>,
+  anchors: [<span class="tk-n">0</span>, { point: <span class="tk-n">0</span>, offset: <span class="tk-n">30</span> }],
+  style: { lineWidth: <span class="tk-n">1</span>, targetColor: <span class="tk-s">'#22c55e'</span>, stopColor: <span class="tk-s">'#ef4444'</span> },
+}]);</code></pre>
+<p><strong>Choosing the start and the end.</strong> Put the signal's first point at the bar where the idea is made and keep the default end 20 bars later, or pass your own offset. If you want the lines to follow the bars up to the newest, give a large offset: lines can run past the last bar, into the empty space on the right.</p>
+<p><strong>With other templates.</strong> A type may have both the preset and tools: the arrow of the example in <a href="overlay.html">Draw strategy signals from a points payload</a> at the first point, and the levels from the same point.</p>
+<h2 id="by-code-and-by-pointer">By code and by pointer<a class="anchor" href="#by-code-and-by-pointer" aria-label="Link to this section">#</a></h2>
+<p>By code only. A press on any of the lines or on the box is a <code>signal:click</code> with the signal's id.</p>
+<h2 id="events">Events<a class="anchor" href="#events" aria-label="Link to this section">#</a></h2>
+<p><code>signal:click</code> with <code>{ id }</code>. A table the core refuses fires <code>drawing:rejected</code> with <code>id</code> 0: code 2 when the preset has a number of anchors other than 2, code 3 for a style key outside the table.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>A stop on the wrong side.</strong> The box puts the stop zone on the opposite side of the entry from the first target. For a long idea with the stop above the entry, the zone is drawn below it, and the <code>Stop</code> line is where you said. Check your numbers.</li><li><strong>No <code>direction</code>.</strong> A signal without a direction gets the lines only. Give it <code>'long'</code> or <code>'short'</code> for the box.</li><li><strong>A first target equal to the entry.</strong> There is no box: the ratio would be a division by zero.</li><li><strong>Seconds or bars as offset.</strong> The offset is a whole number of bars of the displayed interval.</li><li><strong>Expecting the fills of the zones to change with <code>fillColor</code>.</strong> The preset takes only the six keys above.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="overlay.html">Draw strategy signals from a points payload</a></li><li><a href="mapping.html">Map a signal type to a tool and style</a></li><li><a href="../40-drawings/tools/long_position.html">Draw a long position</a></li><li><a href="../40-drawings/tools/short_position.html">Draw a short position</a></li></ul>
+<nav class="pager"><a class="prev" href="mapping.html">← Map a signal type to a tool and style</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#by-code-and-by-pointer">By code and by pointer</a></li><li class="l2"><a href="#events">Events</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>See a backtest on the chart · nxaiTick</title>
+<meta name="description" content="Draw a finished backtest on the chart: a pair of triangles for every trade, the equity curve in a pane of its own, and a replay that opens at any trade.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec" open><summary>Backtest</summary><ul><li><a href="index.html">All of backtest</a></li><li><a href="strategies.html">Choose a built-in strategy</a></li><li><a href="fill-policy.html">Choose how orders fill inside a bar</a></li><li><a href="reports.html">Produce JSON and HTML reports</a></li><li><a href="metrics.html">Read every metric and how it is computed</a></li><li><a href="signal-list.html">Replay recorded signals against history</a></li><li><a href="first-backtest.html">Run a backtest in ten lines</a></li><li><a href="cli.html">Run backtests from the command line</a></li><li><a href="visual.html" aria-current="page" class="current">See a backtest on the chart</a></li><li><a href="sweeps.html">Sweep parameters</a></li><li><a href="multi-timeframe.html">Use several timeframes and symbols</a></li><li><a href="strategy-js.html">Write a strategy in JavaScript</a></li><li><a href="strategy-rust.html">Write a strategy in Rust</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Backtest</a></p>
+<h1 id="see-a-backtest-on-the-chart">See a backtest on the chart<a class="anchor" href="#see-a-backtest-on-the-chart" aria-label="Link to this section">#</a></h1>
+<p>Draw a finished backtest on the chart: a pair of triangles for every trade, the equity curve in a pane of its own, and a replay that opens at any trade.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run"><a href="../../examples/guides/visual-backtest.html">Run this example</a> <code>examples/guides/visual-backtest.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart, registerIndicator } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { createSim } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/sim.js'</span>;
+  <span class="tk-k">import</span> { bars } <span class="tk-k">from</span> <span class="tk-s">'./fake-network.js'</span>;
+  <span class="tk-k">const</span> history = bars(Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">10</span>), <span class="tk-n">3_600_000</span>, <span class="tk-n">300</span>), chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>)), sim = createSim();
+  chart.setData(history, { interval: <span class="tk-s">'1h'</span> });
+  <span class="tk-k">const</span> report = <span class="tk-k">await</span> sim.backtest({ strategy: <span class="tk-s">'sma-cross'</span>, params: { fast: <span class="tk-n">5</span>, slow: <span class="tk-n">20</span>, qty: <span class="tk-n">50</span> }, bars: history, config: { closeAtEnd: <span class="tk-k">true</span> } });
+  <span class="tk-k">const</span> equity = <span class="tk-k">new</span> Map(report.equity.map((value, i) =&gt; [history[i].time, Number(value)]));
+  registerIndicator({ name: <span class="tk-s">'equity'</span>, title: <span class="tk-s">'Equity'</span>, plots: [{ name: <span class="tk-s">'equity'</span>, color: <span class="tk-s">'#eab308'</span> }], compute: (shown) =&gt; [shown.map((bar) =&gt; equity.get(bar.time) ?? NaN)] });
+  chart.addIndicator(<span class="tk-s">'equity'</span>);                    <span class="tk-c">// a pane of its own, under the price</span>
+  chart.trading.setTrades(report.trades);          <span class="tk-c">// triangles at every entry and exit</span>
+  chart.on(<span class="tk-s">'trade:click'</span>, ({ index }) =&gt; console.log(report.trades[index]));
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p>The page runs a backtest over the bars of the chart. It then makes an indicator named <code>equity</code> whose values are the equity of the report, puts it in a pane under the price, and draws the trades. When the user presses a trade's entry triangle, the page logs that trade.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>The candles with, for each trade, an up triangle (a buy) or a down triangle (a sell) at its entry, another triangle at its exit pointing the other way, and a dashed line between them. A trade that won is joined in the profit color, one that lost in the loss color. Under the price, a pane called <code>Equity</code> with a yellow line that follows the equity at each bar.</p>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<p><strong>The trades.</strong> <code>chart.trading.setTrades(report.trades)</code> takes the trades of a report as they are: it reads <code>entry_time</code>, <code>entry_price</code>, <code>exit_time</code>, <code>exit_price</code>, <code>side</code> and <code>net</code>, and colors the exit by the sign of <code>net</code>. Each trade is labelled <code>#` and its </code>id<code>. See [Show and drag order and position lines](../70-trading/order-lines.md) for what the chart draws and for the colors (</code>chart.setStyle({ buy, sell, profit, loss })`).</p>
+<ul><li><code>{ append: true }</code> adds to the trades already drawn, for example the trades of a second run.</li><li>The trade that was still open at the end is not in <code>report.trades</code>. To draw it, convert it: <code>{ entryTime: open.entry_time, entryPrice: Number(open.entry_price), side: open.side }</code> with <code>open = report.open_trade</code>. A trade with no exit is drawn with only its entry triangle.</li><li>At most 100,000 trades.</li><li>The index in <code>trade:click</code> is the position in the list you sent, so <code>report.trades[index]</code> is the trade, as long as you sent the report's trades first and without <code>append</code>.</li></ul>
+<p><strong>The equity pane.</strong> The chart has no equity series, but an indicator can be any function of the bars, so register one that looks the equity up by time:</p>
+<pre data-lang="js"><code class="language-js"><span class="tk-k">const</span> equity = <span class="tk-k">new</span> Map(report.equity.map((value, i) =&gt; [bars[i].time, Number(value)]));
+registerIndicator({ name: <span class="tk-s">'equity'</span>, title: <span class="tk-s">'Equity'</span>, plots: [{ name: <span class="tk-s">'equity'</span>, color: <span class="tk-s">'#eab308'</span> }],
+  compute: (shown) =&gt; [shown.map((bar) =&gt; equity.get(bar.time) ?? NaN)] });
+chart.addIndicator(<span class="tk-s">'equity'</span>);</code></pre>
+<p><code>report.equity[i]</code> is the equity at the close of the <code>i`-th bar that ran, so with </code>range<code>use that range's bars, not all of them. A time with no entry gives</code>NaN<code>, which the chart draws as a gap. </code>registerIndicator` is a function of the package: it registers the name for every chart on the page, once (<a href="../30-indicators/custom-js.html">Write a custom indicator in JavaScript</a>).</p>
+<p>To show a later run in the same pane, change the map and give the indicator a parameter that changes, so that the chart computes it again:</p>
+<pre data-lang="js"><code class="language-js">registerIndicator({ name: <span class="tk-s">'equity'</span>, title: <span class="tk-s">'Equity'</span>, params: { run: <span class="tk-n">0</span> }, <span class="tk-c">/* plots and compute as above */</span> });
+<span class="tk-k">const</span> curve = chart.addIndicator(<span class="tk-s">'equity'</span>);
+<span class="tk-c">// after each backtest: replace `equity`, then</span>
+curve.set({ run: ++runs });</code></pre>
+<p><strong>A replay at a trade.</strong> The trades follow the replay cursor, so a run can be replayed from any trade (<a href="../60-replay/with-trading.html">Practice trading during a replay</a>):</p>
+<p class="example-run"><a href="../../examples/guides/visual-replay.html">Run this example</a> <code>examples/guides/visual-replay.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { createSim } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/sim.js'</span>;
+  <span class="tk-k">import</span> { bars } <span class="tk-k">from</span> <span class="tk-s">'./fake-network.js'</span>;
+  <span class="tk-k">const</span> history = bars(Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">10</span>), <span class="tk-n">3_600_000</span>, <span class="tk-n">300</span>), chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>)), sim = createSim();
+  chart.setData(history, { interval: <span class="tk-s">'1h'</span> });
+  <span class="tk-k">const</span> report = <span class="tk-k">await</span> sim.backtest({ strategy: <span class="tk-s">'sma-cross'</span>, params: { fast: <span class="tk-n">5</span>, slow: <span class="tk-n">20</span>, qty: <span class="tk-n">50</span> }, bars: history, config: { closeAtEnd: <span class="tk-k">true</span> } });
+  chart.trading.setTrades(report.trades);
+  chart.on(<span class="tk-s">'trade:click'</span>, ({ index }) =&gt; chart.replay.start(report.trades[index].entry_time)); <span class="tk-c">// open the replay at a trade</span>
+  chart.on(<span class="tk-s">'replay'</span>, ({ mode, index }) =&gt; console.log(mode, index));
+  chart.replay.start(report.trades[<span class="tk-n">5</span>].entry_time);  <span class="tk-c">// the cursor is on the entry bar of the sixth trade</span>
+  chart.replay.play({ speed: <span class="tk-n">5</span> });                  <span class="tk-c">// the trade's exit appears when the cursor reaches it</span>
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p>The page draws the trades, starts a replay at the entry bar of the sixth trade (<code>entry_time</code> is the time of the bar on which the entry filled) and plays at 5 bars a second. The chart shows only the bars up to the cursor. A trade whose exit is after the cursor is drawn as open, and its exit triangle appears when the cursor reaches it. Pressing a trade's entry triangle starts the replay there. Played forward, the replay shows the trades as a live account would have seen them.</p>
+<h2 id="events">Events<a class="anchor" href="#events" aria-label="Link to this section">#</a></h2>
+<p><code>trade:click</code> with <code>{ index }</code>, as above. <code>replay</code> as in <a href="../60-replay/control.html">Control a replay by code</a>.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Trades drawn at the wrong place.</strong> Times are milliseconds. A report made from bars in seconds draws its trades at 1970.</li><li><strong>An equity line of one color all over.</strong> A map keyed by time must use the time of the bar as the chart has it. If the chart shows another interval than the bars of the backtest, most lookups return <code>NaN</code>. Run the backtest on the bars the chart shows.</li><li><strong>Equity from the wrong run.</strong> The pane shows the map as it was when the indicator was computed. After a new run, change the <code>run</code> parameter as above.</li><li><strong>Removing the trades.</strong> Call <code>chart.trading.clear({ trades: true })</code>, or <code>setTrades([])</code>.</li><li><strong>Many pairs of triangles.</strong> With 10,000 trades the chart is full of triangles. Zoom in, or draw only the trades of a range.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="../70-trading/order-lines.html">Show and drag order and position lines</a></li><li><a href="first-backtest.html">Run a backtest in ten lines</a></li><li><a href="../60-replay/with-trading.html">Practice trading during a replay</a></li><li><a href="../30-indicators/custom-js.html">Write a custom indicator in JavaScript</a></li></ul>
+<nav class="pager"><a class="prev" href="cli.html">← Run backtests from the command line</a><a class="next" href="sweeps.html">Sweep parameters →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#events">Events</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

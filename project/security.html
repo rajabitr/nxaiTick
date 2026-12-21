@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security policy · nxaiTick</title>
+<meta name="description" content="Please report a vulnerability privately, not in a public issue or pull request.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../guides/00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../guides/10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../guides/20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../guides/30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../guides/40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../guides/50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../guides/60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../guides/70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../guides/80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../guides/90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../guides/95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../guides/99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../examples/index.html">Example gallery</a></li><li><a href="../examples/README.html">About the examples</a></li></ul></details><details class="sec" open><summary>Project</summary><ul><li><a href="index.html">All of project</a></li><li><a href="changelog.html">Changelog</a></li><li><a href="code-of-conduct.html">Code of conduct</a></li><li><a href="contributing.html">Contributing to nxaiTick</a></li><li><a href="security.html" aria-current="page" class="current">Security policy</a></li><li><a href="versioning.html">Versioning</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Project</a></p>
+<h1 id="security-policy">Security policy<a class="anchor" href="#security-policy" aria-label="Link to this section">#</a></h1>
+<h2 id="reporting-a-vulnerability">Reporting a vulnerability<a class="anchor" href="#reporting-a-vulnerability" aria-label="Link to this section">#</a></h2>
+<p>Please report a vulnerability privately, not in a public issue or pull request.</p>
+<p>Use GitHub's private vulnerability reporting on this repository: open the <strong>Security</strong> tab, choose <strong>Report a vulnerability</strong>, and describe the problem. Include the version or commit, the platform, and the smallest input or steps that show it. Only the maintainers can see the report.</p>
+<p>We will acknowledge a report within 7 days, tell you whether we accept it as a vulnerability, and keep you informed until a fix is released. We ask for 90 days from your report to fix it before you make it public, and we will credit you in the release notes if you wish.</p>
+<h2 id="supported-versions">Supported versions<a class="anchor" href="#supported-versions" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Version</th><th>Supported</th></tr></thead><tbody><tr><td>The latest minor release</td><td>Security fixes and bug fixes</td></tr><tr><td>The previous minor release</td><td>Security fixes, for 6 months after the next minor release</td></tr><tr><td>Anything older</td><td>No fixes; upgrade</td></tr><tr><td>Versions before 0.1.0 (unreleased commits)</td><td>No fixes</td></tr></tbody></table></div>
+<p>The versioning rules are in <a href="versioning.html">docs/versioning.md</a>.</p>
+<h2 id="what-is-in-scope">What is in scope<a class="anchor" href="#what-is-in-scope" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>The core and its parsers.</strong> The core reads bytes only from its host: commands, bars, drawing JSON and saved layouts. A host is trusted to be the application's own code, but the data it forwards, such as a feed's response, a saved layout or an imported drawing file, may come from elsewhere. A crash, a hang, an out-of-bounds access or an unbounded allocation reachable from such bytes is in scope. The core forbids <code>unsafe</code> code except on the attribute that exports a function in <code>nxt-abi</code>.</li><li><strong>Data feeds.</strong> The adapters in <code>@nxai/tick</code> that talk to Binance, Hyperliquid, UDF servers and CSV files: how they parse responses, how they handle a hostile or malformed server, and whether they ever send data the application did not ask them to send.</li><li><strong>The WebView bridge.</strong> In <code>@nxai/tick-react-native</code> the chart page runs in a WebView and may call only the chart methods on a fixed whitelist (<code>packages/tick-react-native/src/page-runtime.ts</code>); any other call is refused. A way to call a method that is not on the whitelist, to run script from message data, or to make the page load content from the network is in scope.</li><li><strong>The packages.</strong> Anything that lets a published package run code or read files at install time.</li></ul>
+<h2 id="what-is-out-of-scope">What is out of scope<a class="anchor" href="#what-is-out-of-scope" aria-label="Link to this section">#</a></h2>
+<ul><li>A host application that passes unsafe values on purpose, for example HTML from a user inside a label it builds itself.</li><li>Problems in third-party exchanges, in a browser or in a WebView.</li><li>Denial of service by sending an enormous but valid series to a chart; the size limits are a host decision.</li><li>Reports that need a modified build of the library.</li><li>Trading losses. nxaiTick draws charts and simulates trades; it does not hold money or place real orders.</li></ul>
+<nav class="pager"><a class="prev" href="contributing.html">← Contributing to nxaiTick</a><a class="next" href="versioning.html">Versioning →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#reporting-a-vulnerability">Reporting a vulnerability</a></li><li class="l2"><a href="#supported-versions">Supported versions</a></li><li class="l2"><a href="#what-is-in-scope">What is in scope</a></li><li class="l2"><a href="#what-is-out-of-scope">What is out of scope</a></li></ul></aside>
+</div>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

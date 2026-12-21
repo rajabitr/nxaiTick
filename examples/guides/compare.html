@@ -1,0 +1,9 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  chart.setData(bars(Date.UTC(2026, 0, 10), 3_600_000, 400), { interval: '1h' });
+  const other = bars(Date.UTC(2026, 0, 10), 3_600_000, 400).map((b) => ({ ...b, open: b.open * 20, high: b.high * 20, low: b.low * 20, close: b.close * 20 + 40 }));
+  chart.addCompare(other, { name: 'OTHER', color: '#a855f7' });
+</script>

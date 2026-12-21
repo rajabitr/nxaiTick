@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice trading during a replay · nxaiTick</title>
+<meta name="description" content="Play a chart's history back bar by bar while a paper account trades it: orders, fills, a position and its stop and target, all on the chart.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec" open><summary>Replay</summary><ul><li><a href="index.html">All of replay</a></li><li><a href="bar.html">Add a replay bar</a></li><li><a href="control.html">Control a replay by code</a></li><li><a href="sub-bar.html">Form candles from a lower timeframe</a></li><li><a href="with-trading.html" aria-current="page" class="current">Practice trading during a replay</a></li><li><a href="hidden.html">See what a replay hides after the cursor</a></li><li><a href="start.html">Start a replay from a chosen bar</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Replay</a></p>
+<h1 id="practice-trading-during-a-replay">Practice trading during a replay<a class="anchor" href="#practice-trading-during-a-replay" aria-label="Link to this section">#</a></h1>
+<p>Play a chart's history back bar by bar while a paper account trades it: orders, fills, a position and its stop and target, all on the chart.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run"><a href="../../examples/guides/replay-trading.html">Run this example</a> <code>examples/guides/replay-trading.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { connectSim, createSim } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/sim.js'</span>;
+  <span class="tk-k">import</span> { bars } <span class="tk-k">from</span> <span class="tk-s">'./fake-network.js'</span>;
+  <span class="tk-k">const</span> history = bars(Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">10</span>), <span class="tk-n">3_600_000</span>, <span class="tk-n">300</span>), chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>)), sim = createSim();
+  chart.setData(history, { interval: <span class="tk-s">'1h'</span> });
+  chart.replay.start(history[<span class="tk-n">200</span>].time); <span class="tk-k">await</span> sim.bars(history.slice(<span class="tk-n">0</span>, <span class="tk-n">201</span>));   <span class="tk-c">// the broker trades up to the cursor</span>
+  connectSim(chart, sim);
+  <span class="tk-k">await</span> sim.place({ side: <span class="tk-s">'buy'</span>, qty: <span class="tk-n">50</span>, stopLoss: history[<span class="tk-n">200</span>].close - <span class="tk-n">6</span>, takeProfit: history[<span class="tk-n">200</span>].close + <span class="tk-n">6</span> });
+  <span class="tk-k">let</span> fed = <span class="tk-n">200</span>;
+  chart.on(<span class="tk-s">'replay'</span>, ({ index }) =&gt; { <span class="tk-k">if</span> (index &gt; fed) { sim.bars(history.slice(fed + <span class="tk-n">1</span>, index + <span class="tk-n">1</span>)); fed = index; } });
+  sim.on(<span class="tk-s">'fill'</span>, (fill) =&gt; console.log(fill.role, fill.side, fill.price.toFixed(<span class="tk-n">2</span>)));
+  chart.replay.play({ speed: <span class="tk-n">20</span> });
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p>The page starts a replay at bar 200 of 300, gives the paper broker the 201 bars up to the cursor, and places a market buy with a stop-loss 6 under and a take-profit 6 over the last close. Then it plays at 20 bars a second. Each time the replay moves to a new bar, the page hands that bar to the broker. The console shows:</p>
+<pre data-lang=""><code>entry buy 90.88
+stop-loss sell 87.37</code></pre>
+<p>The market order filled at the open of bar 201, the first bar the broker saw after the order. The stop-loss was hit later in the replay.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>The replay plays forward. A position line appears at 90.88 with its <code>SL</code> and <code>TP</code> levels when bar 201 arrives, and goes away when the stop fills. The candles after the cursor are not on the chart, and neither are fills that have not happened yet.</p>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<p>The chart's replay and the paper broker know nothing of each other. The page joins them with three rules:</p>
+<ol><li><strong>The broker follows the cursor.</strong> Before the replay moves, give the broker every bar up to the cursor (<code>sim.bars(history.slice(0, cursor + 1))</code>). When the chart reports a new <code>index</code> (<a href="control.html">Control a replay by code</a>), give the broker the bars after the last one it has: <code>history.slice(fed + 1, index + 1)</code>. The broker then fills orders on the same bars the chart shows.</li><li><strong>Orders are decided at the cursor.</strong> A market order placed while the replay is paused fills at the open of the next bar the replay reveals, as in a live market. A limit order rests until a revealed bar reaches it.</li><li><strong><code>connectSim</code> draws the lines</strong> (<a href="../70-trading/paper-broker.html">Trade on a simulated account</a>). A drag of an order line, a `×` and the stop or target of the position go back to the broker as usual, so the user can trade the replay with the pointer.</li></ol>
+<p>The replay's <code>index</code> is the index of the last bar shown in the displayed series. The page above uses it as an index into the same array it gave the chart, so the chart must show that array, bar for bar (no other interval, no older bars loaded after the start).</p>
+<p><strong>Going back.</strong> A broker cannot go back in time: it takes bars later than the last one it has seen. When the user steps back, seeks or starts again, the account of the future is wrong, so start it again. This page makes a new simulator, trades the bars up to the new cursor, and connects it:</p>
+<p class="example-run"><a href="../../examples/guides/replay-trading-reset.html">Run this example</a> <code>examples/guides/replay-trading-reset.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { connectSim, createSim } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/sim.js'</span>;
+  <span class="tk-k">import</span> { bars } <span class="tk-k">from</span> <span class="tk-s">'./fake-network.js'</span>;
+  <span class="tk-k">const</span> history = bars(Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">10</span>), <span class="tk-n">3_600_000</span>, <span class="tk-n">300</span>), chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>));
+  chart.setData(history, { interval: <span class="tk-s">'1h'</span> });
+  <span class="tk-k">let</span> sim, stop, fed, queue = Promise.resolve();
+  <span class="tk-k">const</span> reset = <span class="tk-k">async</span> (index) =&gt; {                 <span class="tk-c">// a new account, with the bars up to the cursor already traded</span>
+    stop?.(); sim?.destroy(); sim = createSim(); fed = index;
+    <span class="tk-k">await</span> sim.configure({ balance: <span class="tk-n">10000</span> }); <span class="tk-k">await</span> sim.bars(history.slice(<span class="tk-n">0</span>, index + <span class="tk-n">1</span>)); stop = connectSim(chart, sim);
+  };
+  <span class="tk-c">// Forward steps are traded through the broker. A broker cannot go back in time: after back, seek or start, begin again.</span>
+  <span class="tk-k">const</span> follow = (index) =&gt; (queue = queue.then(<span class="tk-k">async</span> () =&gt; {
+    <span class="tk-k">if</span> (index &gt; fed) { <span class="tk-k">const</span> next = history.slice(fed + <span class="tk-n">1</span>, index + <span class="tk-n">1</span>); fed = index; <span class="tk-k">await</span> sim.bars(next); }
+    <span class="tk-k">else</span> <span class="tk-k">if</span> (index &lt; fed &amp;&amp; index &gt;= <span class="tk-n">0</span>) <span class="tk-k">await</span> reset(index);
+  }));
+  chart.on(<span class="tk-s">'replay'</span>, ({ index }) =&gt; follow(index));
+  <span class="tk-k">await</span> reset(<span class="tk-n">200</span>);
+  chart.replay.start(history[<span class="tk-n">200</span>].time);
+  <span class="tk-k">await</span> sim.place({ side: <span class="tk-s">'buy'</span>, qty: <span class="tk-n">50</span> });       <span class="tk-c">// fills at the open of the next bar</span>
+  chart.replay.step(<span class="tk-n">2</span>);
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p>The page starts the replay at bar 200, places the order and steps two bars forward. Logging <code>sim.position.qty</code> then gives 50: the order filled at the open of bar 201. Calling <code>chart.replay.back(1)</code> makes a new account: the position is gone, the orders are gone, and the balance is 10000 again. To keep a record across resets, copy what you need from <code>sim.account</code> and the <code>fill</code> events before you reset.</p>
+<p>The work goes through one promise queue (<code>queue</code>), because the <code>replay</code> event fires after each frame and the broker's calls are asynchronous: two events in quick succession must reach the broker in order.</p>
+<p><strong>Lines that follow the cursor.</strong> <code>connectSim</code> sends no <code>since</code>, so its lines are drawn whatever the cursor. This is right here, because the account is always at the cursor. If you draw lines yourself from a log of orders (for example to show a past session while the user scrubs), give each a <code>since</code> and the chart hides it until the cursor reaches it (<a href="../70-trading/order-lines.html">Show and drag order and position lines</a>).</p>
+<p><strong>Trades.</strong> After a session, send the finished trades to the overlay with <code>chart.trading.setTrades([...])</code>. The paper broker has no trade list of its own: build <code>TradeMark</code> objects from its <code>fill</code> events, or run a backtest over the bars to get a report with trades (<a href="../80-backtest/visual.html">See a backtest on the chart</a>).</p>
+<p><strong>What is not covered.</strong> Replays with sub-bars (<a href="sub-bar.html">Form candles from a lower timeframe</a>) are not wired to the broker by these pages. They feed whole bars only.</p>
+<h2 id="events">Events<a class="anchor" href="#events" aria-label="Link to this section">#</a></h2>
+<p><code>replay</code> from the chart, and <code>order</code>, <code>fill</code>, <code>position</code>, <code>account</code> from the simulator. The chart emits <code>order:drag</code>, <code>order:cancel</code> and <code>position:close</code> when the user acts on a line; <code>connectSim</code> handles them.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Feeding the broker from <code>play</code> with the wrong index.</strong> <code>index</code> is −1 when the replay is off. Check it before slicing.</li><li><strong>Reading the account right after <code>step()</code>.</strong> The replay changes at the next frame and the broker follows the event. Listen to <code>fill</code> and <code>account</code>.</li><li><strong>Going back without a reset.</strong> The broker rejects the bars (<code>a traded bar must be later than the last bar, tick and history bar</code>) and the account and the chart disagree.</li><li><strong>Starting the broker from nothing.</strong> If it has no bars before the cursor, its first bar is the first it can fill on. Give it the whole history up to the cursor.</li><li><strong>Looking ahead.</strong> The broker only sees the bars you give it, so it cannot fill on a bar the replay has not shown.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="start.html">Start a replay from a chosen bar</a></li><li><a href="control.html">Control a replay by code</a></li><li><a href="hidden.html">See what a replay hides after the cursor</a></li><li><a href="../70-trading/paper-broker.html">Trade on a simulated account</a></li><li><a href="../70-trading/order-lines.html">Show and drag order and position lines</a></li></ul>
+<nav class="pager"><a class="prev" href="sub-bar.html">← Form candles from a lower timeframe</a><a class="next" href="hidden.html">See what a replay hides after the cursor →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#events">Events</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

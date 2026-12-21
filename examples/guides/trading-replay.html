@@ -1,0 +1,13 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const history = bars(Date.UTC(2026, 0, 10), 3_600_000, 300), chart = createChart(document.getElementById('chart'));
+  const trade = (from, to, side) => ({ entryTime: history[from].time, entryPrice: history[from].close, exitTime: history[to].time, exitPrice: history[to].close, side, result: 1 });
+  chart.setData(history, { interval: '1h' });
+  chart.replay.start(history[200].time);
+  chart.trading.setTrades([trade(150, 190, 'long'), trade(180, 250, 'short'), trade(220, 240, 'long')]);
+  chart.trading.setOrder({ id: 1, side: 'sell', kind: 'limit', price: history[200].close + 3, since: history[210].time });
+  chart.on('replay', ({ index }) => console.log('cursor at bar', index));
+  chart.replay.step(10); // the order line appears when the cursor reaches bar 210
+</script>

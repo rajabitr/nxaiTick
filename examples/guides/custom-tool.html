@@ -1,0 +1,14 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  const data = bars(Date.UTC(2026, 0, 10), 3_600_000, 400), p = (bar, price) => ({ time: data[bar].time, price });
+  chart.setData(data, { interval: '1h' });
+  chart.signals.setMap('target-box', [                                   // one "tool" made of three drawings
+    { tool: 'rectangle', anchors: [0, 1], style: { fillColor: '#10b98122', lineColor: '#10b981' } },
+    { tool: 'horizontal_ray', anchors: [{ point: 0, price: 1 }], style: { lineColor: '#10b981' } },
+    { tool: 'note', anchors: [{ point: 1, price: 1 }], labelText: true },
+  ]);
+  chart.signals.set([{ id: 1, type: 'target-box', points: [p(330, 88), p(370, 98)], label: 'target 98' }]);
+</script>

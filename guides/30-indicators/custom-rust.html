@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Write a custom indicator in Rust · nxaiTick</title>
+<meta name="description" content="Write an indicator as a Rust type, register it under a kind number of 1024 or more, and the core makes it, updates it bar by bar and draws it like a built-in one.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec" open><summary>Indicators</summary><ul><li><a href="index.html">All of indicators</a></li><li><a href="add-indicator.html">Add, configure and remove an indicator</a></li><li><a href="read-values.html">Read indicator values by code</a></li><li><a href="custom-js.html">Write a custom indicator in JavaScript</a></li><li><a href="custom-rust.html" aria-current="page" class="current">Write a custom indicator in Rust</a></li><li class="group"><span>list</span><ul><li><a href="list/sma.html">Add a simple moving average (SMA)</a></li><li><a href="list/volume.html">Add a volume pane</a></li><li><a href="list/vp.html">Add a volume profile</a></li><li><a href="list/wma.html">Add a weighted moving average (WMA)</a></li><li><a href="list/ema.html">Add an exponential moving average (EMA)</a></li><li><a href="list/bb.html">Add Bollinger Bands</a></li><li><a href="list/donchian.html">Add Donchian Channels</a></li><li><a href="list/keltner.html">Add Keltner Channels</a></li><li><a href="list/macd.html">Add MACD</a></li><li><a href="list/obv.html">Add on-balance volume (OBV)</a></li><li><a href="list/psar.html">Add Parabolic SAR</a></li><li><a href="list/pivots.html">Add pivot points</a></li><li><a href="list/supertrend.html">Add SuperTrend</a></li><li><a href="list/adx.html">Add the ADX and directional indicators</a></li><li><a href="list/atr.html">Add the average true range (ATR)</a></li><li><a href="list/cci.html">Add the commodity channel index (CCI)</a></li><li><a href="list/ichimoku.html">Add the Ichimoku cloud</a></li><li><a href="list/mfi.html">Add the money flow index (MFI)</a></li><li><a href="list/rsi.html">Add the relative strength index (RSI)</a></li><li><a href="list/stoch.html">Add the stochastic oscillator</a></li><li><a href="list/stochrsi.html">Add the stochastic RSI</a></li><li><a href="list/vwap.html">Add the volume-weighted average price (VWAP)</a></li><li><a href="list/willr.html">Add Williams %R</a></li></ul></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Indicators</a></p>
+<h1 id="write-a-custom-indicator-in-rust">Write a custom indicator in Rust<a class="anchor" href="#write-a-custom-indicator-in-rust" aria-label="Link to this section">#</a></h1>
+<p>Write an indicator as a Rust type, register it under a kind number of 1024 or more, and the core makes it, updates it bar by bar and draws it like a built-in one.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run">Example file: <code>examples/guides/custom-rust-use.rs</code></p>
+<pre data-lang="rust"><code class="language-rust"><span class="tk-k">use</span> body_indicator::Body;
+<span class="tk-k">use</span> nxt_indicators::{Bar, Registry, UpdateKind};
+
+<span class="tk-k">fn</span> main() {
+    <span class="tk-k">let</span> <span class="tk-k">mut</span> registry = Registry::new(); <span class="tk-c">// the 23 built-ins</span>
+    registry.register(Body::ENTRY).unwrap(); <span class="tk-c">// plus kind 1024, &quot;body&quot;</span>
+    <span class="tk-k">let</span> <span class="tk-k">mut</span> body = registry.create_named(<span class="tk-s">&quot;body&quot;</span>, &amp;[<span class="tk-n">3.0</span>]).unwrap(); <span class="tk-c">// length 3</span>
+    <span class="tk-k">for</span> (i, close) <span class="tk-k">in</span> [<span class="tk-n">11.0</span>, <span class="tk-n">10.0</span>, <span class="tk-n">13.0</span>, <span class="tk-n">12.0</span>].into_iter().enumerate() {
+        <span class="tk-k">let</span> bar = Bar { time: i <span class="tk-k">as</span> i64 * <span class="tk-n">60_000</span>, open: <span class="tk-n">10.0</span>, high: <span class="tk-n">13.0</span>, low: <span class="tk-n">9.0</span>, close, volume: <span class="tk-n">1.0</span> };
+        println!(<span class="tk-s">&quot;bar {i}: {:?}&quot;</span>, body.update(&amp;bar, UpdateKind::New));
+    }
+}</code></pre>
+<p><strong>The guide checker does not compile this file.</strong> It only compares the block with the file. I built and ran it, and the two files below, as a scratch crate outside the repository, with <code>nxt-indicators</code>, <code>nxt-scene</code>, <code>nxt-protocol</code> and <code>nxt-core</code> as path dependencies on this repository (Rust 1.88 or later; I used the toolchain from rustup). Its output:</p>
+<pre data-lang=""><code>bar 0: [1.0, NaN]
+bar 1: [0.0, NaN]
+bar 2: [3.0, 1.3333333333333333]
+bar 3: [2.0, 1.6666666666666667]</code></pre>
+<p>The first number is the body of the candle (close minus open), the second the average of the last 3 bodies, <code>NaN</code> until there are 3.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>The indicator is <code>Body</code> below: a histogram of candle bodies and a line with their average, in a pane of its own. This is the same indicator as the JavaScript example of <a href="custom-js.html">Write a custom indicator in JavaScript</a>, written for the Rust core. The test further down feeds it to a real engine and reads back the numbers the engine would draw.</p>
+<h2 id="what-you-write">What you write<a class="anchor" href="#what-you-write" aria-label="Link to this section">#</a></h2>
+<p>An indicator is a state machine: a type that implements <code>nxt_indicators::Indicator</code>, plus a constant <code>Info</code> that describes it. The whole file (90 lines, as I built it):</p>
+<p class="example-run">Example file: <code>examples/guides/custom-rust-body.rs</code></p>
+<pre data-lang="rust"><code class="language-rust"><span class="tk-c">//! A custom indicator: the body of each candle (close minus open) and its average.</span>
+
+<span class="tk-k">use</span> nxt_indicators::pieces::MovingSum;
+<span class="tk-k">use</span> nxt_indicators::{
+    Bar, Entry, Indicator, Info, OutputSpec, ParamError, ParamSpec, Placement, PlotKind, UpdateKind,
+};
+
+<span class="tk-c">/// The kind number of the indicator. Kinds below 1024 belong to the built-in indicators.</span>
+<span class="tk-k">pub</span> <span class="tk-k">const</span> KIND: u32 = <span class="tk-n">1024</span>;
+
+#[derive(Clone, Debug)]
+<span class="tk-k">pub</span> <span class="tk-k">struct</span> Body {
+    sum: MovingSum,
+    bars: u64,
+    out: [f64; <span class="tk-n">2</span>],
+    warmup: usize,
+}
+
+<span class="tk-k">impl</span> Body {
+    <span class="tk-c">/// What the registry and the host know about it: name, parameters, outputs, placement.</span>
+    <span class="tk-k">pub</span> <span class="tk-k">const</span> INFO: Info = Info {
+        kind: KIND,
+        name: <span class="tk-s">&quot;body&quot;</span>,
+        title: <span class="tk-s">&quot;Candle Body&quot;</span>,
+        params: &amp;[ParamSpec::int(<span class="tk-s">&quot;length&quot;</span>, <span class="tk-n">10.0</span>, <span class="tk-n">1.0</span>, <span class="tk-n">10_000.0</span>)],
+        outputs: &amp;[
+            OutputSpec::new(<span class="tk-s">&quot;body&quot;</span>, PlotKind::Histogram),
+            OutputSpec::new(<span class="tk-s">&quot;average&quot;</span>, PlotKind::Line),
+        ],
+        fills: &amp;[],
+        levels: &amp;[],
+        placement: Placement::Pane,
+    };
+
+    <span class="tk-k">pub</span> <span class="tk-k">fn</span> new(length: usize) -&gt; Body {
+        Body {
+            sum: MovingSum::new(length),
+            bars: <span class="tk-n">0</span>,
+            out: [f64::NAN; <span class="tk-n">2</span>],
+            warmup: length - <span class="tk-n">1</span>,
+        }
+    }
+
+    <span class="tk-c">/// The registry calls this with every parameter present and already checked.</span>
+    <span class="tk-k">pub</span> <span class="tk-k">fn</span> make(params: &amp;[f64]) -&gt; Result&lt;Box&lt;dyn Indicator&gt;, ParamError&gt; {
+        Ok(Box::new(Body::new(params[<span class="tk-n">0</span>] <span class="tk-k">as</span> usize)))
+    }
+
+    <span class="tk-c">/// The entry to give to `Registry::register`.</span>
+    <span class="tk-k">pub</span> <span class="tk-k">const</span> ENTRY: Entry = Entry {
+        info: &amp;Body::INFO,
+        make: Body::make,
+    };
+}
+
+<span class="tk-k">impl</span> Indicator <span class="tk-k">for</span> Body {
+    <span class="tk-k">fn</span> update(&amp;<span class="tk-k">mut</span> <span class="tk-k">self</span>, bar: &amp;Bar, kind: UpdateKind) -&gt; &amp;[f64] {
+        <span class="tk-k">if</span> kind == UpdateKind::ReplaceLast &amp;&amp; <span class="tk-k">self</span>.bars &gt; <span class="tk-n">0</span> {
+            <span class="tk-k">self</span>.sum.undo(); <span class="tk-c">// go back to the state before the bar that is replaced</span>
+        } <span class="tk-k">else</span> {
+            <span class="tk-k">self</span>.bars += <span class="tk-n">1</span>;
+        }
+        <span class="tk-k">let</span> body = bar.close - bar.open;
+        <span class="tk-k">self</span>.sum.push(body);
+        <span class="tk-k">self</span>.out = [body, <span class="tk-k">self</span>.sum.mean()]; <span class="tk-c">// mean() is NaN until `length` bodies were pushed</span>
+        &amp;<span class="tk-k">self</span>.out
+    }
+
+    <span class="tk-k">fn</span> reset(&amp;<span class="tk-k">mut</span> <span class="tk-k">self</span>) {
+        <span class="tk-k">self</span>.sum.clear();
+        <span class="tk-k">self</span>.bars = <span class="tk-n">0</span>;
+        <span class="tk-k">self</span>.out = [f64::NAN; <span class="tk-n">2</span>];
+    }
+
+    <span class="tk-k">fn</span> warmup(&amp;<span class="tk-k">self</span>) -&gt; usize {
+        <span class="tk-k">self</span>.warmup
+    }
+
+    <span class="tk-k">fn</span> outputs(&amp;<span class="tk-k">self</span>) -&gt; &amp;'<span class="tk-k">static</span> [OutputSpec] {
+        Body::INFO.outputs
+    }
+
+    <span class="tk-k">fn</span> placement(&amp;<span class="tk-k">self</span>) -&gt; Placement {
+        Body::INFO.placement
+    }
+
+    <span class="tk-k">fn</span> snapshot(&amp;<span class="tk-k">self</span>) -&gt; Option&lt;Box&lt;dyn Indicator&gt;&gt; {
+        Some(Box::new(<span class="tk-k">self</span>.clone())) <span class="tk-c">// replay keeps copies; without this it computes again from bar 0</span>
+    }
+}</code></pre>
+<p>The parts:</p>
+<ul><li><strong><code>Info</code></strong> is everything static: <code>kind</code> (the number that names it on the wire), <code>name</code> (what a host passes, lowercase), <code>title</code>, the <code>params</code>, the <code>outputs</code>, band or cloud <code>fills</code>, fixed <code>levels</code> (such as RSI's 30 and 70) and the default <code>placement</code>: <code>Overlay</code> draws over the price, <code>Pane</code> in a pane of its own.</li><li><strong>Parameters</strong> all travel as <code>f64</code>. <code>ParamSpec::int(name, default, min, max)</code> is a whole number, <code>real</code> a real number, and <code>choice(name, default, &amp;[&quot;a&quot;, &quot;b&quot;])</code> a choice whose value is an index. The registry checks them before your <code>make</code> runs: out of range, not whole, too many or a choice that does not exist are errors it reports (my test checks <code>0` and </code>2.5<code>for</code>length<code>). Missing trailing parameters take their defaults. So </code>make<code>can index</code>params[i]` and cast.</li><li><strong><code>update(bar, kind)</code></strong> takes one bar and returns one number per output, in the order of <code>outputs</code>. <code>NaN</code> means &quot;no value yet&quot;.</li><li><strong>The replace rule.</strong> <code>UpdateKind::New</code> follows the bars seen so far. <code>UpdateKind::ReplaceLast</code> is a new version of the latest bar, as when a live candle ticks. After any number of replaces the state must be <strong>bit for bit</strong> what it would be if only the final version had ever arrived. The built-in indicators do it by saving what they need before each bar and restoring it on a replace. The pieces of <code>nxt_indicators::pieces</code> (<code>MovingSum</code>, <code>MovingVariance</code>, <code>Ring</code>, <code>Extremum</code>, <code>Accumulator</code>) each have <code>push</code> and <code>undo</code> for this: call <code>undo</code> once per replaced <code>push</code>, and keep the pairing by pushing every piece exactly once per bar (a <code>NaN</code> counts as a push). A <code>ReplaceLast</code> on an indicator that has seen no bar acts as <code>New</code>: that is the <code>self.bars &gt; 0</code> check.</li><li><strong><code>reset</code></strong> forgets every bar. <strong><code>warmup</code></strong> says how many bars return <code>NaN</code> in some output before all are defined.</li><li><strong><code>snapshot</code></strong> is optional. Replay keeps copies of every indicator as checkpoints so that stepping back does not recompute from bar 0. Without it (the trait default returns <code>None</code>) replay still works, from the first bar each time.</li><li><strong>Output kinds.</strong> <code>PlotKind</code> is <code>Line</code>, <code>StepLine</code>, <code>Histogram</code>, <code>Columns</code>, <code>Dots</code>, <code>Level</code>, <code>Profile</code> or <code>Hidden</code>, the same list as the plot kinds in <a href="custom-js.html">JavaScript</a>.</li></ul>
+<p>A custom type cannot use the <code>streaming!</code> macro the built-ins use (it is private to the crate), so you write the <code>Indicator</code> impl out, as above. A built-in indicator that you may take as a model is <code>Wma</code> in <code>crates/nxt-indicators/src/indicators/averages.rs</code>.</p>
+<h2 id="register-it-and-test-it">Register it and test it<a class="anchor" href="#register-it-and-test-it" aria-label="Link to this section">#</a></h2>
+<p><code>Registry::new()</code> holds the built-ins. <code>registry.register(Entry { info, make })</code> adds yours. The kind must be 1024 or more (<code>FIRST_CUSTOM_KIND</code>) and the kind and the name must be new: otherwise <code>RegisterError::ReservedKind</code>, <code>DuplicateKind</code> or <code>DuplicateName</code>.</p>
+<p>The tests I ran, four of them, are the ones every indicator needs: the numbers by hand, the replace rule, the parameter checks, and the engine.</p>
+<p class="example-run">Example file: <code>examples/guides/custom-rust-test.rs</code></p>
+<pre data-lang="rust"><code class="language-rust"><span class="tk-k">use</span> body_indicator::{Body, KIND};
+<span class="tk-k">use</span> nxt_indicators::{Bar, Registry, UpdateKind};
+
+<span class="tk-k">fn</span> bar(i: i64, open: f64, close: f64) -&gt; Bar {
+    Bar {
+        time: i * <span class="tk-n">60_000</span>,
+        open,
+        high: open.max(close),
+        low: open.min(close),
+        close,
+        volume: <span class="tk-n">1.0</span>,
+    }
+}
+
+<span class="tk-k">fn</span> registry() -&gt; Registry {
+    <span class="tk-k">let</span> <span class="tk-k">mut</span> registry = Registry::new();
+    registry.register(Body::ENTRY).unwrap();
+    registry
+}
+
+#[test]
+<span class="tk-k">fn</span> body_and_average() {
+    <span class="tk-k">let</span> <span class="tk-k">mut</span> body = registry().create_named(<span class="tk-s">&quot;body&quot;</span>, &amp;[<span class="tk-n">3.0</span>]).unwrap();
+    <span class="tk-k">let</span> bars = [
+        bar(<span class="tk-n">0</span>, <span class="tk-n">10.0</span>, <span class="tk-n">11.0</span>),
+        bar(<span class="tk-n">1</span>, <span class="tk-n">11.0</span>, <span class="tk-n">10.0</span>),
+        bar(<span class="tk-n">2</span>, <span class="tk-n">10.0</span>, <span class="tk-n">13.0</span>),
+        bar(<span class="tk-n">3</span>, <span class="tk-n">13.0</span>, <span class="tk-n">12.0</span>),
+    ];
+    <span class="tk-k">let</span> rows: Vec&lt;Vec&lt;f64&gt;&gt; = bars
+        .iter()
+        .map(|b| body.update(b, UpdateKind::New).to_vec())
+        .collect();
+    assert_eq!(rows[<span class="tk-n">0</span>][<span class="tk-n">0</span>], <span class="tk-n">1.0</span>);
+    assert!(rows[<span class="tk-n">0</span>][<span class="tk-n">1</span>].is_nan() &amp;&amp; rows[<span class="tk-n">1</span>][<span class="tk-n">1</span>].is_nan()); <span class="tk-c">// warm-up: length 3 needs 3 bars</span>
+    assert_eq!(rows[<span class="tk-n">2</span>], vec![<span class="tk-n">3.0</span>, <span class="tk-n">1.0</span>]); <span class="tk-c">// (1 - 1 + 3) / 3</span>
+    assert_eq!(rows[<span class="tk-n">3</span>], vec![-<span class="tk-n">1.0</span>, <span class="tk-n">1.0</span> / <span class="tk-n">3.0</span>]); <span class="tk-c">// (-1 + 3 - 1) / 3</span>
+}
+
+#[test]
+<span class="tk-k">fn</span> replacing_the_last_bar_equals_feeding_only_its_final_version() {
+    <span class="tk-k">let</span> registry = registry();
+    <span class="tk-k">let</span> <span class="tk-k">mut</span> a = registry.create(KIND, &amp;[<span class="tk-n">2.0</span>]).unwrap();
+    <span class="tk-k">let</span> <span class="tk-k">mut</span> b = registry.create(KIND, &amp;[<span class="tk-n">2.0</span>]).unwrap();
+    a.update(&amp;bar(<span class="tk-n">0</span>, <span class="tk-n">10.0</span>, <span class="tk-n">11.0</span>), UpdateKind::New);
+    b.update(&amp;bar(<span class="tk-n">0</span>, <span class="tk-n">10.0</span>, <span class="tk-n">11.0</span>), UpdateKind::New);
+    a.update(&amp;bar(<span class="tk-n">1</span>, <span class="tk-n">11.0</span>, <span class="tk-n">15.0</span>), UpdateKind::New); <span class="tk-c">// a live candle passes through two versions</span>
+    a.update(&amp;bar(<span class="tk-n">1</span>, <span class="tk-n">11.0</span>, <span class="tk-n">9.0</span>), UpdateKind::ReplaceLast);
+    b.update(&amp;bar(<span class="tk-n">1</span>, <span class="tk-n">11.0</span>, <span class="tk-n">9.0</span>), UpdateKind::New);
+    <span class="tk-k">let</span> (x, y) = (
+        a.update(&amp;bar(<span class="tk-n">1</span>, <span class="tk-n">11.0</span>, <span class="tk-n">12.0</span>), UpdateKind::ReplaceLast)
+            .to_vec(),
+        b.update(&amp;bar(<span class="tk-n">1</span>, <span class="tk-n">11.0</span>, <span class="tk-n">12.0</span>), UpdateKind::ReplaceLast)
+            .to_vec(),
+    );
+    assert_eq!(
+        x.iter().map(|v| v.to_bits()).collect::&lt;Vec&lt;_&gt;&gt;(),
+        y.iter().map(|v| v.to_bits()).collect::&lt;Vec&lt;_&gt;&gt;()
+    );
+}
+
+#[test]
+<span class="tk-k">fn</span> parameters_are_checked_by_the_registry() {
+    <span class="tk-k">let</span> registry = registry();
+    assert!(registry.create_named(<span class="tk-s">&quot;body&quot;</span>, &amp;[<span class="tk-n">0.0</span>]).is_err()); <span class="tk-c">// below the minimum of 1</span>
+    assert!(registry.create_named(<span class="tk-s">&quot;body&quot;</span>, &amp;[<span class="tk-n">2.5</span>]).is_err()); <span class="tk-c">// not a whole number</span>
+    assert!(registry.create_named(<span class="tk-s">&quot;body&quot;</span>, &amp;[]).is_ok()); <span class="tk-c">// the default, 10</span>
+}
+
+#[test]
+<span class="tk-k">fn</span> the_engine_draws_it_from_a_registry() {
+    <span class="tk-k">use</span> nxt_protocol::{encode_add_indicator, encode_resize, encode_set_bars, Side, Status};
+    <span class="tk-k">use</span> nxt_scene::Engine;
+    <span class="tk-c">// The protocol has its own Bar type, with `time_ms`.</span>
+    <span class="tk-k">let</span> bars: Vec&lt;nxt_protocol::Bar&gt; = (<span class="tk-n">0..30</span>)
+        .map(|i| {
+            <span class="tk-k">let</span> (open, close) = (<span class="tk-n">100.0</span> + i <span class="tk-k">as</span> f64, <span class="tk-n">101.0</span> + i <span class="tk-k">as</span> f64 + (i % <span class="tk-n">3</span>) <span class="tk-k">as</span> f64);
+            nxt_protocol::Bar {
+                time_ms: i * <span class="tk-n">60_000</span>,
+                open,
+                high: close + <span class="tk-n">1.0</span>,
+                low: open - <span class="tk-n">1.0</span>,
+                close,
+                volume: <span class="tk-n">1.0</span>,
+            }
+        })
+        .collect();
+    <span class="tk-k">let</span> <span class="tk-k">mut</span> engine = Engine::with_registry(registry());
+    <span class="tk-k">let</span> <span class="tk-k">mut</span> commands = Vec::new();
+    encode_resize(&amp;<span class="tk-k">mut</span> commands, <span class="tk-n">800.0</span>, <span class="tk-n">400.0</span>, <span class="tk-n">1.0</span>);
+    encode_set_bars(&amp;<span class="tk-k">mut</span> commands, <span class="tk-n">2</span>, <span class="tk-n">60_000</span>, &amp;bars);
+    encode_add_indicator(&amp;<span class="tk-k">mut</span> commands, <span class="tk-n">7</span>, KIND, 0xFFFF_FFFF, Side::Right, &amp;[<span class="tk-n">5.0</span>]);
+    assert_eq!(engine.submit(&amp;commands), Status::Ok);
+    engine.render();
+    <span class="tk-k">let</span> body = engine.source_values(<span class="tk-n">7</span>, <span class="tk-n">0</span>).unwrap();
+    <span class="tk-k">let</span> average = engine.source_values(<span class="tk-n">7</span>, <span class="tk-n">1</span>).unwrap();
+    assert_eq!(body.len(), <span class="tk-n">30</span>);
+    assert_eq!(&amp;body[..<span class="tk-n">6</span>], &amp;[<span class="tk-n">1.0</span>, <span class="tk-n">2.0</span>, <span class="tk-n">3.0</span>, <span class="tk-n">1.0</span>, <span class="tk-n">2.0</span>, <span class="tk-n">3.0</span>]);
+    assert!(average[<span class="tk-n">3</span>].is_nan()); <span class="tk-c">// length 5: the first 4 bars have no average</span>
+    assert_eq!(average[<span class="tk-n">4</span>], <span class="tk-n">9.0</span> / <span class="tk-n">5.0</span>); <span class="tk-c">// (1 + 2 + 3 + 1 + 2) / 5</span>
+}</code></pre>
+<p>All four passed (<code>cargo test</code>, 4 passed, 0 failed) and <code>cargo clippy --all-targets</code> was clean. The last test is the real check that the engine accepts your kind: <code>Engine::with_registry(registry)</code> is the engine of <code>nxt-scene</code> made with your registry, <code>AddIndicator</code> with kind 1024 and one parameter (length 5) adds it, and <code>engine.source_values(id, output)</code> reads the column of an output.</p>
+<p>The built-in indicators have much stricter tests: against a naive recomputation, random replaces, a recorded hash, no allocation. See <a href="../99-internals/add-an-indicator.html">Add an indicator to the core</a> for those, and copy the replace test of <code>crates/nxt-indicators/tests/replace.rs</code> for a heavier check of your own.</p>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Where</th><th>What</th><th>Notes</th></tr></thead><tbody><tr><td><code>Info.kind</code></td><td><code>u32</code>, 1024 or more</td><td>The number on the wire (<code>AddIndicator</code>, <code>kind</code>).</td></tr><tr><td><code>Info.name</code></td><td>lowercase string</td><td>What <code>create_named</code> takes.</td></tr><tr><td><code>Info.placement</code></td><td><code>Overlay</code> or <code>Pane</code></td><td>The default; the host may pass a pane.</td></tr><tr><td><code>Info.fills</code></td><td>list of <code>Fill { kind, a, b }</code></td><td>A band or a cloud between outputs <code>a` and </code>b`.</td></tr><tr><td><code>Info.levels</code></td><td>list of <code>Level { name, value }</code></td><td>Dashed horizontal lines.</td></tr><tr><td><code>OutputSpec.when</code></td><td><code>Option&lt;When&gt;</code></td><td>An output a parameter can switch off (RSI's <code>ma</code>). Optional outputs come last in <code>outputs</code>.</td></tr><tr><td><code>Indicator::offset(output)</code></td><td><code>i32</code></td><td>Draw the value of bar <code>i` at bar </code>i + offset` (Ichimoku).</td></tr><tr><td><code>Indicator::profile()</code></td><td><code>Option&lt;Profile&gt;</code></td><td>The data of a <code>PlotKind::Profile</code> output.</td></tr></tbody></table></div>
+<h2 id="how-it-gets-to-a-chart">How it gets to a chart<a class="anchor" href="#how-it-gets-to-a-chart" aria-label="Link to this section">#</a></h2>
+<p>Be careful here; this is as far as I could check.</p>
+<ul><li><strong>Native, with the Rust engine.</strong> <code>Engine::with_registry(registry)</code> is all there is: send the same commands a host sends. That is what the last test does.</li><li><strong>The ready-made libraries do not have it.</strong> The C library (<code>nxt-abi</code>, which <code>nxt-wasm</code> re-exports as the WebAssembly module) makes its engine in <code>nxt_engine_new</code> with <code>Engine::new()</code>, which has the built-ins only; the backtest runner makes <code>Registry::new()</code> too. To use yours in them you build your own copy of <code>nxt-abi</code> whose <code>nxt_engine_new</code> calls <code>Engine::with_registry(...)</code>. I did not do that.</li><li><strong>The web host does not know the name.</strong> <code>chart.addIndicator('body')</code> in <code>@nxai/tick</code> looks the name up in a table of the 23 built-ins that is generated from the registry (<code>packages/tick/src/indicators.ts</code>), and refuses any other name with <code>there is no such indicator</code>. A custom Rust kind needs a host that writes the <code>AddIndicator</code> command itself. For a browser use <a href="custom-js.html">JavaScript</a>, or add the indicator to the core (<a href="../99-internals/add-an-indicator.html">Add an indicator to the core</a>).</li></ul>
+<h2 id="events">Events<a class="anchor" href="#events" aria-label="Link to this section">#</a></h2>
+<p>An indicator that is refused (unknown kind, a parameter that is wrong) does not panic: the engine answers with a <code>SourceError</code> for that id and goes on.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Forgetting the replace rule.</strong> An indicator that only works when every bar is new is wrong the moment it runs on a live candle. Write the replace test first.</li><li><strong>A <code>make</code> that trusts nothing.</strong> It does not need to: the registry has already checked the parameters. Checking again hides bugs in your <code>ParamSpec</code>s.</li><li><strong>An output that is never <code>NaN</code>.</strong> While the indicator warms up, return <code>NaN</code>, not 0: 0 is a value and would be drawn.</li><li><strong>A <code>Level</code> output.</strong> <code>PlotKind::Level</code> draws a horizontal line at the last value. For fixed levels use <code>Info.levels</code>.</li><li><strong>Two <code>Bar</code> types.</strong> <code>nxt_indicators::Bar</code> (alias of <code>nxt_core::Bar</code>, with <code>time</code>) is not <code>nxt_protocol::Bar</code> (with <code>time_ms</code>). Convert when you build commands, as the test does.</li><li><strong>Math.</strong> The built-ins use <code>libm</code> rather than the standard library's float functions so that results are identical natively and in WebAssembly (a test enforces it in the crate). If yours runs in both, do the same.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="custom-js.html">Write a custom indicator in JavaScript</a></li><li><a href="../99-internals/add-an-indicator.html">Add an indicator to the core</a></li><li><a href="read-values.html">Read indicator values by code</a></li><li><a href="add-indicator.html">Add, configure and remove an indicator</a></li></ul>
+<nav class="pager"><a class="prev" href="custom-js.html">← Write a custom indicator in JavaScript</a><a class="next" href="list/sma.html">Add a simple moving average (SMA) →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#what-you-write">What you write</a></li><li class="l2"><a href="#register-it-and-test-it">Register it and test it</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#how-it-gets-to-a-chart">How it gets to a chart</a></li><li class="l2"><a href="#events">Events</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

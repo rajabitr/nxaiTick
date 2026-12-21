@@ -1,0 +1,10 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  const history = bars(Date.UTC(2026, 0, 10), 3_600_000, 300);
+  chart.setData(history, { interval: '1h' });
+  chart.on('replay', ({ mode, cursor, index }) => console.log(mode, new Date(cursor).toISOString(), index));
+  chart.replay.start(history[200].time); // bars 0 to 200 are shown, paused
+</script>

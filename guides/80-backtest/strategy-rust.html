@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Write a strategy in Rust · nxaiTick</title>
+<meta name="description" content="A strategy in Rust is a type that implements nxt_backtest::Strategy. It runs on the same engine as the command-line tool nxt and as the page's sim.backtest, at native speed, and its result is the same">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec" open><summary>Backtest</summary><ul><li><a href="index.html">All of backtest</a></li><li><a href="strategies.html">Choose a built-in strategy</a></li><li><a href="fill-policy.html">Choose how orders fill inside a bar</a></li><li><a href="reports.html">Produce JSON and HTML reports</a></li><li><a href="metrics.html">Read every metric and how it is computed</a></li><li><a href="signal-list.html">Replay recorded signals against history</a></li><li><a href="first-backtest.html">Run a backtest in ten lines</a></li><li><a href="cli.html">Run backtests from the command line</a></li><li><a href="visual.html">See a backtest on the chart</a></li><li><a href="sweeps.html">Sweep parameters</a></li><li><a href="multi-timeframe.html">Use several timeframes and symbols</a></li><li><a href="strategy-js.html">Write a strategy in JavaScript</a></li><li><a href="strategy-rust.html" aria-current="page" class="current">Write a strategy in Rust</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Backtest</a></p>
+<h1 id="write-a-strategy-in-rust">Write a strategy in Rust<a class="anchor" href="#write-a-strategy-in-rust" aria-label="Link to this section">#</a></h1>
+<p>A strategy in Rust is a type that implements <code>nxt_backtest::Strategy</code>. It runs on the same engine as the command-line tool <code>nxt</code> and as the page's <code>sim.backtest</code>, at native speed, and its result is the same report.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run">Example file: <code>examples/guides/strategy-rust-run.rs</code></p>
+<pre data-lang="rust"><code class="language-rust"><span class="tk-k">use</span> nxt_backtest::{parse_bars, run, RunConfig};
+<span class="tk-k">use</span> nxt_sim::{Fixed, SimConfig};
+<span class="tk-k">use</span> streak_strategy::Streak;
+
+<span class="tk-k">fn</span> main() {
+    <span class="tk-k">let</span> csv = std::fs::read_to_string(<span class="tk-s">&quot;crates/nxt-backtest/tests/fixtures/btcusdt-1h.csv&quot;</span>).unwrap();
+    <span class="tk-k">let</span> bars = parse_bars(&amp;csv).unwrap();
+    <span class="tk-k">let</span> <span class="tk-k">mut</span> config = RunConfig::new(SimConfig::new(Fixed::from_int(<span class="tk-n">100_000</span>).unwrap()));
+    config.close_at_end = <span class="tk-k">true</span>;
+    <span class="tk-k">let</span> <span class="tk-k">mut</span> strategy = Streak::new(<span class="tk-n">3</span>, <span class="tk-n">2.0</span>, <span class="tk-n">4.0</span>, <span class="tk-n">48</span>, Fixed::parse(<span class="tk-s">&quot;0.5&quot;</span>).unwrap());
+    <span class="tk-k">let</span> m = run(&amp;bars, &amp;<span class="tk-k">mut</span> strategy, &amp;config).unwrap().metrics;
+    println!(<span class="tk-s">&quot;{} trades, {} won&quot;</span>, m.trades, m.wins);
+    println!(<span class="tk-s">&quot;balance {} -&gt; {}&quot;</span>, m.initial_balance, m.final_equity);
+}</code></pre>
+<p>This runs a strategy called <code>Streak</code> (written below) on the 999 hourly BTCUSDT bars of the repository's test data and prints the metrics. I built it as a crate of its own in a scratch folder with path dependencies on <code>nxt-backtest</code> and <code>nxt-sim</code> of this repository, and ran it from the repository root (the file path is relative to it). The output:</p>
+<pre data-lang=""><code>54 trades, 16 won
+balance 100000 -&gt; 91889.2149</code></pre>
+<p>That is a bad result: the strategy buys dips and the data is a falling market. The guide is about the API, not about a good strategy.</p>
+<h2 id="the-strategy">The strategy<a class="anchor" href="#the-strategy" aria-label="Link to this section">#</a></h2>
+<p class="example-run">Example file: <code>examples/guides/strategy-rust-streak.rs</code></p>
+<pre data-lang="rust"><code class="language-rust"><span class="tk-c">//! Buy after a run of falling closes, with a stop-loss and a take-profit, and give up on</span>
+<span class="tk-c">//! a trade that is still open after a number of bars.</span>
+
+<span class="tk-k">use</span> nxt_backtest::{BacktestError, Context, Strategy};
+<span class="tk-k">use</span> nxt_sim::{Fixed, OrderRequest, Qty, Rounding, Side};
+
+<span class="tk-c">/// Long only. After `streak` closes in a row below the close before, buy `qty` at the</span>
+<span class="tk-c">/// market, with a stop `stop_pct` percent below the close and a target `target_pct`</span>
+<span class="tk-c">/// percent above it. A trade open for `max_bars` bars is closed.</span>
+#[derive(Clone, Debug)]
+<span class="tk-k">pub</span> <span class="tk-k">struct</span> Streak {
+    streak: usize,
+    stop_pct: f64,
+    target_pct: f64,
+    max_bars: u64,
+    qty: Qty,
+}
+
+<span class="tk-k">impl</span> Streak {
+    <span class="tk-k">pub</span> <span class="tk-k">fn</span> new(streak: usize, stop_pct: f64, target_pct: f64, max_bars: u64, qty: Qty) -&gt; Streak {
+        Streak {
+            streak,
+            stop_pct,
+            target_pct,
+            max_bars,
+            qty,
+        }
+    }
+}
+
+<span class="tk-k">impl</span> Strategy <span class="tk-k">for</span> Streak {
+    <span class="tk-k">fn</span> name(&amp;<span class="tk-k">self</span>) -&gt; &amp;str {
+        <span class="tk-s">&quot;streak&quot;</span>
+    }
+
+    <span class="tk-c">// The parameters the report shows, in a fixed order.</span>
+    <span class="tk-k">fn</span> params(&amp;<span class="tk-k">self</span>) -&gt; Vec&lt;(String, String)&gt; {
+        vec![
+            (<span class="tk-s">&quot;streak&quot;</span>.into(), <span class="tk-k">self</span>.streak.to_string()),
+            (<span class="tk-s">&quot;stop_pct&quot;</span>.into(), <span class="tk-k">self</span>.stop_pct.to_string()),
+            (<span class="tk-s">&quot;target_pct&quot;</span>.into(), <span class="tk-k">self</span>.target_pct.to_string()),
+            (<span class="tk-s">&quot;max_bars&quot;</span>.into(), <span class="tk-k">self</span>.max_bars.to_string()),
+            (<span class="tk-s">&quot;qty&quot;</span>.into(), <span class="tk-k">self</span>.qty.to_string()),
+        ]
+    }
+
+    <span class="tk-k">fn</span> on_bar(&amp;<span class="tk-k">mut</span> <span class="tk-k">self</span>, ctx: &amp;<span class="tk-k">mut</span> Context&lt;'_&gt;) -&gt; Result&lt;(), BacktestError&gt; {
+        <span class="tk-k">let</span> i = ctx.index();
+
+        <span class="tk-c">// A trade that has been open too long is closed.</span>
+        <span class="tk-k">if</span> <span class="tk-k">let</span> Some(open) = ctx.broker().trades().open() {
+            <span class="tk-k">if</span> i <span class="tk-k">as</span> u64 - open.entry_bar &gt;= <span class="tk-k">self</span>.max_bars {
+                ctx.close_position()?;
+            }
+            <span class="tk-k">return</span> Ok(());
+        }
+        <span class="tk-c">// One trade at a time: wait for an order that is still working.</span>
+        <span class="tk-k">if</span> ctx.working_orders().next().is_some() {
+            <span class="tk-k">return</span> Ok(());
+        }
+        <span class="tk-k">if</span> i &lt; <span class="tk-k">self</span>.streak {
+            <span class="tk-k">return</span> Ok(());
+        }
+        <span class="tk-k">let</span> bars = ctx.bars();
+        <span class="tk-k">let</span> falling = (i - <span class="tk-k">self</span>.streak + <span class="tk-n">1</span>..=i).all(|k| bars[k].close &lt; bars[k - <span class="tk-n">1</span>].close);
+        <span class="tk-k">if</span> !falling {
+            <span class="tk-k">return</span> Ok(());
+        }
+
+        <span class="tk-k">let</span> close = ctx.bar().close;
+        <span class="tk-k">let</span> price = |pct: f64| {
+            Fixed::from_f64(<span class="tk-n">1.0</span> + pct / <span class="tk-n">100.0</span>)
+                .and_then(|factor| close.mul(factor, Rounding::HalfEven))
+                .ok_or(BacktestError::Param(<span class="tk-s">&quot;a price is out of range&quot;</span>.into()))
+        };
+        <span class="tk-k">let</span> order = OrderRequest::market(Side::Buy, <span class="tk-k">self</span>.qty)
+            .with_stop_loss(price(-<span class="tk-k">self</span>.stop_pct)?)
+            .with_take_profit(price(<span class="tk-k">self</span>.target_pct)?);
+        ctx.place(order)?;
+        Ok(())
+    }
+}</code></pre>
+<p><code>Streak</code> buys after three closes in a row below the one before, with a stop-loss 2 % below and a take-profit 4 % above that close, and closes a trade that has been open for 48 bars. Line by line:</p>
+<ul><li><strong><code>name</code> and <code>params</code></strong> are what the report shows. <code>params</code> is a list of name and text pairs in a fixed order.</li><li><strong><code>on_bar</code></strong> is called after each bar <em>closes</em>. The broker has already filled whatever that bar filled. <code>ctx.bars()</code> holds the bars up to and including this one and <strong>no later bar</strong>, so the strategy cannot look ahead.</li><li><strong><code>ctx.broker().trades().open()</code></strong> is the open trade, if any; <code>entry_bar</code> is the index of the bar it was filled on.</li><li><strong><code>ctx.working_orders()</code></strong> lists orders that have not filled yet. The strategy waits for them, so it never has two entries at once.</li><li><strong><code>OrderRequest::market(Side::Buy, qty)</code></strong> with <code>.with_stop_loss(price)</code> and <code>.with_take_profit(price)</code> places the entry and its two exits as one order. Prices are <code>Fixed</code> (a whole number scaled by 10⁸), so <code>close.mul(factor, Rounding::HalfEven)</code> and not <code>close * 1.02</code>.</li><li><strong><code>ctx.place(order)?</code></strong> hands it to the broker. The error type is <code>BacktestError</code>; <code>?` works because </code>place` returns it.</li></ul>
+<p>The same trait has two more hooks:</p>
+<ul><li><code>fn init(&amp;mut self, setup: &amp;mut Setup)</code> runs once before the first bar. <code>setup.indicator(&quot;sma&quot;, &amp;[20.0])?</code> adds an indicator by its registry name and gives an <code>IndicatorId</code>; on each bar <code>ctx.value(id, output)</code> reads it and <code>ctx.previous(id, output)</code> reads the bar before (NaN during warm-up). The built-in <code>SmaCross</code> in <code>crates/nxt-backtest/src/strategies.rs</code> is a short example that uses it for a crossover.</li><li><code>ctx.cancel(id)</code>, <code>ctx.cancel_all()</code>, <code>ctx.close_position()</code>, <code>ctx.position()</code>, <code>ctx.balance()</code> and <code>ctx.equity()</code> do what their names say.</li></ul>
+<h2 id="test-it">Test it<a class="anchor" href="#test-it" aria-label="Link to this section">#</a></h2>
+<p class="example-run">Example file: <code>examples/guides/strategy-rust-test.rs</code></p>
+<pre data-lang="rust"><code class="language-rust"><span class="tk-k">use</span> nxt_backtest::{parse_bars, run, RunConfig};
+<span class="tk-k">use</span> nxt_sim::{Fixed, Role, SimConfig};
+<span class="tk-k">use</span> streak_strategy::Streak;
+
+<span class="tk-k">fn</span> config() -&gt; RunConfig {
+    RunConfig::new(SimConfig::new(Fixed::from_int(<span class="tk-n">10_000</span>).unwrap()))
+}
+
+<span class="tk-k">fn</span> strategy() -&gt; Streak {
+    Streak::new(<span class="tk-n">3</span>, <span class="tk-n">2.0</span>, <span class="tk-n">4.0</span>, <span class="tk-n">10</span>, Fixed::ONE)
+}
+
+<span class="tk-c">// Three falling closes (bars 1 to 3), then a climb that reaches the target of 4 %.</span>
+<span class="tk-k">const</span> CLIMB: &amp;str = &quot;time_ms,open,high,low,close,volume
+<span class="tk-n">0</span>,<span class="tk-n">100</span>,<span class="tk-n">101</span>,<span class="tk-n">99</span>,<span class="tk-n">100</span>,<span class="tk-n">1</span>
+<span class="tk-n">1</span>,<span class="tk-n">100</span>,<span class="tk-n">100</span>,<span class="tk-n">98</span>,<span class="tk-n">99</span>,<span class="tk-n">1</span>
+<span class="tk-n">2</span>,<span class="tk-n">99</span>,<span class="tk-n">99</span>,<span class="tk-n">97</span>,<span class="tk-n">98</span>,<span class="tk-n">1</span>
+<span class="tk-n">3</span>,<span class="tk-n">98</span>,<span class="tk-n">98</span>,<span class="tk-n">96</span>,<span class="tk-n">97</span>,<span class="tk-n">1</span>
+<span class="tk-n">4</span>,<span class="tk-n">97</span>,<span class="tk-n">99</span>,<span class="tk-n">97</span>,<span class="tk-n">98</span>,<span class="tk-n">1</span>
+<span class="tk-n">5</span>,<span class="tk-n">98</span>,<span class="tk-n">102</span>,<span class="tk-n">98</span>,<span class="tk-n">101</span>,<span class="tk-n">1</span>
+<span class="tk-n">6</span>,<span class="tk-n">101</span>,<span class="tk-n">102</span>,<span class="tk-n">100</span>,<span class="tk-n">101</span>,<span class="tk-n">1</span>
+&quot;;
+
+#[test]
+<span class="tk-k">fn</span> it_buys_after_three_falling_closes_and_sells_at_the_target() {
+    <span class="tk-k">let</span> bars = parse_bars(CLIMB).unwrap();
+    <span class="tk-k">let</span> result = run(&amp;bars, &amp;<span class="tk-k">mut</span> strategy(), &amp;config()).unwrap();
+    assert_eq!(result.trades.len(), <span class="tk-n">1</span>);
+    <span class="tk-k">let</span> trade = &amp;result.trades[<span class="tk-n">0</span>];
+    <span class="tk-c">// Decided on the close of bar 3 (97), filled at the open of bar 4 (97): the target is</span>
+    <span class="tk-c">// 4 % above the decision price, 100.88.</span>
+    assert_eq!(trade.entry_bar, <span class="tk-n">4</span>);
+    assert_eq!(trade.exit_reason, Role::TakeProfit);
+    assert_eq!(trade.exit_price, Fixed::parse(<span class="tk-s">&quot;100.88&quot;</span>).unwrap());
+}
+
+#[test]
+<span class="tk-k">fn</span> it_does_nothing_on_a_rising_series() {
+    <span class="tk-k">let</span> rising = &quot;time_ms,open,high,low,close,volume
+<span class="tk-n">0</span>,<span class="tk-n">100</span>,<span class="tk-n">101</span>,<span class="tk-n">99</span>,<span class="tk-n">100</span>,<span class="tk-n">1</span>
+<span class="tk-n">1</span>,<span class="tk-n">100</span>,<span class="tk-n">102</span>,<span class="tk-n">100</span>,<span class="tk-n">101</span>,<span class="tk-n">1</span>
+<span class="tk-n">2</span>,<span class="tk-n">101</span>,<span class="tk-n">103</span>,<span class="tk-n">101</span>,<span class="tk-n">102</span>,<span class="tk-n">1</span>
+<span class="tk-n">3</span>,<span class="tk-n">102</span>,<span class="tk-n">104</span>,<span class="tk-n">102</span>,<span class="tk-n">103</span>,<span class="tk-n">1</span>
+<span class="tk-n">4</span>,<span class="tk-n">103</span>,<span class="tk-n">105</span>,<span class="tk-n">103</span>,<span class="tk-n">104</span>,<span class="tk-n">1</span>
+&quot;;
+    <span class="tk-k">let</span> bars = parse_bars(rising).unwrap();
+    <span class="tk-k">let</span> result = run(&amp;bars, &amp;<span class="tk-k">mut</span> strategy(), &amp;config()).unwrap();
+    assert!(result.trades.is_empty());
+}
+
+#[test]
+<span class="tk-k">fn</span> the_same_input_gives_the_same_trades() {
+    <span class="tk-k">let</span> bars = parse_bars(CLIMB).unwrap();
+    <span class="tk-k">let</span> a = run(&amp;bars, &amp;<span class="tk-k">mut</span> strategy(), &amp;config()).unwrap();
+    <span class="tk-k">let</span> b = run(&amp;bars, &amp;<span class="tk-k">mut</span> strategy(), &amp;config()).unwrap();
+    assert_eq!(a.trades, b.trades);
+}</code></pre>
+<p>The tests use seven made-up bars so that the answer is known by hand. The first one: the closes fall on bars 1, 2 and 3, so the decision is on the close of bar 3 (97). Under the default <code>conservative</code> policy a market order fills on the next bar's open, bar 4, at 97; the target is 4 % above the <em>decision</em> price (97 × 1.04 = 100.88), and bar 5 trades up to 102, so the trade ends at 100.88 with exit reason <code>Role::TakeProfit</code>. The three tests pass (<code>cargo test</code> in the scratch crate), and <code>cargo clippy --all-targets</code> has no warnings.</p>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<p><strong>Costs and fills.</strong> <code>RunConfig::new(SimConfig::new(balance))</code> is a cash account with no fees and the conservative fill policy. Set <code>config.sim.costs</code>, <code>.policy</code>, <code>.leverage</code> and <code>.instrument</code> for the rest (<a href="../70-trading/costs.html">Configure fees, spread, slippage and margin</a>, <a href="fill-policy.html">Choose how orders fill inside a bar</a>). <code>config.close_at_end = true</code> books an open trade at the last close; without it the open trade is left out of the metrics.</p>
+<p><strong>Reports.</strong> <code>nxt_backtest::to_json(&amp;result)</code> is the canonical report and <code>to_html(&amp;result)</code> a page (<a href="reports.html">Produce JSON and HTML reports</a>).  The result is deterministic: running it twice gives the same trades (the third test checks it).</p>
+<p><strong>Sweeps.</strong> <code>Grid</code>, <code>run_range</code> and <code>run_parallel</code> run many parameter sets (<a href="sweeps.html">Sweep parameters</a> is the command-line view).</p>
+<p><strong>One bar at a time.</strong> <code>Runner</code> has <code>begin_bar</code>, <code>context</code> and <code>end_bar</code>, so a host can decide each bar itself. <code>crates/nxt-sim-abi</code> uses it, and I take that to be how a strategy written in JavaScript is run (<a href="strategy-js.html">Write a strategy in JavaScript</a>); I did not trace it.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>The <code>nxt</code> program does not know your strategy.</strong> <code>StrategyKind</code> is a closed list (<code>sma-cross</code>, <code>rsi-reversion</code>, <code>donchian</code>, <code>signals</code>), and <code>nxt-cli</code> and the wasm module use that list. To run <code>Streak</code> from a command line you write a <code>main</code> like the example, or add it to <code>StrategyKind</code> in the repository, which is a change of <code>crates/**</code>. I did not do that.</li><li><strong>Decimal types.</strong> <code>Fixed</code> has no operators. Use <code>checked_add</code>, <code>mul</code> and <code>div</code> with a <code>Rounding</code>; they return <code>Option</code>, and an overflow is a <code>BacktestError</code>.</li><li><strong>Reading the future.</strong> The context cannot show it, but an indicator you compute yourself from another source can. Keep to <code>ctx.bars()</code>.</li><li><strong>A signal's bar and its fill.</strong> What you decide on bar <em>i</em> fills from bar <em>i + 1</em> on (or at bar <em>i</em>'s close under <code>signal-close</code>). A target computed from the decision price, as here, is not the entry price.</li><li><strong>Two kinds of bar.</strong> The chart's <code>nxt_core::Bar</code> holds <code>f64</code> prices; the backtester's <code>SimBar</code> holds <code>Fixed</code> ones. <code>ctx.bar()</code> and <code>ctx.bars()</code> give <code>SimBar</code>, and <code>parse_bars</code> reads CSV into them.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="strategies.html">Choose a built-in strategy</a></li><li><a href="signal-list.html">Replay recorded signals against history</a></li><li><a href="strategy-js.html">Write a strategy in JavaScript</a></li><li><a href="cli.html">Run backtests from the command line</a></li><li><a href="reports.html">Produce JSON and HTML reports</a></li></ul>
+<nav class="pager"><a class="prev" href="strategy-js.html">← Write a strategy in JavaScript</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#the-strategy">The strategy</a></li><li class="l2"><a href="#test-it">Test it</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

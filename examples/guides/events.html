@@ -1,0 +1,12 @@
+<div id="chart" style="height: 400px"></div>
+<p>Range: <span id="range">-</span> Feed: <span id="state">-</span> Error: <span id="error">-</span></p>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { flakyFeed } from './flaky-feed.js';
+  const chart = createChart(document.getElementById('chart'), { feed: flakyFeed(), symbol: 'DEMO', interval: '1m' });
+  const show = (id, text) => { document.getElementById(id).textContent = text; };
+  chart.on('range', ({ from, to }) => show('range', `${new Date(from).toISOString()} to ${new Date(to).toISOString()}`));
+  chart.on('feedState', (state) => show('state', state));
+  chart.on('error', (error) => show('error', `${error.message} (source ${error.source}, code ${error.code})`));
+  chart.addIndicator('rsi', { length: 0 }); // refused: the error event tells why
+</script>

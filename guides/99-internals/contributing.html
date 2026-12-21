@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build, test and submit a change · nxaiTick</title>
+<meta name="description" content="Everything CI runs is one command.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec" open><summary>Internals</summary><ul><li><a href="index.html">All of internals</a></li><li><a href="add-a-tool.html">Add a drawing tool to the core</a></li><li><a href="add-an-indicator.html">Add an indicator to the core</a></li><li><a href="contributing.html" aria-current="page" class="current">Build, test and submit a change</a></li><li><a href="performance.html">Read the budgets and run the benchmarks</a></li><li><a href="architecture.html">Understand core, host and display list</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Internals</a></p>
+<h1 id="build-test-and-submit-a-change">Build, test and submit a change<a class="anchor" href="#build-test-and-submit-a-change" aria-label="Link to this section">#</a></h1>
+<p>Everything CI runs is one command.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<pre data-lang="bash"><code class="language-bash">pnpm install
+pnpm run ci</code></pre>
+<h2 id="requirements">Requirements<a class="anchor" href="#requirements" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Tool</th><th>Version</th><th>Used for</th></tr></thead><tbody><tr><td>Rust</td><td>stable, installed from <code>rust-toolchain.toml</code> by <code>rustup</code></td><td>The core</td></tr><tr><td>Node</td><td>22 or newer</td><td>The web host, tests and tools</td></tr><tr><td>pnpm</td><td>12</td><td>The package workspace</td></tr></tbody></table></div>
+<h2 id="commands">Commands<a class="anchor" href="#commands" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>pnpm run build</code></td><td>Builds the web host and the WebAssembly core</td></tr><tr><td><code>pnpm run lint</code></td><td>Checks formatting and runs Clippy with warnings as errors</td></tr><tr><td><code>pnpm run test:rust</code></td><td>Runs the Rust tests</td></tr><tr><td><code>pnpm run test:web</code></td><td>Runs the web host tests against the built core</td></tr><tr><td><code>pnpm run test:tools</code></td><td>Runs the tests of the build tools</td></tr><tr><td><code>pnpm run size</code></td><td>Fails if a build output is over its budget in <code>bench/budgets.json</code></td></tr><tr><td><code>pnpm run bench</code></td><td>Prints benchmark results as JSON lines</td></tr><tr><td><code>pnpm run ci</code></td><td>All of the above, in the order CI runs them</td></tr></tbody></table></div>
+<h2 id="rules">Rules<a class="anchor" href="#rules" aria-label="Link to this section">#</a></h2>
+<ol><li><strong>Write the test first.</strong> A change without a test that failed before it is not accepted.</li><li><strong>No <code>unsafe</code> code.</strong> A workspace lint denies it. <code>nxt-abi</code> allows it only on the attribute that exports a function.</li><li><strong>The core takes no dependencies</strong> without a written reason covering license and size.</li><li><strong>A protocol change updates three things together:</strong> the code, <code>docs/reference/protocol.md</code>, and the byte-exact tests.</li><li><strong>No code from TradingView's library or from OpenTick.</strong> See <code>docs/plans/references-and-clean-room.md</code>.</li><li><strong>A feature ships with its guide.</strong> The guide's example must run in CI.</li></ol>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li>Run <code>cargo fmt --all</code> before committing. CI checks formatting.</li><li>The web tests need a fresh core. Run <code>pnpm run build</code> after changing Rust code.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="architecture.html">Architecture</a></li><li><a href="../../reference/protocol.html">Protocol specification</a></li></ul>
+<nav class="pager"><a class="prev" href="add-an-indicator.html">← Add an indicator to the core</a><a class="next" href="performance.html">Read the budgets and run the benchmarks →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#requirements">Requirements</a></li><li class="l2"><a href="#commands">Commands</a></li><li class="l2"><a href="#rules">Rules</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

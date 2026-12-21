@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replay recorded signals against history · nxaiTick</title>
+<meta name="description" content="Take the entries your system wrote down (time, side, stop, target) and see what they would have made on the bars: the signals strategy of the backtester replays a CSV file of them.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec" open><summary>Backtest</summary><ul><li><a href="index.html">All of backtest</a></li><li><a href="strategies.html">Choose a built-in strategy</a></li><li><a href="fill-policy.html">Choose how orders fill inside a bar</a></li><li><a href="reports.html">Produce JSON and HTML reports</a></li><li><a href="metrics.html">Read every metric and how it is computed</a></li><li><a href="signal-list.html" aria-current="page" class="current">Replay recorded signals against history</a></li><li><a href="first-backtest.html">Run a backtest in ten lines</a></li><li><a href="cli.html">Run backtests from the command line</a></li><li><a href="visual.html">See a backtest on the chart</a></li><li><a href="sweeps.html">Sweep parameters</a></li><li><a href="multi-timeframe.html">Use several timeframes and symbols</a></li><li><a href="strategy-js.html">Write a strategy in JavaScript</a></li><li><a href="strategy-rust.html">Write a strategy in Rust</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Backtest</a></p>
+<h1 id="replay-recorded-signals-against-history">Replay recorded signals against history<a class="anchor" href="#replay-recorded-signals-against-history" aria-label="Link to this section">#</a></h1>
+<p>Take the entries your system wrote down (time, side, stop, target) and see what they would have made on the bars: the <code>signals</code> strategy of the backtester replays a CSV file of them.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run">Example file: <code>examples/guides/signal-list.sh</code></p>
+<pre data-lang="bash"><code class="language-bash"><span class="tk-c"># Build once: cargo build --release -p nxt-cli   (the program is target/release/nxt)</span>
+nxt backtest --bars crates/nxt-backtest/tests/fixtures/btcusdt-1h.csv \
+  --strategy signals --signals examples/guides/signals.csv \
+  --balance <span class="tk-n">100000</span> --close-at-end --json signals.json</code></pre>
+<p>The command reads the 999 hourly BTCUSDT bars of the repository's test data and the four signals below, with a balance of 100000, and writes the report to <code>signals.json</code>. I built <code>nxt</code> with <code>cargo build --release -p nxt-cli</code> and ran it from the repository root. The output:</p>
+<pre data-lang=""><code>strategy      signals (signals=4)
+data          999 bars, 2026-11-08 19:00 to 2026-12-20 09:00 UTC
+policy        conservative
+balance       100000 -&gt; 102079.868592 (2.08 %)
+trades        2 (2 won, 0 lost, 0 even)
+net profit    2079.868592
+fees          51.651408
+profit factor n/a
+win rate      100.00 %
+max drawdown  817.075 (0.80 %)
+sharpe        4.70
+sortino       12.98
+exposure      2.80 %
+liquidations  0
+open trade    none
+wrote signals.json</code></pre>
+<p>Four signals gave two trades. Why, signal by signal, is under Result.</p>
+<h2 id="the-signals-file">The signals file<a class="anchor" href="#the-signals-file" aria-label="Link to this section">#</a></h2>
+<p class="example-run">Example file: <code>examples/guides/signals.csv</code></p>
+<pre data-lang="csv"><code class="language-csv">time_ms,side,entry,entry_price,stop,target,qty,max_bars,expiry_bars
+1794524400000,sell,market,,72500,69000,0.5,,
+1794884400000,buy,limit,64000,62500,67000,0.5,,5
+1795244400000,buy,market,,55000,62000,0.5,24,
+1795248000000,sell,market,,,,0.5,,</code></pre>
+<p>One signal per line, with this header. Numbers are plain decimals with up to 8 decimal places. An empty field means none.</p>
+<div class="table-wrap"><table><thead><tr><th>Column</th><th>Meaning</th></tr></thead><tbody><tr><td><code>time_ms</code></td><td>The <strong>open time of the bar on whose close the signal was decided</strong>, in milliseconds since 1970. It must be the open time of a bar of the data.</td></tr><tr><td><code>side</code></td><td><code>buy</code> (long) or <code>sell</code> (short).</td></tr><tr><td><code>entry</code></td><td><code>market</code>, <code>limit</code> or <code>stop</code>.</td></tr><tr><td><code>entry_price</code></td><td>The price of a <code>limit</code> or <code>stop</code> entry. Required for those two, ignored for <code>market</code>.</td></tr><tr><td><code>stop</code>, <code>target</code></td><td>Stop-loss and take-profit prices. Both are optional. They are placed with the entry.</td></tr><tr><td><code>qty</code></td><td>The quantity.</td></tr><tr><td><code>max_bars</code></td><td>Close the position at the close of the bar this many bars after the entry filled.</td></tr><tr><td><code>expiry_bars</code></td><td>Cancel a <code>limit</code> or <code>stop</code> entry that has not filled after this many bars.</td></tr></tbody></table></div>
+<p>The file is sorted by <code>time_ms</code> when it is read. A bad line stops the run with the line number and exit code 3: a <code>limit</code> without a price gives <code>nxt: bad.csv: line 3: limit and stop need entry_price</code>.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>What each of the four signals did, read from <code>signals.json</code> and the bars:</p>
+<div class="table-wrap"><table><thead><tr><th>Signal</th><th>What happened</th></tr></thead><tbody><tr><td><code>sell market</code>, bar 100</td><td>Entered at 71460 on bar 101 (the open that follows the signal's close) and hit its target at 69000 on bar 104: net 1201.908.</td></tr><tr><td><code>buy limit 64000</code>, bar 200, <code>expiry_bars</code> 5</td><td><strong>Never filled.</strong> The price did not trade down to 64000 in the five bars after it (their lows are 64303 and above), so the entry was cancelled. No trade.</td></tr><tr><td><code>buy market</code>, bar 300, <code>max_bars</code> 24</td><td>Entered at 57997 on bar 301 and was closed by the 24-bar limit on bar 326 at 59800.04: net 877.960592 (exit reason <code>signal</code>).</td></tr><tr><td><code>sell market</code>, bar 301</td><td><strong>Skipped</strong>: the buy of bar 300 was open.</td></tr></tbody></table></div>
+<p>How it works, from <code>crates/nxt-backtest/src/strategies.rs</code>:</p>
+<ul><li>A signal is acted on at the close of its bar: the entry order is placed then, with its stop and target attached. When it fills depends on the fill policy (<a href="fill-policy.html">Choose how orders fill inside a bar</a>): a market order fills at the next open under <code>conservative</code> and at that close under <code>signal-close</code>.</li><li><strong>One trade at a time.</strong> A signal that arrives while a position is open or an entry order is working is skipped. A signal whose <code>time_ms</code> is not the open time of a bar is skipped too (I tried one a millisecond off a bar's open: no trade). <code>nxt</code> counts them and says so on stderr, after the run, for example <code>nxt: 4 of 5 signals skipped: 1 at a time with no bar, 1 while a trade or entry order was open, 2 after the last bar</code> (a signal after the last bar is never reached). Nothing is printed when none were skipped, and stdout is the same either way. A host that uses <code>SignalList</code> directly reads the counts from <code>Strategy::skipped_signals()</code>.</li><li><code>max_bars</code> counts bars from the <strong>fill</strong>, not from the signal.</li></ul>
+<p>To see how much the order of fills matters, run it again with another policy. With <code>--policy signal-close</code> the same file ends at 101764.984596 (2 trades, 2 won), not 102079.868592.</p>
+<p>To see what <code>expiry_bars</code> did, I made the second signal wait for 300 bars instead of 5 (a copy of the file in a scratch folder). The limit order then filled later, the trade lost, and the run ended at 101304.568592 with 3 trades (2 won, 1 lost).</p>
+<h2 id="compare-with-the-trades-of-another-engine">Compare with the trades of another engine<a class="anchor" href="#compare-with-the-trades-of-another-engine" aria-label="Link to this section">#</a></h2>
+<p><code>nxt compare</code> takes the same arguments plus <code>--expected trades.csv</code> and exits with 0 when the trades are the same as the expected ones, 1 when not. It is how the repository checks the backtester against other engines on the same bars and signals. See <a href="cli.html">Run backtests from the command line</a>.</p>
+<h2 id="from-signals-the-page-shows">From signals the page shows<a class="anchor" href="#from-signals-the-page-shows" aria-label="Link to this section">#</a></h2>
+<p>The chart's own signals (<a href="../50-signals/detect.html">Detect patterns and signals</a>) are objects of the page, not this CSV. To replay them, write one line per signal: <code>time_ms</code> is the signal's bar time, <code>side</code> from its direction, and the stop and target from its levels (<a href="../50-signals/levels.html">Show entry, stop-loss and take-profit levels</a>). I did not build that conversion; it is a few lines of JavaScript that join the lines with commas, like the one for bars in the command-line guide.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>A signal time that is not a bar's open time.</strong> It is skipped, with no message. Use the <code>time</code> of the bar the signal was decided on.</li><li><strong>Reading <code>time_ms</code> as the entry time.</strong> It is the bar of the <em>decision</em>. The entry is on the next bar.</li><li><strong>Overlapping signals.</strong> Only one trade runs at a time, so a dense list gives fewer trades than lines.</li><li><strong>A quantity that costs more than the balance.</strong> The order is refused and nothing trades (<a href="cli.html">cli.md</a> shows the note).</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="cli.html">Run backtests from the command line</a></li><li><a href="strategies.html">Choose a built-in strategy</a></li><li><a href="fill-policy.html">Choose how orders fill inside a bar</a></li><li><a href="strategy-rust.html">Write a strategy in Rust</a></li><li><a href="strategy-js.html">Write a strategy in JavaScript</a></li></ul>
+<nav class="pager"><a class="prev" href="metrics.html">← Read every metric and how it is computed</a><a class="next" href="first-backtest.html">Run a backtest in ten lines →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#the-signals-file">The signals file</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#compare-with-the-trades-of-another-engine">Compare with the trades of another engine</a></li><li class="l2"><a href="#from-signals-the-page-shows">From signals the page shows</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

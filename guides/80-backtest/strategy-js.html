@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Write a strategy in JavaScript · nxaiTick</title>
+<meta name="description" content="Give sim.backtest a function that is called after every bar and returns the orders to place, cancel or close.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec" open><summary>Backtest</summary><ul><li><a href="index.html">All of backtest</a></li><li><a href="strategies.html">Choose a built-in strategy</a></li><li><a href="fill-policy.html">Choose how orders fill inside a bar</a></li><li><a href="reports.html">Produce JSON and HTML reports</a></li><li><a href="metrics.html">Read every metric and how it is computed</a></li><li><a href="signal-list.html">Replay recorded signals against history</a></li><li><a href="first-backtest.html">Run a backtest in ten lines</a></li><li><a href="cli.html">Run backtests from the command line</a></li><li><a href="visual.html">See a backtest on the chart</a></li><li><a href="sweeps.html">Sweep parameters</a></li><li><a href="multi-timeframe.html">Use several timeframes and symbols</a></li><li><a href="strategy-js.html" aria-current="page" class="current">Write a strategy in JavaScript</a></li><li><a href="strategy-rust.html">Write a strategy in Rust</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Backtest</a></p>
+<h1 id="write-a-strategy-in-javascript">Write a strategy in JavaScript<a class="anchor" href="#write-a-strategy-in-javascript" aria-label="Link to this section">#</a></h1>
+<p>Give <code>sim.backtest</code> a function that is called after every bar and returns the orders to place, cancel or close.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run"><a href="../../examples/guides/strategy-js.html">Run this example</a> <code>examples/guides/strategy-js.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { createSim } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/sim.js'</span>;
+  <span class="tk-k">import</span> { bars } <span class="tk-k">from</span> <span class="tk-s">'./fake-network.js'</span>;
+  <span class="tk-k">const</span> history = bars(Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">10</span>), <span class="tk-n">3_600_000</span>, <span class="tk-n">300</span>), chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>)), sim = createSim();
+  chart.setData(history, { interval: <span class="tk-s">'1h'</span> });
+  <span class="tk-k">const</span> breakout = ({ state, params, high, close, position, orders }) =&gt; {
+    <span class="tk-k">const</span> highs = (state.highs ??= []), n = Number(params.length);
+    <span class="tk-k">if</span> (highs.push(high) &gt; n &amp;&amp; !position.qty &amp;&amp; !orders.length &amp;&amp; close &gt; Math.max(...highs.slice(-n - <span class="tk-n">1</span>, -<span class="tk-n">1</span>)))
+      <span class="tk-k">return</span> [{ action: <span class="tk-s">'place'</span>, side: <span class="tk-s">'buy'</span>, qty: <span class="tk-n">50</span>, stopLoss: close * <span class="tk-n">0.97</span>, takeProfit: close * <span class="tk-n">1.05</span> }];
+  };
+  <span class="tk-k">const</span> report = <span class="tk-k">await</span> sim.backtest({ strategy: breakout, name: <span class="tk-s">'breakout'</span>, params: { length: <span class="tk-n">20</span> }, bars: history });
+  chart.trading.setTrades(report.trades); console.log(report.strategy.name, report.metrics.trades, report.metrics.net_profit);
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p>The strategy keeps the highs of the bars it has seen in <code>state</code>. After the first 20 bars, when it has no position and no working order, it buys at market whenever the close is above the highest high of the previous 20 bars, with a stop-loss 3 % under the close and a take-profit 5 % over it. (<code>highs.push(high)</code> returns the new length, so the first test also skips the first <code>n` bars.) The page runs it and logs </code>breakout 13 -354.46441761`: 13 trades and a net result of −354.46 on the made-up bars.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>The chart shows 13 trades: entries at breakouts, exits at the stop or at the target.</p>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<p><strong>The function.</strong> <code>strategy: (ctx) =&gt; actions</code>. It is called once per bar, after the bar closes and after the broker has filled what that bar filled. It returns a list of actions, or nothing. The orders it places can fill from the next bar on.</p>
+<p><strong><code>ctx</code>.</strong> What the function sees:</p>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td><code>index</code></td><td>The number of the bar in the run, from 0. With <code>range</code>, the first bar of the range is 0.</td></tr><tr><td><code>time</code>, <code>open</code>, <code>high</code>, <code>low</code>, <code>close</code>, <code>volume</code></td><td>The bar that just closed.</td></tr><tr><td><code>position</code></td><td><code>{ qty, avgPrice }</code>. <code>qty</code> is negative for a short and 0 when flat.</td></tr><tr><td><code>balance</code>, <code>equity</code></td><td>The cash balance and the equity at this bar's close.</td></tr><tr><td><code>orders</code></td><td>The working orders: <code>{ id, clientId, side, type, role, qty, price }</code>. <code>role</code> is <code>'entry'</code>, <code>'stop-loss'</code> or <code>'take-profit'</code>; the stop and target of a filled entry are orders of their own.</td></tr><tr><td><code>params</code></td><td>The <code>params</code> of the run, as strings (<code>{ length: 20 }</code> arrives as <code>{ length: '20' }</code>): use <code>Number(ctx.params.length)</code>.</td></tr><tr><td><code>state</code></td><td>An object of the run's own, empty at the first bar and kept from bar to bar. Keep your indicators and your counters here.</td></tr></tbody></table></div>
+<p>There is no list of earlier bars and no indicator values in <code>ctx</code>. A strategy that needs the last 20 highs keeps them in <code>state</code>, as above. Every run starts with a new <code>state</code>, so two runs never share one.</p>
+<p><strong>The actions.</strong> An action is an object with <code>action</code>. The list is applied in order.</p>
+<div class="table-wrap"><table><thead><tr><th>Action</th><th>Fields</th><th>Meaning</th></tr></thead><tbody><tr><td><code>'place'</code></td><td>The fields of an order: <code>side</code>, <code>type</code>, <code>qty</code>, <code>price</code>, <code>trigger</code>, <code>stopLoss</code>, <code>takeProfit</code>, <code>reduceOnly</code>, <code>oco</code>, <code>tag</code>, and <code>clientId</code></td><td>Place an order (<a href="../70-trading/paper-broker.html">Trade on a simulated account</a> lists them).</td></tr><tr><td><code>'cancel'</code></td><td><code>id</code></td><td>Cancel the working order with that id (from <code>ctx.orders</code>).</td></tr><tr><td><code>'cancelAll'</code></td><td>none</td><td>Cancel every working order, the exits of an open position too.</td></tr><tr><td><code>'close'</code></td><td><code>qty?</code></td><td>Close the position, or <code>qty</code> of it, with a reduce-only market order.</td></tr></tbody></table></div>
+<p><code>stopLoss</code> and <code>takeProfit</code> on an entry attach exits that become orders of their own when it fills. Prices of an order are numbers or decimal strings.</p>
+<p>A longer one that uses all of them:</p>
+<p class="example-run"><a href="../../examples/guides/strategy-js-orders.html">Run this example</a> <code>examples/guides/strategy-js-orders.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { createSim } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/sim.js'</span>;
+  <span class="tk-k">import</span> { bars } <span class="tk-k">from</span> <span class="tk-s">'./fake-network.js'</span>;
+  <span class="tk-k">const</span> history = bars(Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">10</span>), <span class="tk-n">3_600_000</span>, <span class="tk-n">300</span>), chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>)), sim = createSim();
+  chart.setData(history, { interval: <span class="tk-s">'1h'</span> });
+  <span class="tk-c">// Every 10 bars: a limit buy one point under the close, with a stop and a target. Cancel it after 5 bars, close the position after 12.</span>
+  <span class="tk-k">const</span> patient = ({ index, close, position, orders, state }) =&gt; {
+    state.since = position.qty ? (state.since ?? index) : <span class="tk-k">undefined</span>;
+    <span class="tk-k">const</span> entry = orders.find((order) =&gt; order.role === <span class="tk-s">'entry'</span>);
+    <span class="tk-k">if</span> (state.since !== <span class="tk-k">undefined</span> &amp;&amp; index - state.since &gt;= <span class="tk-n">12</span>) <span class="tk-k">return</span> [{ action: <span class="tk-s">'close'</span> }];
+    <span class="tk-k">if</span> (entry &amp;&amp; index - state.placed &gt;= <span class="tk-n">5</span>) <span class="tk-k">return</span> [{ action: <span class="tk-s">'cancel'</span>, id: entry.id }];
+    <span class="tk-k">if</span> (!position.qty &amp;&amp; !entry &amp;&amp; index % <span class="tk-n">10</span> === <span class="tk-n">0</span>) {
+      state.placed = index;
+      <span class="tk-k">return</span> [{ action: <span class="tk-s">'place'</span>, side: <span class="tk-s">'buy'</span>, type: <span class="tk-s">'limit'</span>, qty: <span class="tk-n">50</span>, price: close - <span class="tk-n">1</span>, stopLoss: close - <span class="tk-n">6</span>, takeProfit: close + <span class="tk-n">6</span> }];
+    }
+  };
+  <span class="tk-k">const</span> { trades } = <span class="tk-k">await</span> sim.backtest({ strategy: patient, name: <span class="tk-s">'patient'</span>, bars: history, config: { closeAtEnd: <span class="tk-k">true</span> } });
+  <span class="tk-k">const</span> reasons = {};
+  <span class="tk-k">for</span> (<span class="tk-k">const</span> trade <span class="tk-k">of</span> trades) reasons[trade.exit_reason] = (reasons[trade.exit_reason] ?? <span class="tk-n">0</span>) + <span class="tk-n">1</span>;
+  console.log(trades.length, <span class="tk-s">'trades'</span>, reasons);
+  chart.trading.setTrades(trades);
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p>It places a limit buy a point under the close every 10 bars, with a stop-loss and a take-profit 6 under and over the close. It cancels the entry if it has not filled after 5 bars and closes the position after 12 bars. The console shows <code>18 trades { stop_loss: 10, take_profit: 4, signal: 3, end_of_data: 1 }</code>. A trade closed by the strategy's own order has the exit reason <code>signal</code>; <code>end_of_data</code> is the position that <code>closeAtEnd</code> closed at the last bar.</p>
+<p><strong>The report.</strong> <code>report.strategy.name</code> is <code>name</code> (default <code>'host'</code>) and <code>report.strategy.params</code> holds your <code>params</code> as strings.</p>
+<p><strong>Where it runs.</strong> In the page, on the main thread: the broker calls your function once per bar and waits for the actions. Every 24 milliseconds the run gives the page a turn, so the page does not freeze, but 100,000 bars with a heavy function still take a while. The built-in strategies run in a worker and are much faster. The same function and bars always give the same report: the broker is deterministic, and so is your function if it is.</p>
+<h2 id="events">Events<a class="anchor" href="#events" aria-label="Link to this section">#</a></h2>
+<p><code>rejected</code>: when the broker refuses an order that the strategy placed, or a cancel or close that does not apply, <code>sim.on('rejected')</code> gets <code>{ tag: 0x68, code, ref, message }</code> (for example <code>quantity must be positive after rounding</code>, <code>there is no position to close</code>). The run goes on. The report is the only other sign.</p>
+<p>An error your function throws rejects the promise of <code>sim.backtest</code> with that same error. A function that returns something that is not a list rejects it with <code>the strategy returned x on bar 0, not a list of actions</code>, and an action with another name with <code>an action is place, cancel, cancelAll or close</code>.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Reading the future.</strong> There is nothing past <code>ctx</code> to read, but a function that looks at <code>history[ctx.index + 1]</code> of an array of its own does. The result would not be reproducible live.</li><li><strong>Returning an object.</strong> <code>return { action: 'close' }</code> is an error. Return a list: <code>[{ action: 'close' }]</code>.</li><li><strong><code>params</code> as numbers.</strong> They arrive as strings. <code>ctx.params.length + 1</code> is <code>'201'</code>.</li><li><strong>Placing every bar.</strong> A function that places an entry on every bar piles up orders. Check <code>ctx.orders</code> and <code>ctx.position</code>, as the examples do.</li><li><strong><code>close</code> with no position.</strong> It is refused with <code>there is no position to close</code> (a <code>rejected</code> event), not an error.</li><li><strong>A cancel by the wrong id.</strong> <code>id</code> is the broker's number from <code>ctx.orders</code>, not your <code>clientId</code>.</li><li><strong><code>cancelAll</code> and the exits.</strong> It also cancels the stop-loss and take-profit of an open position, which then has no exits.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="first-backtest.html">Run a backtest in ten lines</a></li><li><a href="strategies.html">Choose a built-in strategy</a></li><li><a href="multi-timeframe.html">Use several timeframes and symbols</a></li><li><a href="fill-policy.html">Choose how orders fill inside a bar</a></li><li><a href="sweeps.html">Sweep parameters</a></li></ul>
+<nav class="pager"><a class="prev" href="multi-timeframe.html">← Use several timeframes and symbols</a><a class="next" href="strategy-rust.html">Write a strategy in Rust →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#events">Events</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

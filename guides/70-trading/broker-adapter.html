@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect a broker to the order lines · nxaiTick</title>
+<meta name="description" content="Draw a real broker's orders and position on the chart, and send what the user does with the lines (move, cancel, close) back to the broker. The chart shows the broker's state; the broker keeps it.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec" open><summary>Trading</summary><ul><li><a href="index.html">All of trading</a></li><li><a href="costs.html">Configure fees, spread, slippage and margin</a></li><li><a href="broker-adapter.html" aria-current="page" class="current">Connect a broker to the order lines</a></li><li><a href="order-lines.html">Show and drag order and position lines</a></li><li><a href="order-line-styles.html">Style order lines and confirm a drag</a></li><li><a href="paper-broker.html">Trade on a simulated account</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Trading</a></p>
+<h1 id="connect-a-broker-to-the-order-lines">Connect a broker to the order lines<a class="anchor" href="#connect-a-broker-to-the-order-lines" aria-label="Link to this section">#</a></h1>
+<p>Draw a real broker's orders and position on the chart, and send what the user does with the lines (move, cancel, close) back to the broker. The chart shows the broker's state; the broker keeps it.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run"><a href="../../examples/guides/broker-adapter.html">Run this example</a> <code>examples/guides/broker-adapter.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { bars } <span class="tk-k">from</span> <span class="tk-s">'./fake-network.js'</span>;
+  <span class="tk-k">import</span> { fakeBroker } <span class="tk-k">from</span> <span class="tk-s">'./fake-broker.js'</span>;
+  <span class="tk-k">import</span> { connectBroker } <span class="tk-k">from</span> <span class="tk-s">'./broker-adapter.js'</span>;
+  <span class="tk-k">const</span> history = bars(Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">10</span>), <span class="tk-n">3_600_000</span>, <span class="tk-n">300</span>), last = history.at(-<span class="tk-n">1</span>).close;
+  <span class="tk-k">const</span> chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>)), broker = fakeBroker(last);
+  chart.setData(history, { interval: <span class="tk-s">'1h'</span> });
+  connectBroker(chart, broker, { onError: (error) =&gt; console.log(<span class="tk-s">'broker said:'</span>, error.message) });
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p>The page draws a chart of made-up bars and connects it to <code>fakeBroker</code>, an object that lives in memory and has the calls a real broker has (listed below). It holds one buy limit order and one long position with a stop-loss and a take-profit. <code>connectBroker</code> draws them and handles what the user does. There are no keys and no network: swap <code>fakeBroker</code> for an object with the same calls on top of a real API, and nothing else changes.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>A dashed <code>limit</code> order line with a <code>0.5</code> quantity under the last close, and a solid position line with <code>SL</code> under it and <code>TP</code> over it, as in <a href="order-lines.html">Show and drag order and position lines</a>. Nothing moves until the user does something.</p>
+<p><strong>What I ran.</strong> The checker runs the page up to its first frame: that shows the lines are drawn. To test the rest I ran the same page in the package's fake browser (the one the package's own tests use, with the real WebAssembly core) and sent it pointer events at the lines. Here is what happened, with the broker's answers shown by a listener I added (the fake browser has no screen, so I read where the label was painted):</p>
+<div class="table-wrap"><table><thead><tr><th>What the user did</th><th>What the broker saw</th><th>What the chart did</th></tr></thead><tbody><tr><td>Dragged the order from the line at price 99.68 (y 125.5) to y 100</td><td><code>modifyOrder('A-1001', { price: 101.95 })</code>; accepted after 20 ms</td><td>The line stayed where it was dropped; its label is at y 100.5</td></tr><tr><td>Dragged the stop-loss from y 205.5 to y 230</td><td><code>setProtection({ stop: 90.51 })</code>; accepted</td><td>The stop line is where it was dropped</td></tr><tr><td>Dragged the order up to y 20 (price 108.94), with a broker that accepts only prices within 1 % of the market</td><td><code>modifyOrder</code> refused: <code>price 108.94 is more than 1% from the market</code></td><td><code>rejectDrag</code> was called and the line came back to y 100.5; <code>onError</code> got the message</td></tr><tr><td>Pressed the `×` of the order</td><td><code>cancelOrder('A-1001')</code></td><td>The line is gone after the broker's next update; the position's <code>SL</code> line was still there</td></tr><tr><td>Pressed the `×` of the position</td><td><code>closePosition()</code></td><td>The broker's state has no position, and so no line</td></tr></tbody></table></div>
+<p>All of this was in a fake browser, with synthetic pointer events: I did not try it in a real browser with a mouse, and I did not connect any real broker.</p>
+<h2 id="the-adapter">The adapter<a class="anchor" href="#the-adapter" aria-label="Link to this section">#</a></h2>
+<p class="example-run">Example file: <code>examples/guides/broker-adapter.js</code></p>
+<pre data-lang="js"><code class="language-js"><span class="tk-c">// Draws a broker's orders and position on a chart and sends the user's edits back to it.</span>
+<span class="tk-c">// The broker keeps the truth; the chart only shows it, so every change comes back through</span>
+<span class="tk-c">// `subscribe` and is drawn from there.</span>
+<span class="tk-k">export</span> <span class="tk-k">function</span> connectBroker(chart, broker, { onError = console.error } = {}) {
+  <span class="tk-k">const</span> trading = chart.trading;
+  <span class="tk-k">const</span> chartId = <span class="tk-k">new</span> Map(), brokerId = <span class="tk-k">new</span> Map(); <span class="tk-c">// broker ids can be any text; lines need 1, 2, 3, …</span>
+  <span class="tk-k">const</span> lineId = (id) =&gt; {
+    <span class="tk-k">if</span> (!chartId.has(id)) {
+      <span class="tk-k">const</span> line = chartId.size + <span class="tk-n">1</span>;
+      chartId.set(id, line);
+      brokerId.set(line, id);
+    }
+    <span class="tk-k">return</span> chartId.get(id);
+  };
+  <span class="tk-k">let</span> state = { orders: [], position: <span class="tk-k">null</span> };
+  <span class="tk-k">let</span> drawn = <span class="tk-k">new</span> Set();
+
+  <span class="tk-k">const</span> draw = (next) =&gt; {
+    state = next;
+    <span class="tk-k">const</span> now = <span class="tk-k">new</span> Set(next.orders.map((order) =&gt; lineId(order.id)));
+    <span class="tk-k">for</span> (<span class="tk-k">const</span> id <span class="tk-k">of</span> drawn) <span class="tk-k">if</span> (!now.has(id)) trading.removeOrder(id);
+    <span class="tk-k">for</span> (<span class="tk-k">const</span> o <span class="tk-k">of</span> next.orders) {
+      trading.setOrder({ id: lineId(o.id), side: o.side, kind: o.type, price: o.price, qty: o.qty, label: o.type, confirmDrag: <span class="tk-k">true</span> });
+    }
+    drawn = now;
+    <span class="tk-k">const</span> p = next.position;
+    <span class="tk-k">if</span> (p) trading.setPosition({ id: <span class="tk-n">1</span>, side: p.side, price: p.entry, qty: p.qty, pnl: p.pnl, stop: p.stop, target: p.target });
+    <span class="tk-k">else</span> trading.removePosition(<span class="tk-n">1</span>);
+  };
+
+  <span class="tk-c">// A dropped order line stays where it was dropped until the broker has answered.</span>
+  <span class="tk-k">const</span> settle = (promise, id) =&gt; promise.then(
+    () =&gt; trading.acceptDrag(id),
+    (error) =&gt; { trading.rejectDrag(id); onError(error); },
+  );
+  <span class="tk-k">const</span> stops = [
+    broker.subscribe(draw),
+    chart.on(<span class="tk-s">'order:drag'</span>, ({ id, which, price, phase }) =&gt; {
+      <span class="tk-k">if</span> (phase === <span class="tk-s">'done'</span> &amp;&amp; which === <span class="tk-s">'price'</span>) settle(broker.modifyOrder(brokerId.get(id), { price }), id);
+    }),
+    chart.on(<span class="tk-s">'order:cancel'</span>, ({ id }) =&gt; broker.cancelOrder(brokerId.get(id)).<span class="tk-k">catch</span>(onError)),
+    chart.on(<span class="tk-s">'position:close'</span>, () =&gt; broker.closePosition().<span class="tk-k">catch</span>(onError)),
+    chart.on(<span class="tk-s">'position:drag'</span>, ({ which, price, phase }) =&gt; {
+      <span class="tk-k">if</span> (phase === <span class="tk-s">'done'</span>) broker.setProtection({ [which]: price }).<span class="tk-k">catch</span>((error) =&gt; { onError(error); draw(state); });
+    }),
+  ];
+  <span class="tk-k">return</span> () =&gt; stops.forEach((stop) =&gt; stop());
+}</code></pre>
+<p>The idea is one-way: <strong>the broker's state is drawn, and the user's actions are requests.</strong></p>
+<ul><li><strong>Drawing.</strong> <code>broker.subscribe(draw)</code> gives the whole state, now and on every change. <code>draw</code> sets a line for every order and the position, and removes the lines of orders that are gone. Setting a line with an <code>id</code> replaces it, so drawing again is cheap and safe (<a href="order-lines.html">Show and drag order and position lines</a>).</li><li><strong>Ids.</strong> A line's <code>id</code> is a whole number from 1 to 4294967294. Brokers use text ids (<code>A-1001</code>), so <code>lineId</code> hands out numbers and <code>brokerId</code> maps back. A position has its own number space: the example has one position and uses id 1.</li><li><strong>Moving an order.</strong> The orders are set with <code>confirmDrag: true</code>. When the user lets go, <code>order:drag</code> arrives with <code>phase: 'done'</code> and the dropped price, and the line <strong>stays at that price</strong> while you ask the broker. When the broker agrees, call <code>trading.acceptDrag(id)</code> (the line is set at the new price); when it refuses or fails, call <code>rejectDrag(id)</code> and the line goes back to the price it had. Answer in both cases. See <a href="order-line-styles.html">Style order lines and confirm a drag</a>.</li><li><strong>While dragging.</strong> <code>order:moving</code> and <code>position:moving</code> fire on every pointer move. Use them to show a number; never send them to a broker. <code>order:drag</code> and <code>position:drag</code> come once, at the end.</li><li><strong>Cancel and close.</strong> <code>order:cancel</code> and <code>position:close</code> mean the user pressed a `×`. The chart does not remove the line; it waits for the broker, which then publishes a state without that order.</li><li><strong>Stop-loss and take-profit of a position.</strong> <code>position:drag</code> has <code>which: 'stop'</code> or <code>'target'</code>. The example sets the position line without <code>confirmDrag</code>, so the line stays where it was dropped; if the broker refuses, the adapter draws the last state again, which puts the line back. A position line can take <code>confirmDrag: true</code> as orders do, answered with <code>acceptDrag(id, 'position')</code> or <code>rejectDrag(id, 'position')</code>.</li><li><strong>Errors.</strong> Every broker call that can fail is followed by <code>onError</code>. A request that was refused must not leave a line at a price that is not in force.</li></ul>
+<h2 id="the-broker-object">The broker object<a class="anchor" href="#the-broker-object" aria-label="Link to this section">#</a></h2>
+<p class="example-run">Example file: <code>examples/guides/fake-broker.js</code></p>
+<pre data-lang="js"><code class="language-js"><span class="tk-c">// A broker that lives in memory and has the calls a real one has. Each call answers after</span>
+<span class="tk-c">// `latency` ms, and `modifyOrder` can refuse a price. No network, no keys.</span>
+<span class="tk-k">export</span> <span class="tk-k">function</span> fakeBroker(last, { latency = <span class="tk-n">20</span>, band = <span class="tk-n">0.1</span> } = {}) {
+  <span class="tk-k">const</span> orders = <span class="tk-k">new</span> Map([[<span class="tk-s">'A-1001'</span>, { id: <span class="tk-s">'A-1001'</span>, side: <span class="tk-s">'buy'</span>, type: <span class="tk-s">'limit'</span>, price: last - <span class="tk-n">3</span>, qty: <span class="tk-n">0.5</span> }]]);
+  <span class="tk-k">let</span> position = { side: <span class="tk-s">'long'</span>, entry: last - <span class="tk-n">6</span>, qty: <span class="tk-n">1</span>, stop: last - <span class="tk-n">10</span>, target: last + <span class="tk-n">4</span> };
+  <span class="tk-k">const</span> listeners = <span class="tk-k">new</span> Set();
+  <span class="tk-k">const</span> snapshot = () =&gt; ({ orders: [...orders.values()].map((o) =&gt; ({ ...o })), position: position &amp;&amp; { ...position, pnl: last - position.entry } });
+  <span class="tk-k">const</span> publish = () =&gt; listeners.forEach((listener) =&gt; listener(snapshot()));
+  <span class="tk-k">const</span> later = (work) =&gt; <span class="tk-k">new</span> Promise((resolve, reject) =&gt; setTimeout(() =&gt; { <span class="tk-k">try</span> { resolve(work()); publish(); } <span class="tk-k">catch</span> (error) { reject(error); } }, latency));
+  <span class="tk-k">return</span> {
+    subscribe(listener) { listeners.add(listener); listener(snapshot()); <span class="tk-k">return</span> () =&gt; listeners.delete(listener); },
+    modifyOrder: (id, { price }) =&gt; later(() =&gt; {
+      <span class="tk-k">if</span> (!orders.has(id)) <span class="tk-k">throw</span> <span class="tk-k">new</span> Error(<span class="tk-s">`order ${id} is not open`</span>);
+      <span class="tk-k">if</span> (Math.abs(price - last) &gt; last * band) <span class="tk-k">throw</span> <span class="tk-k">new</span> Error(<span class="tk-s">`price ${price.toFixed(2)} is more than ${band * 100}% from the market`</span>);
+      orders.get(id).price = price;
+    }),
+    cancelOrder: (id) =&gt; later(() =&gt; { <span class="tk-k">if</span> (!orders.delete(id)) <span class="tk-k">throw</span> <span class="tk-k">new</span> Error(<span class="tk-s">`order ${id} is not open`</span>); }),
+    closePosition: () =&gt; later(() =&gt; { position = <span class="tk-k">null</span>; }),
+    setProtection: (changes) =&gt; later(() =&gt; { <span class="tk-k">if</span> (!position) <span class="tk-k">throw</span> <span class="tk-k">new</span> Error(<span class="tk-s">'no position'</span>); Object.assign(position, changes); }),
+  };
+}</code></pre>
+<p>This is the contract the adapter needs, and nothing more:</p>
+<div class="table-wrap"><table><thead><tr><th>Call</th><th>Meaning</th></tr></thead><tbody><tr><td><code>subscribe(listener)</code></td><td>Calls <code>listener({ orders, position })</code> now and on every change; returns a function that stops it. An order is <code>{ id, side, type, price, qty }</code> and a position <code>{ side, entry, qty, stop, target, pnl }</code>.</td></tr><tr><td><code>modifyOrder(id, { price })</code></td><td>Moves an order; the promise rejects if the broker refuses.</td></tr><tr><td><code>cancelOrder(id)</code></td><td>Cancels an order.</td></tr><tr><td><code>closePosition()</code></td><td>Closes the position at the market.</td></tr><tr><td><code>setProtection({ stop, target })</code></td><td>Sets one or both levels of the position.</td></tr></tbody></table></div>
+<p>For a real broker, write this object on top of its REST and WebSocket API: <code>subscribe</code> merges the account stream (order updates, fills, positions) into one state, and the other calls send requests. Keep the keys on a server, not in the page.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Treating a drop as done.</strong> After <code>'done'</code> the chart has only moved a line. The order is still at the old price on the broker until it answers.</li><li><strong>Not answering a <code>confirmDrag</code> drop.</strong> The line stays at a price the broker never accepted. Answer on success, on refusal and on a network error.</li><li><strong>Updating the chart from the request instead of from the broker.</strong> Draw from <code>subscribe</code>. If you set the line when you <em>send</em> the change, a refusal leaves the chart wrong.</li><li><strong>Hand-made ids.</strong> A line id of 0, a negative one, a text, or one past 4294967294 throws at the call. Map text ids as above.</li><li><strong>Several positions.</strong> The example draws one. For an account with many, give each a line id and remove the ones that went.</li><li><strong>Stop-limit orders.</strong> Their second level reports <code>which: 'price2'</code>. The adapter handles only the main price; add the second the same way.</li><li><strong>Redrawing while the user drags.</strong> A broker update arrives and <code>draw</code> sets every line again, including the one under the user's pointer. I did not test what that looks like with a real mouse; if you see a jump, skip <code>setOrder</code> for an id that is being dragged until <code>'done'</code>.</li><li><strong>Orders with a quantity in the label.</strong> <code>label</code> and <code>qty</code> are at most 64 bytes of text each.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="order-lines.html">Show and drag order and position lines</a></li><li><a href="order-line-styles.html">Style order lines and confirm a drag</a></li><li><a href="paper-broker.html">Trade on a simulated account</a></li><li><a href="../10-data/write-an-adapter.html">Write an adapter for your own broker</a></li></ul>
+<nav class="pager"><a class="prev" href="costs.html">← Configure fees, spread, slippage and margin</a><a class="next" href="order-lines.html">Show and drag order and position lines →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#the-adapter">The adapter</a></li><li class="l2"><a href="#the-broker-object">The broker object</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

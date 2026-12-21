@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use the core from Go · nxaiTick</title>
+<meta name="description" content="Package nxaitick in bindings/go: the native chart core and the backtester through cgo.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec" open><summary>Platforms</summary><ul><li><a href="index.html">All of platforms</a></li><li><a href="migrate-from-tradingview-library.html">Move from the TradingView charting library</a></li><li><a href="desktop.html">Put the chart in a desktop app</a></li><li><a href="server-images.html">Render chart images on a server</a></li><li><a href="android.html">Run the chart on Android</a></li><li><a href="ios.html">Run the chart on iOS</a></li><li><a href="react-native.html">Show the chart in React Native</a></li><li><a href="go.html" aria-current="page" class="current">Use the core from Go</a></li><li><a href="kotlin.html">Use the core from Kotlin</a></li><li><a href="python.html">Use the core from Python</a></li><li><a href="swift.html">Use the core from Swift</a></li><li><a href="write-a-host.html">Write a host for a new platform</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Platforms</a></p>
+<h1 id="use-the-core-from-go">Use the core from Go<a class="anchor" href="#use-the-core-from-go" aria-label="Link to this section">#</a></h1>
+<p>Package <code>nxaitick</code> in <code>bindings/go</code>: the native chart core and the backtester through cgo.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run">Example file: <code>bindings/go/examples/quickstart/main.go</code></p>
+<pre data-lang="go"><code class="language-go"><span class="tk-k">package</span> main
+
+<span class="tk-k">import</span> (
+	<span class="tk-s">&quot;fmt&quot;</span>
+	nxaitick <span class="tk-s">&quot;github.com/rajabitr/nxaiTick/bindings/go&quot;</span>
+)
+
+<span class="tk-k">func</span> main() {
+	chart, _ := nxaitick.NewEngine()
+	<span class="tk-k">defer</span> chart.Close()
+	bars := []nxaitick.Bar{{Time: <span class="tk-n">1767225600000</span>, Open: <span class="tk-n">100</span>, High: <span class="tk-n">110.5</span>, Low: <span class="tk-n">99.5</span>, Close: <span class="tk-n">105.25</span>, Volume: <span class="tk-n">1200</span>}, {Time: <span class="tk-n">1767225660000</span>, Open: <span class="tk-n">105.25</span>, High: <span class="tk-n">106</span>, Low: <span class="tk-n">104</span>, Close: <span class="tk-n">104.5</span>, Volume: <span class="tk-n">800</span>}}
+	chart.Send(new(nxaitick.Commands).Resize(<span class="tk-n">800</span>, <span class="tk-n">400</span>, <span class="tk-n">1</span>).SetBars(bars, <span class="tk-n">60_000</span>, <span class="tk-n">2</span>))
+	frame, _ := chart.Frame(<span class="tk-k">nil</span>) <span class="tk-c">// renders, answers MeasureText, renders again</span>
+	fmt.Println(len(frame.Display), <span class="tk-s">&quot;bytes in&quot;</span>, frame.Renders, <span class="tk-s">&quot;renders&quot;</span>)
+}</code></pre>
+<p><strong>The guide checker compares this block with the file; it does not run it.</strong> The file was run with Go 1.25 on macOS (arm64) against the libraries built from this repository. The package's tests (<code>go test ./...</code> in <code>bindings/go</code>) play the <span class="repo-file">conformance suite</span> through the binding and compare a backtest report byte for byte with <code>nxt backtest --json</code>. The example ignores errors to stay short; a program checks them.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>It prints <code>1376 bytes in 2 renders</code>: the display list of a chart with two one-minute candles, after one render to learn which strings to measure and one to lay out with their widths.</p>
+<h2 id="install">Install<a class="anchor" href="#install" aria-label="Link to this section">#</a></h2>
+<ol><li>Build the native libraries: <code>cargo build --release -p nxt-abi -p nxt-sim-abi</code> (<span class="repo-file">Native libraries and C headers</span>).</li><li>Point cgo at them: <code>export CGO_LDFLAGS=&quot;-L$PWD/target/release -Wl,-rpath,$PWD/target/release&quot;</code>.</li><li>Use the module from yours with a <code>replace</code> directive. The <span class="repo-file">binding's README</span> has the details, and how to link the static libraries instead.</li></ol>
+<p>The plan for this milestone also named a pure-Go path that runs the WebAssembly core with wazero, with no cgo. It is not written.</p>
+<h2 id="draw-a-frame">Draw a frame<a class="anchor" href="#draw-a-frame" aria-label="Link to this section">#</a></h2>
+<p><code>Frame(measure)</code> returns the display list and every event of the renders it made. With <code>nil</code> it answers <code>MeasureText</code> with the conformance suite's widths (7 × size / 12 per character). A host that draws text passes a function that measures with its own font:</p>
+<pre data-lang="go"><code class="language-go">frame, err := chart.Frame(<span class="tk-k">func</span>(font uint32, size float32, text string) float32 {
+	<span class="tk-k">return</span> myFont.Advance(size, text) <span class="tk-c">// your text library</span>
+})
+ops, err := frame.Ops() <span class="tk-c">// []nxaitick.DrawOp: Layer, RectBatch, Lines, Text, ClipSet, ClipClear, Polyline, Polygon, Path</span>
+<span class="tk-k">for</span> _, op := <span class="tk-k">range</span> ops {
+	<span class="tk-k">switch</span> op := op.(<span class="tk-k">type</span>) {
+	<span class="tk-k">case</span> nxaitick.RectBatch:
+		<span class="tk-c">// fill op.Rects in op.RGBA (0xRRGGBBAA) on the target layer</span>
+	<span class="tk-k">case</span> nxaitick.Text:
+		<span class="tk-c">// draw op.Text at op.X, op.Y with op.Align and op.Baseline</span>
+	}
+}</code></pre>
+<p><a href="write-a-host.html">Write a host</a> explains what to do with each operation. Events come typed too (<code>nxaitick.MeasureText</code>, <code>nxaitick.Values</code>, <code>nxaitick.Drawing</code>, <code>nxaitick.AlertFired</code>, ...), in <code>frame.Events</code>.</p>
+<p><code>Commands</code> has a method for the common commands. For any other, pass the tag and payload of the <a href="../../reference/protocol.html">protocol reference</a>: <code>new(nxaitick.Commands).Raw(0x0007, 0, nil)</code> is Fit.</p>
+<h2 id="run-a-backtest">Run a backtest<a class="anchor" href="#run-a-backtest" aria-label="Link to this section">#</a></h2>
+<pre data-lang="go"><code class="language-go">sim, _ := nxaitick.NewSimulator()
+<span class="tk-k">defer</span> sim.Close()
+bars, _ := nxaitick.ReadCSVBars(<span class="tk-s">&quot;btcusdt-1h.csv&quot;</span>)
+report, err := sim.Backtest(bars, <span class="tk-s">&quot;sma-cross&quot;</span>,
+	[]nxaitick.Param{{Name: <span class="tk-s">&quot;fast&quot;</span>, Value: <span class="tk-s">&quot;10&quot;</span>}, {Name: <span class="tk-s">&quot;slow&quot;</span>, Value: <span class="tk-s">&quot;30&quot;</span>}, {Name: <span class="tk-s">&quot;qty&quot;</span>, Value: <span class="tk-s">&quot;0.5&quot;</span>}},
+	nxaitick.SimConfig{Balance: <span class="tk-s">&quot;100000&quot;</span>, MakerFee: <span class="tk-s">&quot;0.0002&quot;</span>, Spread: <span class="tk-s">&quot;0.01&quot;</span>},
+	nxaitick.BacktestOptions{CloseAtEnd: <span class="tk-k">true</span>})</code></pre>
+<p><code>report</code> is the canonical report JSON, the bytes <code>nxt backtest --json</code> writes for the same inputs. <code>examples/summary</code> prints a summary of a frame and of this backtest.</p>
+<h2 id="check-the-binding">Check the binding<a class="anchor" href="#check-the-binding" aria-label="Link to this section">#</a></h2>
+<pre data-lang="sh"><code class="language-sh"><span class="tk-k">cd</span> bindings/go
+go run ./cmd/nxt-conformance</code></pre>
+<p>It prints <code>15 cases passed, 0 skipped</code>. With <code>-features replay</code> it skips the case that needs the pattern detector, for a core built without it.</p>
+<nav class="pager"><a class="prev" href="react-native.html">← Show the chart in React Native</a><a class="next" href="kotlin.html">Use the core from Kotlin →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#install">Install</a></li><li class="l2"><a href="#draw-a-frame">Draw a frame</a></li><li class="l2"><a href="#run-a-backtest">Run a backtest</a></li><li class="l2"><a href="#check-the-binding">Check the binding</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

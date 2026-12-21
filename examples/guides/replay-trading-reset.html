@@ -1,0 +1,23 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { connectSim, createSim } from '../../packages/tick/dist/sim.js';
+  import { bars } from './fake-network.js';
+  const history = bars(Date.UTC(2026, 0, 10), 3_600_000, 300), chart = createChart(document.getElementById('chart'));
+  chart.setData(history, { interval: '1h' });
+  let sim, stop, fed, queue = Promise.resolve();
+  const reset = async (index) => {                 // a new account, with the bars up to the cursor already traded
+    stop?.(); sim?.destroy(); sim = createSim(); fed = index;
+    await sim.configure({ balance: 10000 }); await sim.bars(history.slice(0, index + 1)); stop = connectSim(chart, sim);
+  };
+  // Forward steps are traded through the broker. A broker cannot go back in time: after back, seek or start, begin again.
+  const follow = (index) => (queue = queue.then(async () => {
+    if (index > fed) { const next = history.slice(fed + 1, index + 1); fed = index; await sim.bars(next); }
+    else if (index < fed && index >= 0) await reset(index);
+  }));
+  chart.on('replay', ({ index }) => follow(index));
+  await reset(200);
+  chart.replay.start(history[200].time);
+  await sim.place({ side: 'buy', qty: 50 });       // fills at the open of the next bar
+  chart.replay.step(2);
+</script>

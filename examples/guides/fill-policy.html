@@ -1,0 +1,14 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { createSim } from '../../packages/tick/dist/sim.js';
+  import { bars } from './fake-network.js';
+  const history = bars(Date.UTC(2026, 0, 10), 3_600_000, 300), chart = createChart(document.getElementById('chart')), sim = createSim();
+  chart.setData(history, { interval: '1h' });
+  const bracket = ({ index, close, position, orders }) =>
+    index % 10 === 0 && !position.qty && !orders.length ? [{ action: 'place', side: 'buy', qty: 50, stopLoss: close - 1, takeProfit: close + 1 }] : [];
+  for (const policy of ['conservative', 'optimistic', 'path', 'next-open', 'signal-close', 'strict-trade-through']) {
+    const { metrics } = await sim.backtest({ strategy: bracket, bars: history, config: { policy } });
+    console.log(policy.padEnd(22), String(metrics.trades).padStart(3), 'trades', metrics.net_profit.padStart(14));
+  }
+</script>

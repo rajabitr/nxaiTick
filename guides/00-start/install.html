@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install the package · nxaiTick</title>
+<meta name="description" content="Get @nxai/tick running from a clone of the repository and open a chart in your browser.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec" open><summary>Start</summary><ul><li><a href="index.html">All of start</a></li><li><a href="choose-your-package.html">Choose your package</a></li><li><a href="install.html" aria-current="page" class="current">Install the package</a></li><li><a href="concepts.html">Chart, pane, series, scale, drawing: the five words to know</a></li><li><a href="first-chart-html.html">Mount a chart in a plain HTML page</a></li><li><a href="first-chart-react.html">Mount a chart in React</a></li><li><a href="first-chart-nextjs.html">Mount a chart in Next.js</a></li><li><a href="static-data.html">Show candles from an array</a></li><li><a href="errors.html">Handle errors</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Start</a></p>
+<h1 id="install-the-package">Install the package<a class="anchor" href="#install-the-package" aria-label="Link to this section">#</a></h1>
+<p>Get <code>@nxai/tick</code> running from a clone of the repository and open a chart in your browser.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run"><a href="../../examples/guides/smallest.html">Run this example</a> <code>examples/guides/smallest.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 300px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">const</span> chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>));
+  <span class="tk-k">const</span> t = Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">1</span>); <span class="tk-c">// milliseconds</span>
+  chart.setData([
+    { time: t, open: <span class="tk-n">10</span>, high: <span class="tk-n">12</span>, low: <span class="tk-n">9</span>, close: <span class="tk-n">11</span> },
+    { time: t + <span class="tk-n">60_000</span>, open: <span class="tk-n">11</span>, high: <span class="tk-n">13</span>, low: <span class="tk-n">10</span>, close: <span class="tk-n">12</span> },
+    { time: t + <span class="tk-n">120_000</span>, open: <span class="tk-n">12</span>, high: <span class="tk-n">12.5</span>, low: <span class="tk-n">8</span>, close: <span class="tk-n">9</span> },
+  ]);
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p>This is <code>examples/guides/smallest.html</code>. The two paths point at the built package inside the clone, so it only works from there.</p>
+<h2 id="steps">Steps<a class="anchor" href="#steps" aria-label="Link to this section">#</a></h2>
+<p><code>@nxai/tick</code> is <strong>not on npm yet</strong>. Today you use it from a clone: <code>git clone https://github.com/rajabitr/nxaiTick.git</code>.</p>
+<ol><li>Install the tools. You need Node 22 or newer, pnpm 12, and Rust (the repository pins the toolchain in <code>rust-toolchain.toml</code>, and <code>rustup</code> installs it). The core is built for the <code>wasm32-unknown-unknown</code> target; if the build says the target is missing, run <code>rustup target add wasm32-unknown-unknown</code>.</li><li>In the root of the clone, run <code>pnpm install</code>, then <code>pnpm run build</code>. This writes <code>packages/tick/dist/index.js</code> and <code>packages/tick/dist/nxt.wasm</code>.</li><li>Serve the root of the clone. The page loads a module and a WebAssembly file, so it cannot be opened as a file:
+<pre data-lang="sh"><code class="language-sh">python3 -m http.server <span class="tk-n">8080</span></code></pre></li><li>Open <code>http://localhost:8080/examples/guides/smallest.html</code>.</li></ol>
+<p>After the public release, the install line will be the one below. <strong>It does not work yet.</strong></p>
+<pre data-lang="sh"><code class="language-sh">npm install @nxai/tick</code></pre>
+<p>The package will still ship <code>nxt.wasm</code> next to <code>index.js</code>. <code>createChart</code> finds it there by itself, so you pass nothing. To load it from another place, give its URL or bytes as the <code>wasm</code> option. The package exports the file as <code>@nxai/tick/nxt.wasm</code>.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>A dark chart, 300 pixels high, with three candles, a price axis on the right and a time axis at the bottom. Move the mouse over it and a crosshair follows.</p>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<p><code>createChart(container, { wasm?, theme?, fontFamily?, onFrame?, feed?, symbol?, interval?, timeZone? })</code>. Every option is optional. <code>createChart</code> returns the chart at once; it does not need <code>await</code>. <code>wasm</code> is where to find <code>nxt.wasm</code> (default: next to <code>index.js</code>). <code>theme</code>, <code>fontFamily</code> and <code>onFrame</code> are in <a href="../20-chart/themes.html">Switch themes</a>; <code>feed</code>, <code>symbol</code>, <code>interval</code> and <code>timeZone</code> are in <a href="../10-data/feed-interface.html">Understand the four feed functions</a>.</p>
+<h2 id="events">Events<a class="anchor" href="#events" aria-label="Link to this section">#</a></h2>
+<p>None. <code>onFrame</code> reports how long each painted frame took, for benchmarks. It is not an event stream.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li>Opening the page from <code>file://</code> fails: the browser blocks the module and the fetch. Serve it.</li><li>The chart takes its size from its container. A container with no height gives a chart of height 0 that draws nothing. Give it a height in CSS.</li><li><code>pnpm run build</code> needs Rust. If you only changed TypeScript, <code>pnpm --filter @nxai/tick build</code> rebuilds <code>index.js</code> alone and keeps the last <code>nxt.wasm</code>.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="first-chart-html.html">Mount a chart in a plain HTML page</a></li><li><a href="static-data.html">Show candles from an array</a></li><li><a href="../../examples/README.html">Examples in the repository</a></li></ul>
+<nav class="pager"><a class="prev" href="choose-your-package.html">← Choose your package</a><a class="next" href="concepts.html">Chart, pane, series, scale, drawing: the five words to know →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#steps">Steps</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#events">Events</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

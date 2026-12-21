@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>nxaiTick: backtest and paper trading</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0f131a; color: #9ba6b7; font: 13px system-ui, sans-serif; }
+  header { display: flex; gap: 10px; align-items: center; padding: 6px 10px; flex-wrap: wrap; border-bottom: 1px solid #1d2430; }
+  header b, aside h2 { color: #e2e8f0; font-weight: 600; }
+  button, select, input { background: #1d2430; color: #e2e8f0; border: 1px solid #2c3646; border-radius: 4px; padding: 3px 7px; font: inherit; }
+  input[type=number] { width: 64px; }
+  button.primary { background: #2563eb; border-color: #2563eb; }
+  button.buy { background: #15803d; border-color: #15803d; }
+  button.sell { background: #b91c1c; border-color: #b91c1c; }
+  label { display: inline-flex; gap: 4px; align-items: center; }
+  #state { margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 30%; }
+  main { position: absolute; top: var(--top, 44px); left: 0; right: 0; bottom: 0; display: flex; }
+  #chart { flex: 1; position: relative; }
+  aside { width: 320px; border-left: 1px solid #1d2430; overflow-y: auto; padding-bottom: 10px; }
+  aside h2 { font-size: 12px; margin: 10px 10px 4px; }
+  aside .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding: 3px 10px; }
+  table { border-collapse: collapse; margin: 0 10px; width: calc(100% - 20px); }
+  td { padding: 2px 4px; border-bottom: 1px solid #161c26; }
+  td:last-child { text-align: right; color: #e2e8f0; font-variant-numeric: tabular-nums; }
+  #account, #positionLine { padding: 3px 10px; color: #e2e8f0; font-variant-numeric: tabular-nums; }
+  #orders { margin: 0 10px; padding: 0; list-style: none; }
+  #orders li { padding: 2px 0; }
+  #log { padding: 0 10px; color: #64748b; white-space: pre-line; max-height: 160px; overflow-y: auto; }
+  .pos { color: #22c55e; } .neg { color: #ef4444; }
+</style>
+</head>
+<body>
+<header id="bar">
+  <b>BTCUSDT 1h</b> <span id="source"></span>
+  <label>strategy <select id="strategy"></select></label>
+  <span id="params"></span>
+  <label>fills <select id="policy">
+    <option>conservative</option><option>optimistic</option><option>path</option>
+    <option>next-open</option><option>signal-close</option><option>strict-trade-through</option>
+  </select></label>
+  <button id="run" class="primary">Run</button>
+  <span id="state"></span>
+</header>
+<main>
+  <div id="chart"></div>
+  <aside>
+    <h2>Backtest metrics</h2>
+    <table id="metrics"><tr><td>Run a backtest to see them.</td><td></td></tr></table>
+    <h2>Paper trading</h2>
+    <div class="row">
+      <label>qty <input type="number" id="qty" value="0.1" min="0.001" step="0.01"></label>
+      <label><input type="checkbox" id="bracket" checked> stop and target at 2 % / 4 %</label>
+    </div>
+    <div class="row">
+      <button class="buy" data-side="buy" data-type="market">Buy market</button>
+      <button class="buy" data-side="buy" data-type="limit">Buy limit</button>
+      <button class="buy" data-side="buy" data-type="stop">Buy stop</button>
+    </div>
+    <div class="row">
+      <button class="sell" data-side="sell" data-type="market">Sell market</button>
+      <button class="sell" data-side="sell" data-type="limit">Sell limit</button>
+      <button class="sell" data-side="sell" data-type="stop">Sell stop</button>
+    </div>
+    <div class="row">
+      <button id="next">next bar ▸</button>
+      <button id="play">▶ play</button>
+      <button id="flatten">close position</button>
+      <button id="cancelAll">cancel all</button>
+    </div>
+    <div id="account"></div>
+    <div id="positionLine"></div>
+    <ul id="orders"></ul>
+    <h2>Events</h2>
+    <div id="log"></div>
+  </aside>
+</main>
+<script type="module">
+import { createChart, registerIndicator } from '../../packages/tick/dist/index.js';
+import { connectSim, createSim } from '../../packages/tick/dist/sim.js';
+
+const LIVE = 'https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1h&limit=1000';
+const RECORDED = '../detect/btcusdt-1h-1000.json';
+// The last bars are kept back for paper trading: "next bar" plays them one at a time.
+const KEPT_BACK = 200;
+const CONFIG = { balance: 100000, takerFee: 0.0004, makerFee: 0.0002, currency: 'USDT' };
+
+const $ = (id) => document.getElementById(id);
+const say = (text) => { $('state').textContent = text; $('state').title = text; };
+const log = (text) => { $('log').textContent = `${new Date().toLocaleTimeString()}  ${text}\n` + $('log').textContent; };
+const money = (v) => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** An element with a class and children (text or elements). */
+const el = (tag, className, ...content) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  node.append(...content);
+  return node;
+};
+const signed = (v) => el('span', v > 0 ? 'pos' : v < 0 ? 'neg' : '', `${v > 0 ? '+' : ''}${money(v)}`);
+const fit = () => document.body.style.setProperty('--top', $('bar').offsetHeight + 'px');
+addEventListener('resize', fit);
+
+// ---- The bars: Binance's public REST endpoint, or with ?offline the detect example's recording ----
+
+const offline = new URLSearchParams(location.search).has('offline');
+let rows;
+let source = offline ? 'recorded' : 'Binance REST';
+try {
+  const response = await fetch(offline ? RECORDED : LIVE);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  rows = await response.json();
+} catch (error) {
+  if (offline) throw error;
+  source = `recorded (Binance: ${error.message})`;
+  rows = await (await fetch(RECORDED)).json();
+}
+const all = rows.map(([time, open, high, low, close, volume]) => ({ time, open: +open, high: +high, low: +low, close: +close, volume: +volume }));
+let shown = all.length - KEPT_BACK; // the bars on the chart: all[0 .. shown)
+const showing = () => `· ${source}, ${shown} of ${all.length} bars`;
+$('source').textContent = showing();
+
+// ---- Strategies: three built into nxt-sim.wasm, one in JavaScript ----
+
+/** A simple moving average with an exact running sum, as the core keeps it. */
+function sma(n) {
+  const ring = [];
+  let sum = 0;
+  let comp = 0;
+  const add = (x) => {
+    const t = sum + x;
+    comp += Math.abs(sum) >= Math.abs(x) ? sum - t + x : x - t + sum;
+    sum = t;
+  };
+  return (x) => {
+    ring.push(x);
+    if (ring.length > n) add(-ring.shift());
+    add(x);
+    return ring.length === n ? (sum + comp) / n : NaN;
+  };
+}
+/** The SMA cross, written in JavaScript: it makes the trades of the built-in one. */
+function smaCrossJs(ctx) {
+  const st = ctx.state;
+  st.fast ??= sma(Number(ctx.params.fast));
+  st.slow ??= sma(Number(ctx.params.slow));
+  const fast = st.fast(ctx.close);
+  const slow = st.slow(ctx.close);
+  const prev = st.prev;
+  st.prev = [fast, slow];
+  if (!prev || [fast, slow, ...prev].some(Number.isNaN)) return [];
+  const qty = (Number(ctx.params.qty) + Math.abs(ctx.position.qty)).toFixed(8);
+  if (prev[0] <= prev[1] && fast > slow && ctx.position.qty <= 0) return [{ action: 'place', side: 'buy', qty }];
+  if (prev[0] >= prev[1] && fast < slow && ctx.position.qty >= 0) return [{ action: 'place', side: 'sell', qty }];
+  return [];
+}
+const STRATEGIES = {
+  'sma-cross': { title: 'SMA cross', params: { fast: 10, slow: 30, qty: 0.5 } },
+  'rsi-reversion': { title: 'RSI reversion', params: { length: 14, lower: 30, exit: 50, qty: 0.5 } },
+  donchian: { title: 'Donchian breakout', params: { entry: 20, exit: 10, qty: 0.5 } },
+  'sma-cross-js': { title: 'SMA cross (JavaScript)', params: { fast: 10, slow: 30, qty: 0.5 }, run: smaCrossJs, name: 'sma_cross' },
+};
+for (const [key, s] of Object.entries(STRATEGIES)) $('strategy').append(new Option(s.title, key));
+function showParams() {
+  $('params').replaceChildren();
+  for (const [name, value] of Object.entries(STRATEGIES[$('strategy').value].params)) {
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.name = name;
+    input.value = value;
+    input.step = name === 'qty' ? '0.1' : '1';
+    $('params').append(el('label', '', name, input));
+  }
+  fit();
+}
+$('strategy').onchange = showParams;
+showParams();
+fit();
+
+// ---- The chart, its feed, and the equity curve as a custom indicator in a pane of its own ----
+
+let push;
+const feed = {
+  resolveSymbol: async (name) => ({ name, description: source, baseIntervals: ['1h'], pricePrecision: 2 }),
+  getBars: async ({ before, limit }) => {
+    const older = all.slice(0, shown).filter((bar) => before === undefined || bar.time < before);
+    return { bars: older.slice(-limit), noMore: older.length <= limit };
+  },
+  subscribe: (request, onData) => {
+    push = onData;
+    return () => { push = undefined; };
+  },
+};
+
+let equity = new Map(); // bar time → equity of the last backtest
+registerIndicator({
+  name: 'equity',
+  title: 'Backtest equity',
+  params: { run: 0 }, // changed after each run, so that the chart computes the curve again
+  plots: [{ name: 'equity', color: '#eab308' }],
+  compute: (bars) => [bars.map((bar) => equity.get(bar.time) ?? NaN)],
+});
+
+const chart = createChart($('chart'));
+window.chart = chart;
+chart.on('error', (e) => { say('error: ' + e.message); console.error(e); });
+chart.setStyle({ buy: '#22c55e', sell: '#ef4444', profit: '#16a34a', loss: '#dc2626' });
+await chart.setFeed(feed, { symbol: 'BTCUSDT', interval: '1h' });
+const curve = chart.addIndicator('equity');
+
+// ---- The simulator: backtests in a worker, a paper broker on the chart ----
+
+const sim = createSim();
+window.sim = sim;
+sim.on('progress', ({ done, total }) => say(`backtest: ${done} of ${total} bars`));
+
+const METRICS = [
+  ['final_equity', 'Final equity'], ['return_pct', 'Return %'], ['net_profit', 'Net profit'], ['trades', 'Trades'],
+  ['win_rate', 'Win rate'], ['profit_factor', 'Profit factor'], ['max_drawdown', 'Max drawdown'],
+  ['max_drawdown_pct', 'Max drawdown %'], ['sharpe', 'Sharpe'], ['sortino', 'Sortino'], ['fees', 'Fees'], ['exposure', 'Exposure'],
+];
+const format = (v) => (typeof v === 'number' ? (Number.isInteger(v) ? String(v) : v.toFixed(3)) : String(v));
+let runs = 0;
+
+async function run() {
+  const key = $('strategy').value;
+  const strategy = STRATEGIES[key];
+  const params = Object.fromEntries([...$('params').querySelectorAll('input')].map((input) => [input.name, input.value]));
+  const bars = all.slice(0, shown);
+  const started = performance.now();
+  say('backtest: starting');
+  $('run').disabled = true;
+  try {
+    const report = await sim.backtest({
+      strategy: strategy.run ?? key,
+      name: strategy.name,
+      params,
+      bars,
+      config: { ...CONFIG, policy: $('policy').value, closeAtEnd: true },
+    });
+    window.report = report;
+    // The trades on the chart, the equity in its pane, the metrics in the table.
+    chart.trading.setTrades(report.trades);
+    equity = new Map(report.equity.map((value, i) => [bars[i].time, +value]));
+    curve.set({ run: ++runs });
+    $('metrics').replaceChildren(...METRICS.map(([field, title]) => el('tr', '', el('td', '', title), el('td', '', format(report.metrics[field])))));
+    say(`${report.strategy.name}: ${report.trades.length} trades, return ${report.metrics.return_pct.toFixed(2)} % in ${Math.round(performance.now() - started)} ms`);
+    log(`backtest ${report.strategy.name} (${report.config.policy}): ${report.trades.length} trades, final equity ${report.metrics.final_equity}`);
+  } catch (error) {
+    say('backtest failed: ' + error.message);
+  } finally {
+    $('run').disabled = false;
+  }
+}
+$('run').onclick = run;
+chart.on('trade:click', ({ index }) => {
+  const t = window.report?.trades[index];
+  if (t) log(`trade #${t.id}: ${t.side} ${t.qty} from ${t.entry_price} to ${t.exit_price}, net ${t.net}`);
+});
+
+// Paper trading: the broker gets the bars on the chart, then one bar per "next bar".
+await sim.configure(CONFIG);
+await sim.bars(all.slice(0, shown));
+connectSim(chart, sim);
+
+function showBroker() {
+  const a = sim.account;
+  if (a) $('account').replaceChildren(`balance ${money(a.balance)} · equity ${money(a.equity)} · realized `, signed(a.realized), ` · fees ${money(a.fees)} ${a.currency}`);
+  const p = sim.position;
+  $('positionLine').replaceChildren(...(p.qty === 0 ? ['flat'] : [`${p.qty > 0 ? 'long' : 'short'} ${Math.abs(p.qty)} @ ${money(p.avgPrice)} · PnL `, signed(p.unrealized)]));
+  $('orders').replaceChildren(...[...sim.orders.values()].map((o) =>
+    el('li', '', `#${o.id} ${o.role === 'entry' ? '' : o.role + ' '}${o.side} ${o.type} ${o.qty} @ ${money(o.price)}`)));
+}
+for (const name of ['order', 'position', 'account']) sim.on(name, showBroker);
+sim.on('fill', (f) => log(`fill: ${f.side} ${f.qty} @ ${money(f.price)} (${f.role}, fee ${f.fee.toFixed(2)})`));
+sim.on('rejected', (r) => log(`refused: ${r.message}`));
+showBroker();
+
+const last = () => all[shown - 1].close;
+const round = (v) => Math.round(v * 100) / 100;
+for (const button of document.querySelectorAll('button[data-side]')) {
+  button.onclick = async () => {
+    const side = button.dataset.side;
+    const type = button.dataset.type;
+    const sign = side === 'buy' ? 1 : -1;
+    // A limit 1 % better than the last close, a stop 1 % worse; the bracket 2 % and 4 % away.
+    const price = type === 'market' ? undefined : round(last() * (1 + (type === 'limit' ? -sign : sign) * 0.01));
+    const base = price ?? last();
+    const bracket = $('bracket').checked ? { stopLoss: round(base * (1 - sign * 0.02)), takeProfit: round(base * (1 + sign * 0.04)) } : {};
+    try {
+      const order = await sim.place({ side, type, qty: $('qty').value, price, ...bracket });
+      log(`placed #${order.id ?? '-'}: ${side} ${type} ${order.qty}${price ? ' @ ' + money(price) : ''}`);
+      if (type === 'market') log('a market order fills at the open of the next bar: press "next bar"');
+    } catch (error) {
+      log(`refused: ${error.message}`);
+    }
+  };
+}
+let timer;
+async function next() {
+  if (shown >= all.length) {
+    clearInterval(timer);
+    timer = undefined;
+    $('play').textContent = '▶ play';
+    return say('no more bars');
+  }
+  const bar = all[shown++];
+  push?.(bar);
+  await sim.bars([bar]);
+  $('source').textContent = showing();
+}
+$('next').onclick = next;
+$('play').onclick = () => {
+  if (timer) {
+    clearInterval(timer);
+    timer = undefined;
+  } else timer = setInterval(next, 250);
+  $('play').textContent = timer ? '❚❚ pause' : '▶ play';
+};
+$('flatten').onclick = () => sim.close().catch((error) => log(`refused: ${error.message}`));
+$('cancelAll').onclick = () => sim.cancel('all');
+// connectSim draws order n as line n + 1.
+chart.on('order:drag', ({ id, price, phase }) => phase === 'done' && log(`order #${id - 1} moved to ${money(price)}`));
+chart.on('position:drag', ({ which, price, phase }) => phase === 'done' && log(`${which} moved to ${money(price)}`));
+
+await run();
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  chart.setData(bars(Date.UTC(2026, 0, 10), 3_600_000, 300), { interval: '1h' });
+  const bands = chart.addIndicator('bb', { length: 20 }); // columns: middle, upper, lower
+  chart.on('crosshair', async ({ time, index }) => {
+    if (index < 0) return console.log('the pointer is not over a bar');
+    const one = { from: index, count: 1 };
+    const [[, , , [close]], [[middle], [upper], [lower]]] = await Promise.all([chart.values(one), bands.values(one)]);
+    console.log(new Date(time).toISOString(), index, [close, middle, upper, lower].map((v) => v.toFixed(2)).join(' '));
+  });
+</script>

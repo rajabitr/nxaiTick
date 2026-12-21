@@ -1,0 +1,15 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart, registerIndicator } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  registerIndicator({
+    name: 'body', title: 'Body', params: { length: 10 }, plots: [{ kind: 'histogram', name: 'body' }, { name: 'average' }],
+    compute: (bars, { length }) => {
+      const body = bars.map((bar) => bar.close - bar.open);
+      return [body, body.map((_, i) => (i < length - 1 ? NaN : body.slice(i - length + 1, i + 1).reduce((a, v) => a + v, 0) / length))];
+    },
+  });
+  const chart = createChart(document.getElementById('chart'));
+  chart.setData(bars(Date.UTC(2026, 0, 10), 3_600_000, 400), { interval: '1h' });
+  chart.addIndicator('body', { length: 5 });
+</script>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Load candles from a file · nxaiTick</title>
+<meta name="description" content="Turn the text of a CSV file into a feed: the chart pages through its history and treats it as a chart with no live data.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec" open><summary>Data</summary><ul><li><a href="index.html">All of data</a></li><li><a href="udf.html">Connect a UDF-compatible server</a></li><li><a href="rest-websocket.html">Connect any REST + WebSocket API by URL templates</a></li><li><a href="binance.html">Connect Binance</a></li><li><a href="hyperliquid.html">Connect Hyperliquid</a></li><li><a href="symbols.html">Describe a symbol: tick size, session, timezone</a></li><li><a href="ticks-to-candles.html">Feed raw ticks and let the chart build candles</a></li><li><a href="reconnect.html">Handle disconnects and stale data</a></li><li><a href="csv-file.html" aria-current="page" class="current">Load candles from a file</a></li><li><a href="history-paging.html">Load older history as the user scrolls</a></li><li><a href="timeframes.html">Switch and resample timeframes</a></li><li><a href="feed-interface.html">Understand the four feed functions</a></li><li><a href="write-an-adapter.html">Write an adapter for your own broker</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Data</a></p>
+<h1 id="load-candles-from-a-file">Load candles from a file<a class="anchor" href="#load-candles-from-a-file" aria-label="Link to this section">#</a></h1>
+<p>Turn the text of a CSV file into a feed: the chart pages through its history and treats it as a chart with no live data.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run"><a href="../../examples/guides/csv-file.html">Run this example</a> <code>examples/guides/csv-file.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { csv } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/feeds/csv.js'</span>;
+  <span class="tk-k">const</span> lines = Array.<span class="tk-k">from</span>({ length: <span class="tk-n">250</span> }, (_, i) =&gt; {
+    <span class="tk-k">const</span> open = <span class="tk-n">100</span> + <span class="tk-n">10</span> * Math.sin(i / <span class="tk-n">20</span>), close = open + <span class="tk-n">3</span> * Math.sin(i * <span class="tk-n">1.7</span>);
+    <span class="tk-k">const</span> date = <span class="tk-k">new</span> Date(Date.UTC(<span class="tk-n">2025</span>, <span class="tk-n">0</span>, <span class="tk-n">1</span> + i)).toISOString().slice(<span class="tk-n">0</span>, <span class="tk-n">10</span>);
+    <span class="tk-k">return</span> [date, open, Math.max(open, close) + <span class="tk-n">1</span>, Math.min(open, close) - <span class="tk-n">1</span>, close, <span class="tk-n">1000</span> + i].map((v) =&gt; (<span class="tk-k">typeof</span> v === <span class="tk-s">'number'</span> ? v.toFixed(<span class="tk-n">2</span>) : v)).join(<span class="tk-s">','</span>);
+  });
+  <span class="tk-k">const</span> text = [<span class="tk-s">'date,open,high,low,close,volume'</span>, ...lines].join(<span class="tk-s">'\n'</span>);
+  createChart(document.getElementById(<span class="tk-s">'chart'</span>), { feed: csv(text, { symbol: <span class="tk-s">'DEMO'</span> }), symbol: <span class="tk-s">'DEMO'</span>, interval: <span class="tk-s">'1d'</span> });
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p>This page builds the CSV text in memory so that it runs anywhere. With a file on your server, read its text and pass that:</p>
+<p class="example-run">Example file: <code>examples/guides/csv-file.tsx</code></p>
+<pre data-lang="tsx"><code class="language-tsx"><span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'@nxai/tick'</span>;
+<span class="tk-k">import</span> { csv } <span class="tk-k">from</span> <span class="tk-s">'@nxai/tick/feeds/csv'</span>;
+
+<span class="tk-k">const</span> text = <span class="tk-k">await</span> (<span class="tk-k">await</span> fetch(<span class="tk-s">'/data/btc-daily.csv'</span>)).text();
+createChart(document.getElementById(<span class="tk-s">'chart'</span>)!, {
+  feed: csv(text, { symbol: <span class="tk-s">'BTC'</span> }),
+  symbol: <span class="tk-s">'BTC'</span>,
+  interval: <span class="tk-s">'1d'</span>,
+});</code></pre>
+<p><strong>That second example is checked for API names only. It is not run.</strong> For a file the user picks, use <code>csv(await input.files[0].text())</code>.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>250 daily candles with volume. Because a file has no live data, the word &quot;Ended&quot; shows at the top right.</p>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<p><code>csv(source, options?)</code>. <code>source</code> is the CSV text, or rows already split into fields (an array of arrays).</p>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>symbol</code></td><td>string</td><td><code>'CSV'</code></td><td>The symbol's name. The chart's <code>symbol</code> must be this name, or loading fails with <code>symbol X not found: this feed has only CSV</code>.</td></tr><tr><td><code>description</code></td><td>string</td><td>none</td><td>A description of the symbol.</td></tr><tr><td><code>pricePrecision</code></td><td>number</td><td>the chart chooses</td><td>Decimals of a price label, 0 to 12.</td></tr><tr><td><code>interval</code></td><td>string</td><td>guessed</td><td>The interval of the bars, such as <code>'1d'</code>.</td></tr><tr><td><code>columns</code></td><td><code>{ time, open, high, low, close, volume? }</code></td><td>from the header</td><td>Where each field is: a column number, or a header name.</td></tr><tr><td><code>timeUnit</code></td><td><code>'auto'</code>, <code>'ms'</code>, <code>'s'</code> or <code>'iso'</code></td><td><code>'auto'</code></td><td>How times are written.</td></tr><tr><td><code>delimiter</code></td><td>string</td><td>the first line's comma, semicolon or tab</td><td>The field separator.</td></tr></tbody></table></div>
+<p><strong>The header.</strong> If the first row has a <code>time</code> column (also named <code>date</code>, <code>datetime</code>, <code>timestamp</code> or <code>t`) and a </code>close<code>column, it is a header, and the other columns are found by name:</code>open<code>, </code>high<code>, </code>low<code>, </code>close<code>and</code>volume<code>(also</code>o<code>, </code>h<code>, </code>l<code>, </code>c<code>, </code>v<code>, </code>vol<code>), in any case. Without a header row, the columns are in the order time, open, high, low, close, volume. Name the columns with </code>columns` when yours are different.</p>
+<p><strong>Times.</strong> With <code>'auto'</code>, text that is not a number is read as a date (anything <code>Date.parse</code> takes: <code>2026-01-31</code>, <code>2026-01-31T14:30:00Z</code>), a number below 100,000,000,000 is seconds, and a larger one milliseconds. Dates without a zone are read in the browser's local time, except the date-only form <code>2026-01-31</code>, which JavaScript reads as UTC. Use <code>'ms'</code> or <code>'s'</code> to say it yourself when your numbers are near that limit.</p>
+<p><strong>The interval.</strong> Left out, it is guessed from the median gap between bars: a whole number of weeks, days, hours, minutes or seconds, or <code>'1M'</code> for gaps of 28 to 31 days. Anything else becomes <code>'1d'</code>. The chart can show any larger interval that this one divides (<a href="timeframes.html">Switch and resample timeframes</a>).</p>
+<p><strong>Quoting.</strong> A field may be in double quotes, with <code>&quot;&quot;</code> for a quote, and may hold the delimiter or a line break. Rows that are not a bar are skipped: a row with a value that is not a number, or too few fields. Two rows with the same time keep the last. Rows may be in any order; the feed sorts them.</p>
+<p><strong>Several symbols.</strong> One <code>csv</code> feed holds one symbol. For another file, make another feed and call <code>chart.setFeed(feed, { symbol })</code>.</p>
+<h2 id="events">Events<a class="anchor" href="#events" aria-label="Link to this section">#</a></h2>
+<p><code>feedState</code> fires with <code>'ended'</code> once the history is shown. There is no gap to fill and nothing to reconnect.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Newest first.</strong> That is fine: rows are sorted. A file in the wrong time unit is not: seconds mistaken for milliseconds (use <code>timeUnit</code>) put the chart in 1970.</li><li><strong>A different <code>symbol</code> in the chart.</strong> The feed knows only its own name.</li><li><strong>Thousands separators and decimal commas.</strong> <code>1,234.50</code> and <code>1234,5</code> are not numbers. Clean the file, or use `;` as the delimiter and a point for decimals.</li><li><strong>Large files.</strong> The whole file is parsed when you call <code>csv</code>. A few hundred thousand rows are fine; the chart then loads them 1,000 bars at a time.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="feed-interface.html">Understand the four feed functions</a></li><li><a href="../00-start/static-data.html">Show candles from an array</a></li><li><a href="timeframes.html">Switch and resample timeframes</a></li></ul>
+<nav class="pager"><a class="prev" href="reconnect.html">← Handle disconnects and stale data</a><a class="next" href="history-paging.html">Load older history as the user scrolls →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#events">Events</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mount a chart in Next.js · nxaiTick</title>
+<meta name="description" content="A client component for the App Router, with &lt;NxaiChart&gt; from @nxai/tick-react.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec" open><summary>Start</summary><ul><li><a href="index.html">All of start</a></li><li><a href="choose-your-package.html">Choose your package</a></li><li><a href="install.html">Install the package</a></li><li><a href="concepts.html">Chart, pane, series, scale, drawing: the five words to know</a></li><li><a href="first-chart-html.html">Mount a chart in a plain HTML page</a></li><li><a href="first-chart-react.html">Mount a chart in React</a></li><li><a href="first-chart-nextjs.html" aria-current="page" class="current">Mount a chart in Next.js</a></li><li><a href="static-data.html">Show candles from an array</a></li><li><a href="errors.html">Handle errors</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Start</a></p>
+<h1 id="mount-a-chart-in-nextjs">Mount a chart in Next.js<a class="anchor" href="#mount-a-chart-in-nextjs" aria-label="Link to this section">#</a></h1>
+<p>A client component for the App Router, with <code>&lt;NxaiChart&gt;</code> from <code>@nxai/tick-react</code>.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run">Example file: <code>examples/guides/first-chart-nextjs.tsx</code></p>
+<pre data-lang="tsx"><code class="language-tsx"><span class="tk-s">'use client'</span>;
+<span class="tk-k">import</span> { NxaiChart } <span class="tk-k">from</span> <span class="tk-s">'@nxai/tick-react'</span>;
+<span class="tk-k">import</span> { type Bar } <span class="tk-k">from</span> <span class="tk-s">'@nxai/tick'</span>;
+
+<span class="tk-k">export</span> <span class="tk-k">default</span> <span class="tk-k">function</span> PriceChart({ bars }: { bars: Bar[] }) {
+  <span class="tk-k">return</span> (
+    &lt;NxaiChart
+      style={{ height: <span class="tk-n">400</span> }}
+      data={bars}
+      dataOptions={{ interval: <span class="tk-s">'1m'</span> }}
+      options={{ wasm: <span class="tk-s">'/nxt.wasm'</span> }}
+    /&gt;
+  );
+}</code></pre>
+<p><strong>This example is checked for API names only. The guide checker does not run it.</strong> The checker confirms that <code>NxaiChart</code> is an export of <code>@nxai/tick-react</code> and that <code>Bar</code> is imported from <code>@nxai/tick</code>; it does not check the types. When the guide was written, this file was also built once by hand in a Next.js 16 app (App Router, <code>next build</code>, TypeScript on) with the packages copied in, and the page was opened in a browser. That app is not part of the repository.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>A 400-pixel-high chart on the page that imports the component. The server sends an empty <code>&lt;div&gt;</code>; the chart appears once the browser has loaded the script and <code>nxt.wasm</code>.</p>
+<h2 id="steps">Steps<a class="anchor" href="#steps" aria-label="Link to this section">#</a></h2>
+<ol><li>Build the packages from a clone (<a href="install.html">Install the package</a>): <code>pnpm -r --filter './packages/*' build</code>. They are not on npm yet. Add <code>@nxai/tick-react</code> and <code>@nxai/tick</code> to your app in the way your setup allows (for example <code>file:</code> dependencies on <code>packages/tick-react</code> and <code>packages/tick</code>).</li><li>Copy <code>packages/tick/dist/nxt.wasm</code> to your app's <code>public/</code> folder. The example passes <code>options={{ wasm: '/nxt.wasm' }}</code>, so the chart fetches it from there. Copy it again after you rebuild the package.</li><li>Save the component as <code>app/price-chart.tsx</code> and use it from any page, also a server component: <code>&lt;PriceChart bars={bars} /&gt;</code>.</li></ol>
+<h2 id="why-it-is-a-client-component">Why it is a client component<a class="anchor" href="#why-it-is-a-client-component" aria-label="Link to this section">#</a></h2>
+<p><code>&lt;NxaiChart&gt;</code> uses effects and a ref, which only client components have. It is still rendered once on the server, where it gives the empty <code>&lt;div&gt;</code> and creates nothing: the chart needs <code>document</code>, <code>ResizeObserver</code> and <code>requestAnimationFrame</code>, and it is made only in an effect. <code>next/dynamic</code> with <code>ssr: false</code> is not needed; use it only to keep the chart's code out of the first bundle.</p>
+<h2 id="props-and-events">Props and events<a class="anchor" href="#props-and-events" aria-label="Link to this section">#</a></h2>
+<p>The same as in <a href="first-chart-react.html">Mount a chart in React</a>. A server component can pass serializable props (<code>bars</code>, <code>theme</code>, <code>indicators</code>, <code>signals</code>), but not functions: put handlers such as <code>onCrosshair</code> in the client component.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li>Pass <code>time</code> in milliseconds as a number. A <code>Date</code> does not survive the trip from a server component.</li><li>The <code>nxt.wasm</code> in <code>public/</code> must be the one built with the <code>index.js</code> you import.</li><li>A <code>feed</code> cannot come from a server component (it is functions). Create it in the client component with <code>useMemo</code>.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="first-chart-react.html">Mount a chart in React</a></li><li><a href="static-data.html">Show candles from an array</a></li></ul>
+<nav class="pager"><a class="prev" href="first-chart-react.html">← Mount a chart in React</a><a class="next" href="static-data.html">Show candles from an array →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#steps">Steps</a></li><li class="l2"><a href="#why-it-is-a-client-component">Why it is a client component</a></li><li class="l2"><a href="#props-and-events">Props and events</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

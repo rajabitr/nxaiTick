@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use the core from Swift · nxaiTick</title>
+<meta name="description" content="The NxaiTick package in bindings/swift: the native chart core and the backtester through a C module map, and NxaiTickCG, a painter on Core Graphics.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec" open><summary>Platforms</summary><ul><li><a href="index.html">All of platforms</a></li><li><a href="migrate-from-tradingview-library.html">Move from the TradingView charting library</a></li><li><a href="desktop.html">Put the chart in a desktop app</a></li><li><a href="server-images.html">Render chart images on a server</a></li><li><a href="android.html">Run the chart on Android</a></li><li><a href="ios.html">Run the chart on iOS</a></li><li><a href="react-native.html">Show the chart in React Native</a></li><li><a href="go.html">Use the core from Go</a></li><li><a href="kotlin.html">Use the core from Kotlin</a></li><li><a href="python.html">Use the core from Python</a></li><li><a href="swift.html" aria-current="page" class="current">Use the core from Swift</a></li><li><a href="write-a-host.html">Write a host for a new platform</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Platforms</a></p>
+<h1 id="use-the-core-from-swift">Use the core from Swift<a class="anchor" href="#use-the-core-from-swift" aria-label="Link to this section">#</a></h1>
+<p>The <code>NxaiTick</code> package in <code>bindings/swift</code>: the native chart core and the backtester through a C module map, and <code>NxaiTickCG</code>, a painter on Core Graphics.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run">Example file: <code>bindings/swift/Sources/quickstart/main.swift</code></p>
+<pre data-lang="swift"><code class="language-swift"><span class="tk-k">import</span> NxaiTick
+
+<span class="tk-k">let</span> bars = (<span class="tk-n">0</span>..&lt;<span class="tk-n">120</span>).map { i <span class="tk-k">in</span>
+    Bar(time: <span class="tk-n">1_767_225_600_000</span> + Int64(i) * <span class="tk-n">60_000</span>, open: <span class="tk-n">100</span> + Double(i), high: <span class="tk-n">101</span> + Double(i), low: <span class="tk-n">99</span> + Double(i), close: <span class="tk-n">100.5</span> + Double(i), volume: <span class="tk-n">10</span>)
+}
+<span class="tk-k">let</span> chart = try Engine()
+chart.send(Commands().resize(width: <span class="tk-n">800</span>, height: <span class="tk-n">400</span>).setSymbol(<span class="tk-s">&quot;DEMO&quot;</span>).setBars(bars, intervalMs: <span class="tk-n">60_000</span>).addIndicator(id: <span class="tk-n">1</span>, kind: <span class="tk-n">14</span>, params: [<span class="tk-n">14</span>]))
+<span class="tk-k">let</span> frame = try chart.frame()  <span class="tk-c">// renders, answers MeasureText, renders again</span>
+<span class="tk-k">for</span> op <span class="tk-k">in</span> try frame.ops() {
+    <span class="tk-k">if</span> <span class="tk-k">case</span> <span class="tk-k">let</span> .text(_, _, _, _, x, y, _, text) = op { print(<span class="tk-s">&quot;text at \(x), \(y): \(text)&quot;</span>) }
+}</code></pre>
+<p><strong>The guide checker compares this block with the file; it does not run it.</strong> The file is the package's <code>quickstart</code> target. It was built and run with Swift 6.2 on macOS (arm64) against the libraries built from this repository. The package's tests (<code>swift test</code>) play the <span class="repo-file">conformance suite</span> through the binding, paint a frame with Core Graphics, and compare a backtest report byte for byte with <code>nxt backtest --json</code>. Nothing was built for iOS.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>One line per label of a chart with 120 one-minute bars and an RSI pane, such as <code>text at 750.0, 207.0: 100</code> for a price on the axis.</p>
+<h2 id="install">Install<a class="anchor" href="#install" aria-label="Link to this section">#</a></h2>
+<ol><li>Build the native libraries: <code>cargo build --release -p nxt-abi -p nxt-sim-abi</code> (<span class="repo-file">Native libraries and C headers</span>).</li><li>Add the package (<code>.package(path: &quot;path/to/bindings/swift&quot;)</code>) and depend on <code>NxaiTick</code>, and on <code>NxaiTickCG</code> to draw.</li><li>Give the linker the folder of the libraries: <code>swift build -Xlinker -L$L -Xlinker -rpath -Xlinker $L</code> with <code>L` set to </code>target/release`, or Library Search Paths in Xcode.</li></ol>
+<p>For iOS, build the static libraries for the iOS targets and wrap them in an XCFramework. That was not done or tried; see the <span class="repo-file">binding's README</span>.</p>
+<h2 id="draw-a-frame">Draw a frame<a class="anchor" href="#draw-a-frame" aria-label="Link to this section">#</a></h2>
+<p><code>CGPainter</code> keeps one bitmap per layer, paints the operations of a display list on them, and measures text with Core Text in the font it draws with (Menlo, which has tabular digits):</p>
+<pre data-lang="swift"><code class="language-swift"><span class="tk-k">import</span> NxaiTickCG
+
+<span class="tk-k">let</span> painter = CGPainter(width: <span class="tk-n">1000</span>, height: <span class="tk-n">520</span>, dpr: <span class="tk-n">2</span>)
+<span class="tk-k">let</span> frame = try chart.frame(measure: painter.measure)
+try painter.paint(frame.display)
+<span class="tk-k">let</span> image = painter.image()               <span class="tk-c">// a CGImage of the three layers</span>
+try painter.writePNG(to: URL(fileURLWithPath: <span class="tk-s">&quot;chart.png&quot;</span>))</code></pre>
+<p>A layer the frame keeps is not touched, so painting a frame that changed only the crosshair redraws only the top layer. In an <code>NSView</code> or <code>UIView</code>, run a frame when there is input or data, paint it, and draw <code>painter.image()</code>. The <code>nxt-render</code> target draws the BTCUSDT sample this way:</p>
+<pre data-lang="sh"><code class="language-sh">swift run -Xlinker -L$L -Xlinker -rpath -Xlinker $L nxt-render chart.png</code></pre>
+<p><code>Commands</code> has a method for the common commands. For any other, pass the tag and payload of the <a href="../../reference/protocol.html">protocol reference</a>: <code>Commands().raw(0x0007)</code> is Fit. <a href="write-a-host.html">Write a host</a> explains input, text and painting.</p>
+<h2 id="run-a-backtest">Run a backtest<a class="anchor" href="#run-a-backtest" aria-label="Link to this section">#</a></h2>
+<pre data-lang="swift"><code class="language-swift"><span class="tk-k">let</span> sim = try Simulator()
+<span class="tk-k">var</span> config = SimConfig()
+config.balance = <span class="tk-s">&quot;100000&quot;</span>; config.makerFee = <span class="tk-s">&quot;0.0002&quot;</span>; config.spread = <span class="tk-s">&quot;0.01&quot;</span>
+<span class="tk-k">let</span> report = try sim.backtest(bars: try readCSVBars(path: <span class="tk-s">&quot;btcusdt-1h.csv&quot;</span>), strategy: <span class="tk-s">&quot;sma-cross&quot;</span>,
+                              params: [(<span class="tk-s">&quot;fast&quot;</span>, <span class="tk-s">&quot;10&quot;</span>), (<span class="tk-s">&quot;slow&quot;</span>, <span class="tk-s">&quot;30&quot;</span>), (<span class="tk-s">&quot;qty&quot;</span>, <span class="tk-s">&quot;0.5&quot;</span>)], config: config, closeAtEnd: <span class="tk-k">true</span>)</code></pre>
+<p><code>report</code> is the canonical report JSON, the bytes <code>nxt backtest --json</code> writes for the same inputs.</p>
+<h2 id="check-the-binding">Check the binding<a class="anchor" href="#check-the-binding" aria-label="Link to this section">#</a></h2>
+<pre data-lang="sh"><code class="language-sh">swift run -Xlinker -L$L -Xlinker -rpath -Xlinker $L nxt-conformance</code></pre>
+<p>It prints <code>15 cases passed, 0 skipped</code>. With <code>--features replay</code> it skips the case that needs the pattern detector, for a core built without it.</p>
+<nav class="pager"><a class="prev" href="python.html">← Use the core from Python</a><a class="next" href="write-a-host.html">Write a host for a new platform →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#install">Install</a></li><li class="l2"><a href="#draw-a-frame">Draw a frame</a></li><li class="l2"><a href="#run-a-backtest">Run a backtest</a></li><li class="l2"><a href="#check-the-binding">Check the binding</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

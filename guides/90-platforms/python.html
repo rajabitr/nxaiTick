@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use the core from Python · nxaiTick</title>
+<meta name="description" content="nxaitick in bindings/python: the native chart core and the backtester through ctypes, with no compiled extension.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec" open><summary>Platforms</summary><ul><li><a href="index.html">All of platforms</a></li><li><a href="migrate-from-tradingview-library.html">Move from the TradingView charting library</a></li><li><a href="desktop.html">Put the chart in a desktop app</a></li><li><a href="server-images.html">Render chart images on a server</a></li><li><a href="android.html">Run the chart on Android</a></li><li><a href="ios.html">Run the chart on iOS</a></li><li><a href="react-native.html">Show the chart in React Native</a></li><li><a href="go.html">Use the core from Go</a></li><li><a href="kotlin.html">Use the core from Kotlin</a></li><li><a href="python.html" aria-current="page" class="current">Use the core from Python</a></li><li><a href="swift.html">Use the core from Swift</a></li><li><a href="write-a-host.html">Write a host for a new platform</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Platforms</a></p>
+<h1 id="use-the-core-from-python">Use the core from Python<a class="anchor" href="#use-the-core-from-python" aria-label="Link to this section">#</a></h1>
+<p><code>nxaitick</code> in <code>bindings/python</code>: the native chart core and the backtester through <code>ctypes</code>, with no compiled extension.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run">Example file: <code>bindings/python/examples/quickstart.py</code></p>
+<pre data-lang="python"><code class="language-python"><span class="tk-k">from</span> nxaitick <span class="tk-k">import</span> Commands, Engine
+
+bars = [(<span class="tk-n">1767225600000</span> + i * <span class="tk-n">60_000</span>, <span class="tk-n">100</span> + i, <span class="tk-n">101</span> + i, <span class="tk-n">99</span> + i, <span class="tk-n">100.5</span> + i, <span class="tk-n">10</span>) <span class="tk-k">for</span> i <span class="tk-k">in</span> range(<span class="tk-n">120</span>)]
+<span class="tk-k">with</span> Engine() <span class="tk-k">as</span> chart:
+    chart.send(Commands().resize(<span class="tk-n">800</span>, <span class="tk-n">400</span>).set_symbol(<span class="tk-s">&quot;DEMO&quot;</span>).set_bars(bars, <span class="tk-n">60_000</span>).add_indicator(<span class="tk-n">1</span>, <span class="tk-n">14</span>, [<span class="tk-n">14</span>]))
+    frame = chart.frame()  <span class="tk-c"># renders, answers MeasureText, renders again</span>
+    <span class="tk-k">for</span> op <span class="tk-k">in</span> frame.ops():
+        print(type(op).__name__, getattr(op, <span class="tk-s">&quot;text&quot;</span>, <span class="tk-s">&quot;&quot;</span>))</code></pre>
+<p><strong>The guide checker compares this block with the file; it does not run it.</strong> The file was run on macOS (arm64) with Python 3.14 against the libraries built from this repository. The binding's tests (<code>bindings/python/tests</code>) run the same calls, play the <span class="repo-file">conformance suite</span> through the binding, and compare a backtest report byte for byte with <code>nxt backtest --json</code>.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>One line per draw operation of the first painted frame of a chart with 120 one-minute bars and an RSI pane: the three <code>Layer</code> operations, the <code>RectBatch</code> and <code>Lines</code> of the background, grid and candles, the <code>ClipSet</code> and <code>ClipClear</code> around each pane, and a <code>Text</code> for each label, such as <code>Text RSI 14</code>. <code>chart.frame()</code> rendered twice: once to learn which strings to measure, once to lay out with their widths.</p>
+<h2 id="install">Install<a class="anchor" href="#install" aria-label="Link to this section">#</a></h2>
+<ol><li>Build the native libraries: <code>cargo build --release -p nxt-abi -p nxt-sim-abi</code> (<span class="repo-file">Native libraries and C headers</span>).</li><li>Put <code>bindings/python</code> on <code>PYTHONPATH</code>, and set <code>NXAITICK_LIB_DIR</code> to the folder of the libraries (<code>target/release</code>). The <span class="repo-file">binding's README</span> lists the other places it looks.</li></ol>
+<h2 id="draw-a-frame">Draw a frame<a class="anchor" href="#draw-a-frame" aria-label="Link to this section">#</a></h2>
+<p><code>frame()</code> returns the display list and every event of the renders it made. It answers <code>MeasureText</code> with the conformance suite's widths (7 × size / 12 per character) unless you pass a function. A host that draws text passes one that measures with the font it draws with:</p>
+<pre data-lang="python"><code class="language-python"><span class="tk-k">from</span> PIL <span class="tk-k">import</span> ImageFont   <span class="tk-c"># any text library; Pillow is one example</span>
+
+fonts = {}
+<span class="tk-k">def</span> measure(role, size, text):
+    font = fonts.setdefault(size, ImageFont.truetype(<span class="tk-s">&quot;DejaVuSansMono.ttf&quot;</span>, size))
+    <span class="tk-k">return</span> font.getlength(text)
+
+frame = chart.frame(measure=measure)
+<span class="tk-k">for</span> op <span class="tk-k">in</span> frame.ops():
+    ...  <span class="tk-c"># paint RectBatch, Lines, Text, Polyline, Polygon, Path on the target layer</span></code></pre>
+<p>This sketch was not run: Pillow is not installed on the machine the binding was checked on, and the binding does not depend on it.</p>
+<p>The readers return dataclasses (<code>p.RectBatch(rgba, rects)</code>, <code>p.Text(rgba, font, align, baseline, x, y, size, text)</code>, and so on, from <code>nxaitick.protocol</code>). Colors are <code>0xRRGGBBAA</code>. <a href="write-a-host.html">Write a host</a> explains what to do with each operation.</p>
+<p>To change the chart, queue more commands and run another frame:</p>
+<pre data-lang="python"><code class="language-python">chart.send(Commands().update_bars([(t, o, h, l, c, v)]).pointer(<span class="tk-n">2</span>, <span class="tk-n">400</span>, <span class="tk-n">200</span>))
+frame = chart.frame()</code></pre>
+<p><code>Commands</code> has a method for the common commands. For any other, pass the tag and payload of the <a href="../../reference/protocol.html">protocol reference</a>: <code>Commands().raw(0x0007)</code> is Fit.</p>
+<h2 id="run-a-backtest">Run a backtest<a class="anchor" href="#run-a-backtest" aria-label="Link to this section">#</a></h2>
+<pre data-lang="python"><code class="language-python"><span class="tk-k">from</span> nxaitick <span class="tk-k">import</span> SimConfig, Simulator, read_csv_bars
+
+<span class="tk-k">with</span> Simulator() <span class="tk-k">as</span> sim:
+    report = sim.backtest(read_csv_bars(<span class="tk-s">&quot;btcusdt-1h.csv&quot;</span>), <span class="tk-s">&quot;sma-cross&quot;</span>, {<span class="tk-s">&quot;fast&quot;</span>: <span class="tk-n">10</span>, <span class="tk-s">&quot;slow&quot;</span>: <span class="tk-n">30</span>, <span class="tk-s">&quot;qty&quot;</span>: <span class="tk-s">&quot;0.5&quot;</span>},
+                          SimConfig(balance=<span class="tk-s">&quot;100000&quot;</span>, maker_fee=<span class="tk-s">&quot;0.0002&quot;</span>, spread=<span class="tk-s">&quot;0.01&quot;</span>), close_at_end=<span class="tk-k">True</span>)</code></pre>
+<p><code>report</code> is the canonical report JSON, the bytes <code>nxt backtest --json</code> writes for the same inputs. Prices are fixed-point decimals with 8 places in the simulator, so <code>read_csv_bars</code> reads the CSV text exactly.</p>
+<h2 id="check-the-binding">Check the binding<a class="anchor" href="#check-the-binding" aria-label="Link to this section">#</a></h2>
+<pre data-lang="sh"><code class="language-sh"><span class="tk-k">cd</span> bindings/python
+python3 -m nxaitick.conformance</code></pre>
+<p>It prints <code>15 cases passed, 0 skipped</code>. With <code>--features replay</code> it skips the case that needs the pattern detector, for a core built without it.</p>
+<nav class="pager"><a class="prev" href="kotlin.html">← Use the core from Kotlin</a><a class="next" href="swift.html">Use the core from Swift →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#install">Install</a></li><li class="l2"><a href="#draw-a-frame">Draw a frame</a></li><li class="l2"><a href="#run-a-backtest">Run a backtest</a></li><li class="l2"><a href="#check-the-binding">Check the binding</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

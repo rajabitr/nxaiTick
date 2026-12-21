@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start a replay from a chosen bar · nxaiTick</title>
+<meta name="description" content="Play the chart's history back from a bar of your choice, or let the user click the bar to start from.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec" open><summary>Replay</summary><ul><li><a href="index.html">All of replay</a></li><li><a href="bar.html">Add a replay bar</a></li><li><a href="control.html">Control a replay by code</a></li><li><a href="sub-bar.html">Form candles from a lower timeframe</a></li><li><a href="with-trading.html">Practice trading during a replay</a></li><li><a href="hidden.html">See what a replay hides after the cursor</a></li><li><a href="start.html" aria-current="page" class="current">Start a replay from a chosen bar</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Replay</a></p>
+<h1 id="start-a-replay-from-a-chosen-bar">Start a replay from a chosen bar<a class="anchor" href="#start-a-replay-from-a-chosen-bar" aria-label="Link to this section">#</a></h1>
+<p>Play the chart's history back from a bar of your choice, or let the user click the bar to start from.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run"><a href="../../examples/guides/replay-start.html">Run this example</a> <code>examples/guides/replay-start.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { bars } <span class="tk-k">from</span> <span class="tk-s">'./fake-network.js'</span>;
+  <span class="tk-k">const</span> chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>));
+  <span class="tk-k">const</span> history = bars(Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">10</span>), <span class="tk-n">3_600_000</span>, <span class="tk-n">300</span>);
+  chart.setData(history, { interval: <span class="tk-s">'1h'</span> });
+  chart.on(<span class="tk-s">'replay'</span>, ({ mode, cursor, index }) =&gt; console.log(mode, <span class="tk-k">new</span> Date(cursor).toISOString(), index));
+  chart.replay.start(history[<span class="tk-n">200</span>].time); <span class="tk-c">// bars 0 to 200 are shown, paused</span>
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p>The page loads 300 hourly bars, then starts a replay at the bar with index 200. The chart shows bars 0 to 200 and nothing after them. The replay is paused. The <code>replay</code> handler logs <code>paused</code>, the time of bar 200 and <code>200</code>.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>A chart that ends at bar 200, with a small triangle on the time axis under the last bar. That triangle marks the replay's cursor. Nothing plays until you call <code>play()</code> or <code>step()</code> (<a href="control.html">Control a replay by code</a>).</p>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<p><code>chart.replay.start(at)</code> or <code>chart.replay.start({ at, subInterval, subBars })</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Type</th><th>Meaning</th></tr></thead><tbody><tr><td><code>at</code></td><td>milliseconds, or a <code>Date</code></td><td>The last bar shown. The last bar at or before this time is shown. Before the first bar, the first bar is shown.</td></tr><tr><td><code>subInterval</code></td><td><code>'5m'</code>, or milliseconds</td><td>Turns on sub-bar simulation (<a href="sub-bar.html">Form candles from a lower timeframe</a>).</td></tr><tr><td><code>subBars</code></td><td>function</td><td>Where the sub-bars come from when the chart has no feed.</td></tr></tbody></table></div>
+<p><code>chart.replay.start(history[200].time)</code>, <code>chart.replay.start(new Date('2026-01-05'))</code> and <code>chart.replay.start({ at })</code> are the same call.</p>
+<p><strong>What the replay plays.</strong> The bars the chart has when you call <code>start</code>. They are the history of the replay. With a feed, those are the bars loaded so far, so load the range you want first (scroll back, or set a larger <code>limit</code>). Older bars that load during a replay are added to the history.</p>
+<p><strong>Always paused.</strong> A replay starts paused, whatever it was doing before. A <code>start</code> during a replay starts again in the same history at the new time, also paused.</p>
+<p><strong>Pick the start with the pointer.</strong></p>
+<pre data-lang="js"><code class="language-js">chart.replay.pick();      <span class="tk-c">// on: a line follows the pointer, the bars after it are shaded</span>
+chart.replay.pick(<span class="tk-k">false</span>); <span class="tk-c">// off</span></code></pre>
+<p>While picking is on, a press of the primary button in the plot starts a replay at the bar under the pointer, and picking turns off. A picked replay has the sub-bar interval of the replay that was on, or none. While picking, moving and pressing in the plot only pick: they do not draw, select or pan. The price axis, the time axis, other buttons and the wheel work as before. <code>chart.replay.state.picking</code> tells whether it is on, and the <code>replay</code> event fires when it changes. Picking works with or without a replay on.</p>
+<p><strong>Leave.</strong></p>
+<pre data-lang="js"><code class="language-js">chart.replay.stop();</code></pre>
+<p>Every bar is shown again, including live bars that arrived during the replay. Nothing fires.</p>
+<p><strong>What ends a replay on its own.</strong> <code>setData</code>, and any other call that replaces the whole series, ends the replay and shows the new data. Live bars and ticks that come from a feed during a replay go into the history and are not shown until <code>stop()</code>.</p>
+<p><strong>The state.</strong> <code>chart.replay.state</code> is <code>{ mode, cursor, index, speed, subBars, picking }</code>, as the core last reported it. Before any replay <code>mode</code> is <code>'off'</code>, <code>cursor</code> is <code>null</code> and <code>index</code> is −1. The <code>replay</code> event gives the same object after each change (<a href="control.html">Control a replay by code</a>).</p>
+<h2 id="by-code-and-by-pointer">By code and by pointer<a class="anchor" href="#by-code-and-by-pointer" aria-label="Link to this section">#</a></h2>
+<p>By code: <code>start(at)</code>. By pointer: <code>pick()</code>, or the replay bar's <strong>Pick</strong> button (<a href="bar.html">Add a replay bar</a>).</p>
+<h2 id="events">Events<a class="anchor" href="#events" aria-label="Link to this section">#</a></h2>
+<p><code>replay</code>, with the state, whenever the mode, cursor, speed, sub-bars or picking changes. <code>error</code> for a call that cannot work: a start time that is not a number or a <code>Date</code>, a <code>subInterval</code> that is not an interval or is not shorter than the chart's bars, a chart with no bars (<code>nxaiTick: a replay needs bars on the chart</code>).</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Calling <code>start</code> before the data is there.</strong> With no bars, the call is refused with an <code>error</code>. With a feed, wait for the first bars (<code>await chart.ready</code>, or the first <code>range</code> event). With <code>setData</code>, call <code>start</code> after it.</li><li><strong>Expecting the replay to begin playing.</strong> It starts paused.</li><li><strong>A start time in seconds.</strong> Times are milliseconds, as in the bars.</li><li><strong>Looking for a throw.</strong> <code>start</code> and the other calls never throw; they report through <code>error</code>, like indicators (<a href="../20-chart/events.html">Listen to chart events</a>).</li><li><strong>Starting from a feed's live edge.</strong> The history is what is loaded. If the user may start anywhere in a year, load the year first.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="control.html">Control a replay by code</a></li><li><a href="sub-bar.html">Form candles from a lower timeframe</a></li><li><a href="bar.html">Add a replay bar</a></li><li><a href="hidden.html">What a replay hides</a></li></ul>
+<nav class="pager"><a class="prev" href="hidden.html">← See what a replay hides after the cursor</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#by-code-and-by-pointer">By code and by pointer</a></li><li class="l2"><a href="#events">Events</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

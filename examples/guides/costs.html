@@ -1,0 +1,14 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { createSim } from '../../packages/tick/dist/sim.js';
+  import { bars } from './fake-network.js';
+  const history = bars(Date.UTC(2026, 0, 10), 3_600_000, 300), chart = createChart(document.getElementById('chart')), sim = createSim();
+  chart.setData(history, { interval: '1h' });
+  const base = { strategy: 'sma-cross', params: { fast: 5, slow: 20, qty: 50 }, bars: history };
+  for (const [name, config] of [['no costs', { takerFee: 0 }], ['fee 0.1 %', { takerFee: 0.001 }], ['spread 0.2', { takerFee: 0, spread: 0.2 }],
+    ['2 ticks', { takerFee: 0, tickSize: 0.01, slippage: 'ticks:2' }], ['atr', { takerFee: 0, tickSize: 0.01, slippage: 'atr:0.1:14' }], ['5x leverage', { takerFee: 0, leverage: 5 }]]) {
+    const { metrics } = await sim.backtest({ ...base, config });
+    console.log(name.padEnd(12), 'fees', metrics.fees.padStart(11), 'net', metrics.net_profit.padStart(14));
+  }
+</script>

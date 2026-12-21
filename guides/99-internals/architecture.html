@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Understand core, host and display list · nxaiTick</title>
+<meta name="description" content="nxaiTick is a Rust core that decides what to draw and a small host that draws it.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec" open><summary>Internals</summary><ul><li><a href="index.html">All of internals</a></li><li><a href="add-a-tool.html">Add a drawing tool to the core</a></li><li><a href="add-an-indicator.html">Add an indicator to the core</a></li><li><a href="contributing.html">Build, test and submit a change</a></li><li><a href="performance.html">Read the budgets and run the benchmarks</a></li><li><a href="architecture.html" aria-current="page" class="current">Understand core, host and display list</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Internals</a></p>
+<h1 id="understand-core-host-and-display-list">Understand core, host and display list<a class="anchor" href="#understand-core-host-and-display-list" aria-label="Link to this section">#</a></h1>
+<p>nxaiTick is a Rust core that decides what to draw and a small host that draws it.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<pre data-lang="js"><code class="language-js"><span class="tk-k">import</span> { Engine } <span class="tk-k">from</span> <span class="tk-s">'@nxai/tick'</span>;
+
+<span class="tk-k">const</span> engine = <span class="tk-k">await</span> Engine.load(wasmBytes);  <span class="tk-c">// the core</span>
+engine.resize(<span class="tk-n">800</span>, <span class="tk-n">400</span>, devicePixelRatio);    <span class="tk-c">// a command goes in</span>
+engine.paint(ctx);                            <span class="tk-c">// a display list comes out and is painted</span>
+engine.free();</code></pre>
+<p>Run the full page: <code>examples/first-chart/</code>.</p>
+<h2 id="how-it-fits-together">How it fits together<a class="anchor" href="#how-it-fits-together" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Piece</th><th>Where</th><th>Job</th></tr></thead><tbody><tr><td><code>nxt-protocol</code></td><td><code>crates/nxt-protocol</code></td><td>The byte format of commands and draw operations</td></tr><tr><td><code>nxt-scene</code></td><td><code>crates/nxt-scene</code></td><td>Holds state, builds the display list</td></tr><tr><td><code>nxt-abi</code></td><td><code>crates/nxt-abi</code></td><td>The eight C functions a host calls</td></tr><tr><td><code>nxt-wasm</code></td><td><code>crates/nxt-wasm</code></td><td>Links <code>nxt-abi</code> as the WebAssembly module <code>nxt.wasm</code></td></tr><tr><td><code>@nxai/tick</code></td><td><code>packages/tick</code></td><td>Web host: loads the core, sends commands, paints to a canvas</td></tr></tbody></table></div>
+<p>A frame is three steps:</p>
+<ol><li>The host writes commands into a buffer the core reserved.</li><li>The core builds a display list.</li><li>The host paints the display list straight from the core's memory, without copying it.</li></ol>
+<p>A host names an engine by a handle, which is a 32-bit number. The core checks every handle, so a freed or invented one is reported as an error and never touches memory.</p>
+<h2 id="why-it-is-built-this-way">Why it is built this way<a class="anchor" href="#why-it-is-built-this-way" aria-label="Link to this section">#</a></h2>
+<ul><li>A new platform needs only a painter. Chart logic is never rewritten.</li><li>The display list is plain bytes, so a test can compare a frame byte for byte.</li><li>The same core runs in a browser, in a native app and on a server.</li></ul>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Do not keep a view of WebAssembly memory across a call.</strong> A call can grow memory and detach the view. Create the view after the last call into the core.</li><li><strong>A frame is valid only until the next render or free of that engine.</strong> Paint it first.</li><li><strong>Painters skip draw tags they do not know</strong>, but stop with an error at a message whose framing is wrong.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="../../reference/protocol.html">Protocol specification</a></li><li><a href="contributing.html">Contributing</a></li></ul>
+<nav class="pager"><a class="prev" href="performance.html">← Read the budgets and run the benchmarks</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#how-it-fits-together">How it fits together</a></li><li class="l2"><a href="#why-it-is-built-this-way">Why it is built this way</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

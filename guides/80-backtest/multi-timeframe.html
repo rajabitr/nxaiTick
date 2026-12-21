@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use several timeframes and symbols · nxaiTick</title>
+<meta name="description" content="Say plainly what a backtest can use of other timeframes and symbols today, and how to get a higher timeframe inside a strategy by building it yourself.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec"><summary>Data</summary><ul><li><a href="../10-data/index.html">All of data</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec" open><summary>Backtest</summary><ul><li><a href="index.html">All of backtest</a></li><li><a href="strategies.html">Choose a built-in strategy</a></li><li><a href="fill-policy.html">Choose how orders fill inside a bar</a></li><li><a href="reports.html">Produce JSON and HTML reports</a></li><li><a href="metrics.html">Read every metric and how it is computed</a></li><li><a href="signal-list.html">Replay recorded signals against history</a></li><li><a href="first-backtest.html">Run a backtest in ten lines</a></li><li><a href="cli.html">Run backtests from the command line</a></li><li><a href="visual.html">See a backtest on the chart</a></li><li><a href="sweeps.html">Sweep parameters</a></li><li><a href="multi-timeframe.html" aria-current="page" class="current">Use several timeframes and symbols</a></li><li><a href="strategy-js.html">Write a strategy in JavaScript</a></li><li><a href="strategy-rust.html">Write a strategy in Rust</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Backtest</a></p>
+<h1 id="use-several-timeframes-and-symbols">Use several timeframes and symbols<a class="anchor" href="#use-several-timeframes-and-symbols" aria-label="Link to this section">#</a></h1>
+<p>Say plainly what a backtest can use of other timeframes and symbols today, and how to get a higher timeframe inside a strategy by building it yourself.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run"><a href="../../examples/guides/multi-timeframe.html">Run this example</a> <code>examples/guides/multi-timeframe.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { createSim } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/sim.js'</span>;
+  <span class="tk-k">import</span> { bars } <span class="tk-k">from</span> <span class="tk-s">'./fake-network.js'</span>;
+  <span class="tk-k">const</span> history = bars(Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">10</span>), <span class="tk-n">3_600_000</span>, <span class="tk-n">300</span>), chart = createChart(document.getElementById(<span class="tk-s">'chart'</span>)), sim = createSim();
+  chart.setData(history, { interval: <span class="tk-s">'1h'</span> });
+  <span class="tk-k">const</span> filtered = ({ state, time, close, position }) =&gt; {
+    <span class="tk-k">const</span> four = (state.four ??= []); <span class="tk-k">if</span> ((time + <span class="tk-n">3_600_000</span>) % <span class="tk-n">14_400_000</span> === <span class="tk-n">0</span>) four.push(close); <span class="tk-c">// the last hour of a 4-hour bar completes it</span>
+    <span class="tk-k">const</span> up = four.length &gt;= <span class="tk-n">5</span> &amp;&amp; close &gt; four.slice(-<span class="tk-n">5</span>).reduce((a, v) =&gt; a + v, <span class="tk-n">0</span>) / <span class="tk-n">5</span>;
+    <span class="tk-k">return</span> up === position.qty &gt; <span class="tk-n">0</span> ? [] : [up ? { action: <span class="tk-s">'place'</span>, side: <span class="tk-s">'buy'</span>, qty: <span class="tk-n">50</span> } : { action: <span class="tk-s">'close'</span> }];
+  };
+  <span class="tk-k">const</span> report = <span class="tk-k">await</span> sim.backtest({ strategy: filtered, name: <span class="tk-s">'trend-filter'</span>, bars: history, config: { closeAtEnd: <span class="tk-k">true</span> } });
+  chart.trading.setTrades(report.trades); console.log(report.metrics.trades, report.metrics.net_profit);
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p>The strategy runs on 300 hourly bars. It builds 4-hour bars from them, as they complete, and keeps their closes in <code>state</code>. It is long when the hourly close is above the average of the last five 4-hour closes, and flat otherwise. The page prints <code>45 534.97312451</code>: 45 trades and a net result of 534.97.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>The chart shows 45 trades, entered and left as the hourly close crosses the 4-hour average.</p>
+<h2 id="what-is-supported">What is supported<a class="anchor" href="#what-is-supported" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>You want</th><th>Supported?</th></tr></thead><tbody><tr><td>A strategy that sees one series of bars at one interval</td><td>Yes. This is every backtest.</td></tr><tr><td>A strategy that asks the engine for a higher interval of the same symbol</td><td><strong>No.</strong> There is no such call: a built-in strategy and a function see the bars you gave, at their interval, and nothing else.</td></tr><tr><td>A function that builds a higher interval from the bars it is given</td><td>Yes, as in the example, in <code>ctx.state</code>.</td></tr><tr><td>Several symbols in one run, or an account that holds several positions</td><td><strong>No.</strong> A run has one set of bars, and the simulator has one netted position (version 0).</td></tr><tr><td>The same strategy over several symbols</td><td>Yes: one <code>sim.backtest</code> per symbol, in a loop, and compare the reports.</td></tr><tr><td>Running the same strategy on several intervals</td><td>Yes: one run per interval, on bars you resampled yourself. The chart's resampling (<a href="../10-data/timeframes.html">Switch and resample timeframes</a>) is for display; the simulator takes the bars you pass it.</td></tr></tbody></table></div>
+<p>Multi-timeframe strategies were planned for this milestone and are not in it. If you need the engine's own indicators on a higher timeframe, the built-in strategies cannot take them either: their indicators are computed on the one series they run on.</p>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<p><strong>Building a higher timeframe.</strong> The strategy sees the hourly bars one at a time, the bar's <code>time</code> being its open. A 4-hour bar that starts at a multiple of 4 hours is complete when its last hourly bar closes, that is, when <code>(time + 1 hour) % 4 hours === 0</code>. Push the close of that bar into <code>state</code>, and use the list only. The 4-hour bar in progress is never used, so the strategy cannot see a bar that has not closed. This is the rule that keeps a multi-timeframe backtest honest: a higher bar enters the strategy at the moment it would have closed live, not before.</p>
+<ul><li>The example assumes bars with no gaps, and 4-hour bars that start at 00:00, 04:00, … UTC, which is how most exchanges cut them. If your bars have holes, or your higher bars start at another hour, count by time (<code>Math.floor(time / interval)</code>) and keep the last close of each bucket.</li><li>To keep all four prices of a higher bar, keep <code>open</code> of the first hour, the maximum <code>high</code>, the minimum <code>low</code> and <code>close</code> of the last, in <code>state</code>.</li><li>A higher interval needs many hours of history. The example waits for five 4-hour closes, that is, 20 hours, before it does anything.</li><li>The example's last line of the function compares what it wants (<code>up</code>) with what it holds (<code>position.qty &gt; 0</code>). If they agree it returns an empty list; if not, it buys or closes.</li></ul>
+<p><strong>Many symbols.</strong> One run is one symbol:</p>
+<pre data-lang="js"><code class="language-js"><span class="tk-k">const</span> reports = {};
+<span class="tk-k">for</span> (<span class="tk-k">const</span> [symbol, bars] <span class="tk-k">of</span> Object.entries(barsBySymbol)) {
+  reports[symbol] = <span class="tk-k">await</span> sim.backtest({ strategy: <span class="tk-s">'sma-cross'</span>, params: { qty: <span class="tk-n">1</span> }, bars });
+}</code></pre>
+<p>Compare <code>reports[symbol].metrics</code>. The runs are independent: each has the full balance, and nothing is shared. A portfolio, with one balance across symbols, is not supported.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Peeking.</strong> Using the higher bar that contains the current hour, before it closes, sees the future. Push the higher close only when its last lower bar has closed.</li><li><strong>Time zones.</strong> The bucket rule uses UTC times in milliseconds. A 4-hour bar cut at another offset needs the offset in the formula.</li><li><strong>Expecting <code>ctx</code> to have <code>ctx.bars</code>.</strong> It does not. Keep what you need in <code>state</code>.</li><li><strong>Different start times.</strong> If two runs begin at different bars, <code>index</code> differs. Use <code>time</code>, not <code>index</code>, to line them up.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="strategy-js.html">Write a strategy in JavaScript</a></li><li><a href="../10-data/timeframes.html">Switch and resample timeframes</a></li><li><a href="first-backtest.html">Run a backtest in ten lines</a></li><li><a href="sweeps.html">Sweep parameters</a></li></ul>
+<nav class="pager"><a class="prev" href="sweeps.html">← Sweep parameters</a><a class="next" href="strategy-js.html">Write a strategy in JavaScript →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#what-is-supported">What is supported</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

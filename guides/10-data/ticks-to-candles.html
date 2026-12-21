@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feed raw ticks and let the chart build candles · nxaiTick</title>
+<meta name="description" content="Pass each trade to the chart, and it folds the trade into the forming candle or opens the next one.">
+<script>try{var t=localStorage.getItem('nxt-docs-theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body data-root="../../">
+<header id="top">
+  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+  <a class="brand" href="../../index.html">nxaiTick <span>docs</span></a>
+  <div class="search"><input id="q" type="search" placeholder="Search titles ( / )" autocomplete="off" aria-label="Search the documentation"><ul id="results" hidden></ul></div>
+  <a class="toplink" href="../../examples/index.html">Examples</a>
+  <button id="theme" aria-label="Switch between dark and light">◐</button>
+</header>
+<div id="layout">
+<nav id="sidebar" aria-label="Documentation"><ul class="top"><li><a href="../../index.html">Home</a></li></ul><details class="sec"><summary>Start</summary><ul><li><a href="../00-start/index.html">All of start</a></li></ul></details><details class="sec" open><summary>Data</summary><ul><li><a href="index.html">All of data</a></li><li><a href="udf.html">Connect a UDF-compatible server</a></li><li><a href="rest-websocket.html">Connect any REST + WebSocket API by URL templates</a></li><li><a href="binance.html">Connect Binance</a></li><li><a href="hyperliquid.html">Connect Hyperliquid</a></li><li><a href="symbols.html">Describe a symbol: tick size, session, timezone</a></li><li><a href="ticks-to-candles.html" aria-current="page" class="current">Feed raw ticks and let the chart build candles</a></li><li><a href="reconnect.html">Handle disconnects and stale data</a></li><li><a href="csv-file.html">Load candles from a file</a></li><li><a href="history-paging.html">Load older history as the user scrolls</a></li><li><a href="timeframes.html">Switch and resample timeframes</a></li><li><a href="feed-interface.html">Understand the four feed functions</a></li><li><a href="write-an-adapter.html">Write an adapter for your own broker</a></li></ul></details><details class="sec"><summary>Chart</summary><ul><li><a href="../20-chart/index.html">All of chart</a></li></ul></details><details class="sec"><summary>Indicators</summary><ul><li><a href="../30-indicators/index.html">All of indicators</a></li></ul></details><details class="sec"><summary>Drawings</summary><ul><li><a href="../40-drawings/index.html">All of drawings</a></li></ul></details><details class="sec"><summary>Signals</summary><ul><li><a href="../50-signals/index.html">All of signals</a></li></ul></details><details class="sec"><summary>Replay</summary><ul><li><a href="../60-replay/index.html">All of replay</a></li></ul></details><details class="sec"><summary>Trading</summary><ul><li><a href="../70-trading/index.html">All of trading</a></li></ul></details><details class="sec"><summary>Backtest</summary><ul><li><a href="../80-backtest/index.html">All of backtest</a></li></ul></details><details class="sec"><summary>Platforms</summary><ul><li><a href="../90-platforms/index.html">All of platforms</a></li></ul></details><details class="sec"><summary>UI</summary><ul><li><a href="../95-ui/index.html">All of ui</a></li></ul></details><details class="sec"><summary>Internals</summary><ul><li><a href="../99-internals/index.html">All of internals</a></li></ul></details><details class="sec"><summary>Reference</summary><ul><li><a href="../../reference/index.html">All of reference</a></li></ul></details><details class="sec"><summary>Examples</summary><ul><li><a href="../../examples/index.html">Example gallery</a></li><li><a href="../../examples/README.html">About the examples</a></li></ul></details><details class="sec"><summary>Project</summary><ul><li><a href="../../project/index.html">All of project</a></li></ul></details></nav>
+<main id="content">
+<p class="crumb"><a href="index.html">Data</a></p>
+<h1 id="feed-raw-ticks-and-let-the-chart-build-candles">Feed raw ticks and let the chart build candles<a class="anchor" href="#feed-raw-ticks-and-let-the-chart-build-candles" aria-label="Link to this section">#</a></h1>
+<p>Pass each trade to the chart, and it folds the trade into the forming candle or opens the next one.</p>
+<h2 id="example">Example<a class="anchor" href="#example" aria-label="Link to this section">#</a></h2>
+<p class="example-run"><a href="../../examples/guides/ticks-to-candles.html">Run this example</a> <code>examples/guides/ticks-to-candles.html</code></p>
+<pre data-lang="html"><code class="language-html"><span class="tk-t">&lt;div id=<span class="tk-s">&quot;chart&quot;</span> style=<span class="tk-s">&quot;height: 400px&quot;</span>&gt;</span><span class="tk-t">&lt;/div&gt;</span>
+<span class="tk-t">&lt;script type=<span class="tk-s">&quot;module&quot;</span>&gt;</span>
+  <span class="tk-k">import</span> { createChart } <span class="tk-k">from</span> <span class="tk-s">'../../packages/tick/dist/index.js'</span>;
+  <span class="tk-k">import</span> { bars } <span class="tk-k">from</span> <span class="tk-s">'./fake-network.js'</span>;
+  <span class="tk-k">const</span> T0 = Date.UTC(<span class="tk-n">2026</span>, <span class="tk-n">0</span>, <span class="tk-n">1</span>), history = bars(T0, <span class="tk-n">60_000</span>, <span class="tk-n">200</span>);
+  <span class="tk-k">const</span> feed = {
+    resolveSymbol: <span class="tk-k">async</span> (name) =&gt; ({ name, baseIntervals: [<span class="tk-s">'1m'</span>] }),
+    getBars: <span class="tk-k">async</span> () =&gt; ({ bars: history, noMore: <span class="tk-k">true</span> }),
+    subscribe: (request, onData) =&gt; {
+      <span class="tk-k">for</span> (<span class="tk-k">let</span> i = <span class="tk-n">1</span>; i &lt;= <span class="tk-n">90</span>; i++) onData({ time: T0 + i * <span class="tk-n">1500</span>, price: <span class="tk-n">100</span> + <span class="tk-n">5</span> * Math.sin(i / <span class="tk-n">9</span>), size: <span class="tk-n">0.5</span> });
+      <span class="tk-k">return</span> () =&gt; {};
+    },
+  };
+  createChart(document.getElementById(<span class="tk-s">'chart'</span>), { feed, symbol: <span class="tk-s">'DEMO'</span>, interval: <span class="tk-s">'1m'</span> });
+<span class="tk-t">&lt;/script&gt;</span></code></pre>
+<p>The feed gives 200 one-minute bars of history and, in <code>subscribe</code>, 90 trades 1.5 seconds apart: the first 39 fall in the minute of the last bar, the next 40 open a new candle, and the last 11 open another.</p>
+<h2 id="result">Result<a class="anchor" href="#result" aria-label="Link to this section">#</a></h2>
+<p>202 one-minute candles. The last bar of the history was changed by the first 39 trades, and the last two were opened by the chart from trades. Each trade adds 0.5 to its candle's volume.</p>
+<h2 id="how-it-works">How it works<a class="anchor" href="#how-it-works" aria-label="Link to this section">#</a></h2>
+<p><code>subscribe</code> may call <code>onData</code> with a <strong>bar</strong> or with a <strong>tick</strong>. The chart tells them apart: a bar has an <code>open</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>You send</th><th>The chart does</th></tr></thead><tbody><tr><td><code>{ time, open, high, low, close, volume }</code></td><td>Replaces the newest bar if <code>time</code> is its time, adds a bar if <code>time</code> is later. This is a bar you got from an exchange.</td></tr><tr><td><code>{ time, price, size? }</code></td><td>Finds the <strong>bucket</strong> of the base interval that holds <code>time</code>. In the newest bucket: the bar's high, low and close take the price, and its volume grows by <code>size</code> (0 if left out). In a later bucket: a new bar opens at the bucket's start with every price equal to <code>price</code>. A bucket with no trade gets no bar.</td></tr></tbody></table></div>
+<p>A <strong>bucket</strong> is a slice of time of the base interval, aligned to the Unix epoch: a one-minute bucket starts at a whole minute, a one-hour bucket at a whole hour (UTC), whatever time zone the chart shows. Day, week and month buckets follow the chart's time zone: see <a href="timeframes.html">Switch and resample timeframes</a>.</p>
+<p>You still need <code>getBars</code>. Ticks start the new candles; history comes from <code>getBars</code>. The history's last bar and the first ticks must not overlap in the wrong direction: the chart holds the trades that arrive while the history is loading, and applies them once it is in, dropping any that are older than the newest bar.</p>
+<p>If you only have trades and no candle history, <code>getBars</code> can return <code>{ bars: [], noMore: true }</code>. The chart then starts empty and builds its first candle from the first trade.</p>
+<h2 id="options">Options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
+<p>A tick is <code>{ time, price, size? }</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td><code>time</code></td><td>number</td><td>Milliseconds since the Unix epoch. Any fraction is cut off.</td></tr><tr><td><code>price</code></td><td>number</td><td>Finite.</td></tr><tr><td><code>size</code></td><td>number</td><td>At least 0. Left out, it is 0.</td></tr></tbody></table></div>
+<p>A tick whose <code>time</code> or <code>price</code> is not a finite number, or whose <code>size</code> is negative, is dropped.</p>
+<h2 id="events">Events<a class="anchor" href="#events" aria-label="Link to this section">#</a></h2>
+<p><code>feedState</code> and <code>error</code>, as in <a href="reconnect.html">Handle disconnects and stale data</a>.</p>
+<h2 id="pitfalls">Pitfalls<a class="anchor" href="#pitfalls" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Late trades.</strong> A trade whose time is before the newest candle's start is ignored, because candles before it are final. It is not an error. Trades within the newest bucket may arrive in any order.</li><li><strong>Seconds.</strong> <code>time</code> is in milliseconds, for ticks as for bars.</li><li><strong>Mixing a stream of bars and a stream of ticks.</strong> Send one kind. A bar replaces the newest candle, which throws away what the ticks built.</li><li><strong>A candle for every minute.</strong> The chart makes no candle for a minute with no trade: a gap in the time axis is a gap in the data.</li><li><strong>Time of the trade versus time of the message.</strong> Use the exchange's trade time. Your receive time puts trades in the wrong bucket after a delay.</li></ul>
+<h2 id="related">Related<a class="anchor" href="#related" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="feed-interface.html">Understand the four feed functions</a></li><li><a href="timeframes.html">Switch and resample timeframes</a></li><li><a href="reconnect.html">Handle disconnects and stale data</a></li></ul>
+<nav class="pager"><a class="prev" href="symbols.html">← Describe a symbol: tick size, session, timezone</a><a class="next" href="reconnect.html">Handle disconnects and stale data →</a></nav>
+</main>
+<aside id="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#example">Example</a></li><li class="l2"><a href="#result">Result</a></li><li class="l2"><a href="#how-it-works">How it works</a></li><li class="l2"><a href="#options">Options</a></li><li class="l2"><a href="#events">Events</a></li><li class="l2"><a href="#pitfalls">Pitfalls</a></li><li class="l2"><a href="#related">Related</a></li></ul></aside>
+</div>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

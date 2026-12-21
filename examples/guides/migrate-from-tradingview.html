@@ -1,0 +1,10 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { fromCallbackDatafeed } from './migrate-adapter.js';
+  import { oldDatafeed } from './migrate-old-datafeed.js';
+  // The datafeed object you already have, unchanged, behind a small adapter.
+  const feed = fromCallbackDatafeed(oldDatafeed, { resolutions: { '1h': '60', '1d': '1D' } });
+  const chart = createChart(document.getElementById('chart'), { feed, symbol: 'DEMO', interval: '1h' });
+  chart.on('error', (error) => console.error(error));
+</script>
