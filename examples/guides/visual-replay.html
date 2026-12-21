@@ -1,0 +1,14 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { createSim } from '../../packages/tick/dist/sim.js';
+  import { bars } from './fake-network.js';
+  const history = bars(Date.UTC(2026, 0, 10), 3_600_000, 300), chart = createChart(document.getElementById('chart')), sim = createSim();
+  chart.setData(history, { interval: '1h' });
+  const report = await sim.backtest({ strategy: 'sma-cross', params: { fast: 5, slow: 20, qty: 50 }, bars: history, config: { closeAtEnd: true } });
+  chart.trading.setTrades(report.trades);
+  chart.on('trade:click', ({ index }) => chart.replay.start(report.trades[index].entry_time)); // open the replay at a trade
+  chart.on('replay', ({ mode, index }) => console.log(mode, index));
+  chart.replay.start(report.trades[5].entry_time);  // the cursor is on the entry bar of the sixth trade
+  chart.replay.play({ speed: 5 });                  // the trade's exit appears when the cursor reaches it
+</script>

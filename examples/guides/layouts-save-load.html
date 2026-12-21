@@ -1,0 +1,14 @@
+<button id="save">Save</button> <button id="load">Load</button> <button id="plain">Plain</button>
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  chart.setData(bars(Date.UTC(2026, 0, 10), 3_600_000, 400), { interval: '1h' });
+  chart.addIndicator('ema', { length: 20 });
+  chart.setType('area');
+  let saved = null; // in a page, use localStorage.setItem('layout', text)
+  document.getElementById('save').onclick = async () => { saved = JSON.stringify(await chart.saveLayout()); };
+  document.getElementById('plain').onclick = () => { chart.setType('candles'); chart.setTheme('light'); };
+  document.getElementById('load').onclick = () => saved && chart.loadLayout(saved);
+</script>

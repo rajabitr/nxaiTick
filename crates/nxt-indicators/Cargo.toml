@@ -1,0 +1,25 @@
+[package]
+name = "nxt-indicators"
+description = "nxaiTick technical indicators: streaming state machines with constant-time updates"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# Pure-Rust math (`sqrt`, `exp`, `log`), so results are bit-identical on every target.
+libm = "0.2"
+nxt-core = { path = "../nxt-core" }
+
+[features]
+default = ["snapshot"]
+# `Indicator::snapshot` for the built-in indicators, which replay keeps as checkpoints.
+# Without it every built-in indicator answers `None` and the code of their copies is left
+# out (about 10 kB gzipped in the WebAssembly core).
+snapshot = []

@@ -1,0 +1,17 @@
+[package]
+name = "nxt-conformance"
+description = "nxaiTick conformance suite: its file format, its cases, and a runner"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+nxt-protocol = { path = "../nxt-protocol" }
+nxt-scene = { path = "../nxt-scene" }

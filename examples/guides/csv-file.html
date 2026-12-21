@@ -1,0 +1,12 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { csv } from '../../packages/tick/dist/feeds/csv.js';
+  const lines = Array.from({ length: 250 }, (_, i) => {
+    const open = 100 + 10 * Math.sin(i / 20), close = open + 3 * Math.sin(i * 1.7);
+    const date = new Date(Date.UTC(2025, 0, 1 + i)).toISOString().slice(0, 10);
+    return [date, open, Math.max(open, close) + 1, Math.min(open, close) - 1, close, 1000 + i].map((v) => (typeof v === 'number' ? v.toFixed(2) : v)).join(',');
+  });
+  const text = ['date,open,high,low,close,volume', ...lines].join('\n');
+  createChart(document.getElementById('chart'), { feed: csv(text, { symbol: 'DEMO' }), symbol: 'DEMO', interval: '1d' });
+</script>

@@ -1,0 +1,183 @@
+{
+  "format": "nxaitick-conformance",
+  "format_version": 0,
+  "protocol_version": 0,
+  "cases": [
+    {
+      "name": "data-bars",
+      "family": "data",
+      "description": "SetSymbol, SetBars, UpdateBars, Tick, PrependBars, SetFeedState; NeedHistory and RangeChanged",
+      "file": "cases/data-bars.nxc",
+      "features": [],
+      "steps": 20,
+      "renders": 10,
+      "bytes": 69592,
+      "fnv1a64": "fc56b544647e2b59"
+    },
+    {
+      "name": "data-interval-zone",
+      "family": "data",
+      "description": "SetInterval to 5 minutes and back, SetTimeZone, a session start, live data on the resampled bars",
+      "file": "cases/data-interval-zone.nxc",
+      "features": [],
+      "steps": 16,
+      "renders": 8,
+      "bytes": 85912,
+      "fnv1a64": "b789f0db2103ffa2"
+    },
+    {
+      "name": "scales",
+      "family": "scales",
+      "description": "Every scale mode on both sides, wheel zoom and pan, Fit, Resize at ratio 2, SetTheme, Invalidate",
+      "file": "cases/scales.nxc",
+      "features": [],
+      "steps": 48,
+      "renders": 23,
+      "bytes": 168056,
+      "fnv1a64": "cdee64c84f9c57e9"
+    },
+    {
+      "name": "panes",
+      "family": "panes",
+      "description": "AddPane, an indicator in it, SetPaneWeights, a separator dragged by pointer, RemovePane",
+      "file": "cases/panes.nxc",
+      "features": [],
+      "steps": 22,
+      "renders": 10,
+      "bytes": 88272,
+      "fnv1a64": "35aec4914392766c"
+    },
+    {
+      "name": "chart-types",
+      "family": "chart types",
+      "description": "Every chart type 0 to 13, the derived ones with each parameter mode, with the crosshair",
+      "file": "cases/chart-types.nxc",
+      "features": [],
+      "steps": 65,
+      "renders": 32,
+      "bytes": 201576,
+      "fnv1a64": "b572893d7198892e"
+    },
+    {
+      "name": "indicators",
+      "family": "indicators",
+      "description": "AddIndicator, SetIndicatorParams, SetPlotStyle, AddCustomSource and SetPlotData, AddCompare, SetStyle, RemoveSource",
+      "file": "cases/indicators.nxc",
+      "features": [],
+      "steps": 24,
+      "renders": 12,
+      "bytes": 240056,
+      "fnv1a64": "53dd043ee96788dd"
+    },
+    {
+      "name": "drawings-commands",
+      "family": "drawings",
+      "description": "AddDrawing, UpdateDrawing, SetDrawingFlags, ReorderDrawing, RemoveDrawing, SetToolDefaults, ExportDrawings, ImportDrawings, Undo, Redo",
+      "file": "cases/drawings-commands.nxc",
+      "features": [],
+      "steps": 28,
+      "renders": 14,
+      "bytes": 37952,
+      "fnv1a64": "3e854e56d4a5d91f"
+    },
+    {
+      "name": "drawings-pointer",
+      "family": "drawings",
+      "description": "SetTool and drawings placed by pointer, a handle drag, SetMagnet, Key",
+      "file": "cases/drawings-pointer.nxc",
+      "features": [],
+      "steps": 52,
+      "renders": 21,
+      "bytes": 48824,
+      "fnv1a64": "393bcbcef5d81a34"
+    },
+    {
+      "name": "signals",
+      "family": "signals",
+      "description": "SetSignalMap, SetSignals, a click on a signal, merge, ClearSignals",
+      "file": "cases/signals.nxc",
+      "features": [],
+      "steps": 19,
+      "renders": 9,
+      "bytes": 34824,
+      "fnv1a64": "64200e836c008cc8"
+    },
+    {
+      "name": "alerts",
+      "family": "alerts",
+      "description": "SetAlert on lines, ticks that cross them (AlertFired), RemoveAlert",
+      "file": "cases/alerts.nxc",
+      "features": [],
+      "steps": 26,
+      "renders": 13,
+      "bytes": 80472,
+      "fnv1a64": "0fe938948deaf142"
+    },
+    {
+      "name": "detect",
+      "family": "alerts",
+      "description": "Detect over a range of bars (Detected)",
+      "file": "cases/detect.nxc",
+      "features": ["detect"],
+      "steps": 6,
+      "renders": 3,
+      "bytes": 63408,
+      "fnv1a64": "c70ff0036bd30b95"
+    },
+    {
+      "name": "replay",
+      "family": "replay",
+      "description": "ReplayStart, ReplayStep, ReplaySeek, ReplayPlay with Advance, ReplayPause, SetSubBars, ReplayPick, ReplayStop",
+      "file": "cases/replay.nxc",
+      "features": ["replay"],
+      "steps": 27,
+      "renders": 13,
+      "bytes": 97984,
+      "fnv1a64": "36ac37400f1bebcc"
+    },
+    {
+      "name": "trading",
+      "family": "trading overlay",
+      "description": "SetOrderLine, SetPositionLine, SetTrades, a level dragged, ClearTrading, removals",
+      "file": "cases/trading.nxc",
+      "features": [],
+      "steps": 35,
+      "renders": 16,
+      "bytes": 59496,
+      "fnv1a64": "9acd475ba246e29c"
+    },
+    {
+      "name": "values",
+      "family": "values",
+      "description": "QueryValues on the main series and an indicator (Values), the crosshair by pointer (Crosshair)",
+      "file": "cases/values.nxc",
+      "features": [],
+      "steps": 18,
+      "renders": 9,
+      "bytes": 40904,
+      "fnv1a64": "3663ed8abc05b7f1"
+    },
+    {
+      "name": "crosshair-mode",
+      "family": "values",
+      "description": "SetCrosshairMode: the magnet and the hidden crosshair with a pointer over the chart",
+      "file": "cases/crosshair-mode.nxc",
+      "features": [],
+      "steps": 30,
+      "renders": 15,
+      "bytes": 54216,
+      "fnv1a64": "4c086d777798d9cf"
+    },
+    {
+      "name": "refused",
+      "family": "errors",
+      "description": "Whole-buffer validation: a buffer with a bad message changes nothing; Truncated, UnknownTag, BadPayload",
+      "file": "cases/refused.nxc",
+      "features": [],
+      "steps": 14,
+      "renders": 5,
+      "bytes": 27448,
+      "fnv1a64": "a9bbfb4f09389237"
+    }
+  ]
+}

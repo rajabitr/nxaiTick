@@ -1,0 +1,15 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const T0 = Date.UTC(2026, 0, 1), history = bars(T0, 60_000, 200);
+  const feed = {
+    resolveSymbol: async (name) => ({ name, baseIntervals: ['1m'] }),
+    getBars: async () => ({ bars: history, noMore: true }),
+    subscribe: (request, onData) => {
+      for (let i = 1; i <= 90; i++) onData({ time: T0 + i * 1500, price: 100 + 5 * Math.sin(i / 9), size: 0.5 });
+      return () => {};
+    },
+  };
+  createChart(document.getElementById('chart'), { feed, symbol: 'DEMO', interval: '1m' });
+</script>

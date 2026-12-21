@@ -1,0 +1,15 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { connectSim, createSim } from '../../packages/tick/dist/sim.js';
+  import { bars } from './fake-network.js';
+  const history = bars(Date.UTC(2026, 0, 10), 3_600_000, 300).slice(0, 251), last = history[249].close;
+  const chart = createChart(document.getElementById('chart')), sim = createSim();
+  chart.setData(history, { interval: '1h' });
+  await sim.configure({ balance: 10000, currency: 'USDT' });
+  await sim.bars(history.slice(0, 250));                 // the broker trades the first 250 bars
+  connectSim(chart, sim);                                // its orders and position become lines
+  await sim.place({ side: 'buy', qty: 10, stopLoss: last - 8, takeProfit: last + 10 });
+  await sim.bars(history.slice(250));                    // the next bar fills the market order at its open
+  console.log(sim.position.qty, sim.position.avgPrice, sim.account.equity);
+</script>

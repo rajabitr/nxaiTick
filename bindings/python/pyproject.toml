@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nxaitick"
+version = "0.0.0"
+description = "nxaiTick chart core and simulator for Python, through their C ABI with ctypes"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT OR Apache-2.0" }
+optional-dependencies = { numpy = ["numpy"] }
+
+[tool.setuptools]
+packages = ["nxaitick"]

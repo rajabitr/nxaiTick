@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>nxaiTick: worker mode, 100,000 bars</title>
+  <style>
+    html, body { height: 100%; margin: 0; font: 13px system-ui, sans-serif; }
+    body { display: flex; flex-direction: column; background: #0f131a; color: #cbd5e1; }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 12px; }
+    button { font: inherit; padding: 4px 10px; cursor: pointer; }
+    table { margin: 0 12px 8px; border-collapse: collapse; font: 12px ui-monospace, monospace; }
+    th, td { padding: 2px 10px; text-align: right; border-bottom: 1px solid #1e293b; }
+    th:first-child, td:first-child { text-align: left; }
+    p { margin: 0 12px 8px; color: #94a3b8; }
+    #chart { flex: 1; min-height: 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <button id="toggle" type="button">Toggle mode</button>
+    <b id="mode"></b>
+    <button id="run" type="button">Run benchmark</button>
+    <button id="both" type="button">Run both modes</button>
+    <span id="status">Loading…</span>
+  </header>
+  <p>
+    The benchmark zooms and drags for 300 animation frames with real wheel and pointer events, as
+    <a href="../bars-100k/" style="color:#93c5fd">bars-100k</a> does. "chart frame" is the time of
+    one frame of the chart (the core and the painting) where it runs: on the page's thread, or in the worker.
+    "page busy" is the time the page's thread was blocked for more than 0.25 ms at a time, per animation
+    frame (the chart's work there, plus the browser's own rendering), measured by a message loop.
+    Keep the tab visible while it runs.
+  </p>
+  <table>
+    <thead><tr><th>mode</th><th>chart frames</th><th>chart frame median</th><th>p95</th><th>page busy / frame</th><th>rAF interval median</th><th>p95</th><th>&gt; 17 ms</th></tr></thead>
+    <tbody id="results"></tbody>
+  </table>
+  <div id="chart"></div>
+  <script type="module">
+    import { createChart } from '../../packages/tick/dist/index.js';
+
+    /** `count` one-minute bars of a random walk that is the same on every load (seeded, no Math.random). */
+    function generate(count, intervalMs, seed) {
+      let state = seed >>> 0;
+      const uniform = () => {
+        state = (state + 0x6d2b79f5) >>> 0;
+        let t = state;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      const normal = () => Math.sqrt(-2 * Math.log(1 - uniform())) * Math.cos(2 * Math.PI * uniform());
+      const columns = {};
+      for (const key of ['time', 'open', 'high', 'low', 'close', 'volume']) columns[key] = new Float64Array(count);
+      const start = Date.UTC(2026, 0, 1) - count * intervalMs;
+      let price = 42_000;
+      let volatility = 0.0008;
+      for (let i = 0; i < count; i++) {
+        const shock = normal();
+        volatility = Math.min(0.01, 0.00008 + 0.88 * volatility + 0.1 * 0.0008 * Math.abs(shock));
+        const open = price;
+        const close = open * Math.exp(0.00008 * Math.sin(i / 3000) + volatility * shock);
+        const reach = open * volatility;
+        columns.time[i] = start + i * intervalMs;
+        columns.open[i] = open;
+        columns.close[i] = close;
+        columns.high[i] = Math.max(open, close) + reach * Math.abs(normal()) * 0.6;
+        columns.low[i] = Math.min(open, close) - reach * Math.abs(normal()) * 0.6;
+        columns.volume[i] = 5 * (1 + 400 * Math.abs(close / open - 1)) * Math.exp(0.4 * normal());
+        price = close;
+      }
+      return columns;
+    }
+
+    const quantile = (sorted, q) => sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))];
+    const summary = (values) => {
+      const sorted = Float64Array.from(values).sort();
+      const round = (value) => Math.round(value * 100) / 100;
+      return { count: sorted.length, median: round(quantile(sorted, 0.5) ?? 0), p95: round(quantile(sorted, 0.95) ?? 0) };
+    };
+
+    // The modes. `?list` adds the design that was measured and not chosen: the worker runs the
+    // core and sends the display list back, and the page paints it (an option for measurements only).
+    const MODES = [
+      { name: 'page thread', options: { worker: false } },
+      { name: 'worker (OffscreenCanvas)', options: { worker: true } },
+      ...(new URLSearchParams(location.search).has('list') ? [{ name: 'worker, page paints', options: { worker: true, workerPaint: 'page' } }] : []),
+    ];
+    const status = document.getElementById('status');
+    const container = document.getElementById('chart');
+    const table = document.getElementById('results');
+    const response = await fetch('../../packages/tick/dist/nxt.wasm');
+    if (!response.ok) throw new Error(`nxt.wasm: HTTP ${response.status}. Build the package first.`);
+    const wasm = await response.arrayBuffer();
+    const bars = generate(100_000, 60_000, 100_000);
+
+    let mode = 0;
+    let chart;
+    let frameTimes;
+    const results = (window.__results = {});
+    const supported = typeof Worker === 'function' && typeof OffscreenCanvas === 'function' && 'transferControlToOffscreen' in HTMLCanvasElement.prototype;
+
+    async function mount(next) {
+      chart?.destroy();
+      mode = next;
+      document.getElementById('mode').textContent = MODES[mode].name + (MODES[mode].options.worker && !supported ? ' (not supported here: runs on the page thread)' : '');
+      chart = createChart(container, { wasm, ...MODES[mode].options, onFrame: (ms) => frameTimes?.push(ms) });
+      chart.setData(bars, { interval: '1m', pricePrecision: 2 });
+      const start = performance.now();
+      await chart.ready;
+      status.textContent = `100,000 bars, ready in ${(performance.now() - start).toFixed(0)} ms.`;
+      window.__chart = chart;
+    }
+
+    /** Measures how long the page's thread is blocked: a message loop that notes every gap over 0.25 ms. */
+    function busyProbe() {
+      const channel = new MessageChannel();
+      let last = performance.now();
+      let busy = 0;
+      let running = true;
+      channel.port1.onmessage = () => {
+        const now = performance.now();
+        if (now - last > 0.25) busy += now - last;
+        last = now;
+        if (running) channel.port2.postMessage(0);
+      };
+      channel.port2.postMessage(0);
+      return () => {
+        running = false;
+        return busy;
+      };
+    }
+
+    /** 300 animation frames of zooming and dragging with real DOM events; resolves with the measurements. */
+    function runBench(frames = 300) {
+      const target = container.firstElementChild;
+      const box = target.getBoundingClientRect();
+      const cx = box.left + box.width * 0.45;
+      const cy = box.top + box.height * 0.5;
+      const pointer = (type, x, buttons) =>
+        target.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: 'mouse', isPrimary: true, clientX: x, clientY: cy, buttons, button: 0, bubbles: true, cancelable: true }));
+      chart.fit();
+      frameTimes = [];
+      const stamps = [];
+      const stop = busyProbe();
+      return new Promise((resolve) => {
+        let i = 0;
+        let x = cx;
+        const step = (stamp) => {
+          stamps.push(stamp);
+          if (i < frames) {
+            const phase = i % 100;
+            if (phase < 40) {
+              target.dispatchEvent(new WheelEvent('wheel', { clientX: cx, clientY: cy, deltaY: phase < 20 ? -60 : 60, deltaMode: 0, bubbles: true, cancelable: true }));
+            } else if (phase === 40) {
+              x = cx;
+              pointer('pointerdown', x, 1);
+            } else if (phase < 99) {
+              x += phase < 70 ? -12 : 12;
+              pointer('pointermove', x, 1);
+            } else {
+              pointer('pointerup', x, 0);
+            }
+            i++;
+            requestAnimationFrame(step);
+            return;
+          }
+          // A few more frames, so that the worker's last frames are counted.
+          setTimeout(() => {
+            const busy = stop();
+            const intervals = stamps.slice(1).map((value, k) => value - stamps[k]);
+            const raf = summary(intervals);
+            const result = {
+              mode: MODES[mode].name,
+              chartFrames: frameTimes.length,
+              chartFrameMs: summary(frameTimes),
+              pageBusyMsPerFrame: Math.round((busy / frames) * 100) / 100,
+              rafIntervalMs: { median: raf.median, p95: raf.p95, over17: intervals.filter((v) => v > 17).length },
+              userAgent: navigator.userAgent,
+            };
+            frameTimes = undefined;
+            results[result.mode] = result;
+            show();
+            resolve(result);
+          }, 100);
+        };
+        requestAnimationFrame(step);
+      });
+    }
+
+    function show() {
+      table.replaceChildren(
+        ...Object.values(results).map((r) => {
+          const row = document.createElement('tr');
+          for (const cell of [r.mode, r.chartFrames, r.chartFrameMs.median, r.chartFrameMs.p95, r.pageBusyMsPerFrame, r.rafIntervalMs.median, r.rafIntervalMs.p95, r.rafIntervalMs.over17]) {
+            const td = document.createElement('td');
+            td.textContent = String(cell);
+            row.append(td);
+          }
+          return row;
+        }),
+      );
+    }
+
+    const busy = (on) => document.querySelectorAll('button').forEach((button) => (button.disabled = on));
+    document.getElementById('toggle').addEventListener('click', async () => {
+      busy(true);
+      await mount((mode + 1) % MODES.length);
+      busy(false);
+    });
+    document.getElementById('run').addEventListener('click', async () => {
+      busy(true);
+      status.textContent = 'Running…';
+      await runBench();
+      status.textContent = 'Done.';
+      busy(false);
+    });
+    /** Runs the benchmark in every mode, one after the other, and returns the results. */
+    async function runAll() {
+      busy(true);
+      for (let m = 0; m < MODES.length; m++) {
+        await mount(m);
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        status.textContent = `Running ${MODES[m].name}…`;
+        await runBench();
+      }
+      status.textContent = 'Done.';
+      busy(false);
+      return results;
+    }
+    document.getElementById('both').addEventListener('click', runAll);
+    window.runBench = runBench;
+    window.runAll = runAll;
+    await mount(new URLSearchParams(location.search).has('worker') ? 1 : 0);
+  </script>
+</body>
+</html>

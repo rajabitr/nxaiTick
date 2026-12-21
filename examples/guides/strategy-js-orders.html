@@ -1,0 +1,24 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { createSim } from '../../packages/tick/dist/sim.js';
+  import { bars } from './fake-network.js';
+  const history = bars(Date.UTC(2026, 0, 10), 3_600_000, 300), chart = createChart(document.getElementById('chart')), sim = createSim();
+  chart.setData(history, { interval: '1h' });
+  // Every 10 bars: a limit buy one point under the close, with a stop and a target. Cancel it after 5 bars, close the position after 12.
+  const patient = ({ index, close, position, orders, state }) => {
+    state.since = position.qty ? (state.since ?? index) : undefined;
+    const entry = orders.find((order) => order.role === 'entry');
+    if (state.since !== undefined && index - state.since >= 12) return [{ action: 'close' }];
+    if (entry && index - state.placed >= 5) return [{ action: 'cancel', id: entry.id }];
+    if (!position.qty && !entry && index % 10 === 0) {
+      state.placed = index;
+      return [{ action: 'place', side: 'buy', type: 'limit', qty: 50, price: close - 1, stopLoss: close - 6, takeProfit: close + 6 }];
+    }
+  };
+  const { trades } = await sim.backtest({ strategy: patient, name: 'patient', bars: history, config: { closeAtEnd: true } });
+  const reasons = {};
+  for (const trade of trades) reasons[trade.exit_reason] = (reasons[trade.exit_reason] ?? 0) + 1;
+  console.log(trades.length, 'trades', reasons);
+  chart.trading.setTrades(trades);
+</script>

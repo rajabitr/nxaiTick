@@ -1,0 +1,23 @@
+[package]
+name = "nxt-sim-wasm"
+description = "nxaiTick simulated broker and backtester as a WebAssembly module"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[lints]
+workspace = true
+
+# A `cdylib` and nothing else, like nxt-wasm: link-time optimization applies only when
+# every crate type supports it, and nxt-sim-abi must also be an `rlib` for its tests.
+[lib]
+crate-type = ["cdylib"]
+test = false
+doctest = false
+
+[dependencies]
+nxt-sim-abi = { path = "../nxt-sim-abi" }

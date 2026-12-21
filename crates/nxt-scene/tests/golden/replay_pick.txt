@@ -1,0 +1,30 @@
+# render 1 events
+crosshair time=1797843600000 index=33 pane=0
+replay off flags=2 cursor=0 speed=1 index=-1
+cursor crosshair
+# frame
+layer 0 keep
+layer 1 keep
+layer 2 repaint
+clip 0,0,742,372
+rects #4c8df622 n=1 [402.5,0,339.5,372]
+lines #4c8df6ff w=1 dash=solid n=1 [402.5,0,402.5,372]
+clip none
+clip 0,0,742,372
+lines #8a96a8ff w=1 dash=dashed n=2 [402.5,0,402.5,372] [0,150.5,742,150.5]
+clip none
+rects #3b475bff n=1 [742,142,58,18]
+text #f3f6faff font=0 size=12 align=left baseline=middle at 750,151 "99.06"
+rects #3b475bff n=1 [340,376,124,20]
+text #f3f6faff font=0 size=12 align=center baseline=middle at 402,386 "2026-12-21 09:00"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 8,14 "O"
+text #34c98eff font=0 size=12 align=left baseline=middle at 19,14 "96.30"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 64,14 "H"
+text #34c98eff font=0 size=12 align=left baseline=middle at 75,14 "96.80"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 120,14 "L"
+text #34c98eff font=0 size=12 align=left baseline=middle at 131,14 "96.07"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 176,14 "C"
+text #34c98eff font=0 size=12 align=left baseline=middle at 187,14 "96.61"
+text #34c98eff font=0 size=12 align=left baseline=middle at 232,14 "+0.31 (+0.32%)"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 340,14 "Vol"
+text #34c98eff font=0 size=12 align=left baseline=middle at 365,14 "3.67K"

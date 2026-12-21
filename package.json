@@ -1,0 +1,29 @@
+{
+  "name": "nxaitick",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rajabitr/nxaiTick.git"
+  },
+  "type": "module",
+  "packageManager": "pnpm@12.4.2",
+  "scripts": {
+    "build:web": "pnpm --filter @nxai/tick build",
+    "build:wasm": "node tools/build-wasm.mjs",
+    "build:react": "pnpm --filter @nxai/tick-react --filter @nxai/tick-react-native build",
+    "build:ui": "pnpm --filter @nxai/tick-ui build",
+    "build": "pnpm run build:web && pnpm run build:wasm && pnpm run build:react && pnpm run build:ui && pnpm run example:react",
+    "lint": "cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings",
+    "test:rust": "cargo test --workspace",
+    "test:web": "pnpm --filter @nxai/tick --filter @nxai/tick-react --filter @nxai/tick-react-native --filter @nxai/tick-ui test",
+    "example:react": "node examples/react/build.mjs",
+    "test:tools": "node --test \"tools/*.test.mjs\"",
+    "check:guides": "node tools/check-guides.mjs",
+    "docs:build": "node tools/docs-site/build.mjs",
+    "docs:check": "node tools/docs-site/build.mjs && node tools/docs-site/check-links.mjs",
+    "examples:smoke": "node tools/examples-smoke.mjs",
+    "size": "node tools/size-check.mjs",
+    "bench": "cargo run --release -p nxt-bench | node tools/bench-check.mjs",
+    "ci": "pnpm run lint && pnpm run test:rust && pnpm run build && pnpm run test:web && pnpm run check:guides && pnpm run examples:smoke && node --test examples/btcusdt/test/btcusdt.test.mjs && pnpm run docs:check && pnpm run test:tools && pnpm run size && pnpm run bench"
+  }
+}

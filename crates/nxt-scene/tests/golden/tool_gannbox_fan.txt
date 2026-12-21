@@ -1,0 +1,52 @@
+# render 1 events
+drawing-created id=1 tool=88 pane=0 flags=0 z=0 anchors=1797753600000,96;1797811200000,98.4 line_color=#787b86ff line_width=1 line_dash=0 fill_color=#0000001a show_labels=true levels=[0.125#787b86ff"1x8" 0.25#f23645ff"1x4" 0.3333333333333333#ff9800ff"1x3" 0.5#4caf50ff"1x2" 1#089881ff"1x1" 2#00bcd4ff"2x1" 3#2962ffff"3x1" 4#9c27b0ff"4x1" 8#787b86ff"8x1"]
+selection id=1
+measure font=0 size=12 "x"
+# render 2 events
+# frame
+layer 0 keep
+layer 1 repaint
+clip 0,0,742,372
+path fill=#f236451a stroke=#00000000 w=1 dash=solid M 102.055016,260.98212 L 746,224.74377 L 746,188.50542 Z
+path fill=#ff98001a stroke=#00000000 w=1 dash=solid M 102.055016,260.98212 L 746,188.50542 L 746,164.34651 Z
+path fill=#4caf501a stroke=#00000000 w=1 dash=solid M 102.055016,260.98212 L 746,164.34651 L 746,116.02872 Z
+path fill=#0898811a stroke=#00000000 w=1 dash=solid M 102.055016,260.98212 L 746,116.02872 L 746,-4 L 690.6369,-4 Z
+path fill=#00bcd41a stroke=#00000000 w=1 dash=solid M 102.055016,260.98212 L 690.6369,-4 L 396.34598,-4 Z
+path fill=#2962ff1a stroke=#00000000 w=1 dash=solid M 102.055016,260.98212 L 396.34598,-4 L 298.249,-4 Z
+path fill=#9c27b01a stroke=#00000000 w=1 dash=solid M 102.055016,260.98212 L 298.249,-4 L 294.15857,-84.96124 Z
+path fill=#787b861a stroke=#00000000 w=1 dash=solid M 102.055016,260.98212 L 294.15857,-84.96124 L 294.15857,-430.9046 Z
+path fill=#00000000 stroke=#787b86ff w=1 dash=solid M 102.055016,260.98212 L 746,224.74377
+text #787b86ff font=0 size=11 align=left baseline=middle at 719.75,224.74377 "1x8"
+path fill=#00000000 stroke=#f23645ff w=1 dash=solid M 102.055016,260.98212 L 746,188.50542
+text #f23645ff font=0 size=11 align=left baseline=middle at 719.75,188.50542 "1x4"
+path fill=#00000000 stroke=#ff9800ff w=1 dash=solid M 102.055016,260.98212 L 746,164.34651
+text #ff9800ff font=0 size=11 align=left baseline=middle at 719.75,164.34651 "1x3"
+path fill=#00000000 stroke=#4caf50ff w=1 dash=solid M 102.055016,260.98212 L 746,116.02872
+text #4caf50ff font=0 size=11 align=left baseline=middle at 719.75,116.02872 "1x2"
+path fill=#00000000 stroke=#089881ff w=1 dash=solid M 102.055016,260.98212 L 690.6369,-4
+text #089881ff font=0 size=11 align=left baseline=middle at 670.3869,8 "1x1"
+path fill=#00000000 stroke=#00bcd4ff w=1 dash=solid M 102.055016,260.98212 L 396.34598,-4
+text #00bcd4ff font=0 size=11 align=left baseline=middle at 376.09598,8 "2x1"
+path fill=#00000000 stroke=#2962ffff w=1 dash=solid M 102.055016,260.98212 L 298.249,-4
+text #2962ffff font=0 size=11 align=left baseline=middle at 277.999,8 "3x1"
+path fill=#00000000 stroke=#9c27b0ff w=1 dash=solid M 102.055016,260.98212 L 294.15857,-84.96124
+text #9c27b0ff font=0 size=11 align=left baseline=middle at 273.90857,8 "4x1"
+path fill=#00000000 stroke=#787b86ff w=1 dash=solid M 102.055016,260.98212 L 294.15857,-430.9046
+text #787b86ff font=0 size=11 align=left baseline=middle at 273.90857,8 "8x1"
+clip none
+layer 2 repaint
+clip 0,0,742,372
+path fill=#ffffffff stroke=#2962ffff w=1.5 dash=solid M 106.555016,260.98212 C 106.555016,263.4674 104.5403,265.48212 102.055016,265.48212 C 99.56973,265.48212 97.555016,263.4674 97.555016,260.98212 C 97.555016,258.49683 99.56973,256.48212 102.055016,256.48212 C 104.5403,256.48212 106.555016,258.49683 106.555016,260.98212 Z
+path fill=#ffffffff stroke=#2962ffff w=1.5 dash=solid M 298.65857,174.49628 C 298.65857,176.98155 296.64386,178.99628 294.15857,178.99628 C 291.67328,178.99628 289.65857,176.98155 289.65857,174.49628 C 289.65857,172.011 291.67328,169.99628 294.15857,169.99628 C 296.64386,169.99628 298.65857,172.011 298.65857,174.49628 Z
+clip none
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 8,14 "O"
+text #f2637eff font=0 size=12 align=left baseline=middle at 19,14 "101.57"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 71,14 "H"
+text #f2637eff font=0 size=12 align=left baseline=middle at 82,14 "101.97"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 134,14 "L"
+text #f2637eff font=0 size=12 align=left baseline=middle at 145,14 "100.28"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 197,14 "C"
+text #f2637eff font=0 size=12 align=left baseline=middle at 208,14 "100.60"
+text #f2637eff font=0 size=12 align=left baseline=middle at 260,14 "-0.97 (-0.96%)"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 368,14 "Vol"
+text #f2637eff font=0 size=12 align=left baseline=middle at 393,14 "2.83K"

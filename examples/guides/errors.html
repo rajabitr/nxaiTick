@@ -1,0 +1,15 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  chart.on('error', (error) => console.log('later:', error.message, error.code));   // 1. refused by the core
+  chart.setData(bars(Date.UTC(2026, 0, 10), 3_600_000, 300), { interval: '1h' });
+  try {
+    chart.setCrosshairMode('snap');                                                  // 2. checked at the call
+  } catch (error) {
+    console.log(error.name, error.message);
+  }
+  chart.screenshot({ type: 'image/bmp' }).catch((error) => console.log(error.name, error.message)); // 3. a promise
+  chart.addIndicator('rsi', { length: 0 });
+</script>

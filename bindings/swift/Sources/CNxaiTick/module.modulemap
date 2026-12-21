@@ -1,0 +1,7 @@
+module CNxaiTick [system] {
+    header "nxaitick.h"
+    header "nxaitick_sim.h"
+    link "nxt_abi"
+    link "nxt_sim_abi"
+    export *
+}

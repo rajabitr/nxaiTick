@@ -1,0 +1,55 @@
+{
+  "name": "@nxai/tick-react-native",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rajabitr/nxaiTick.git",
+    "directory": "packages/tick-react-native"
+  },
+  "homepage": "https://rajabitr.github.io/nxaiTick/",
+  "bugs": {
+    "url": "https://github.com/rajabitr/nxaiTick/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./bridge": {
+      "types": "./dist/bridge.d.ts",
+      "default": "./dist/bridge.js"
+    },
+    "./page": {
+      "types": "./dist/page.d.ts",
+      "default": "./dist/page.js"
+    },
+    "./page.html": "./dist/page.html"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.json --removeComments --declaration false && node scripts/build-page.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "dependencies": {
+    "@nxai/tick-react": "workspace:*",
+    "@nxai/tick": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "react": "^19.3.1",
+    "react-test-renderer": "^19.3.1",
+    "typescript": "^5.8.0",
+    "esbuild-wasm": "^0.28.2"
+  }
+}

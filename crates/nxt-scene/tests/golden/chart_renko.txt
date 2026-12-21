@@ -1,0 +1,51 @@
+# render 1 events
+range from=1797739200000 to=1798423200000 first=0 last=31
+crosshair time=1798196400000 index=17 pane=0
+cursor crosshair
+# frame
+layer 0 repaint
+rects #0f131aff n=1 [0,0,800,400]
+clip 0,0,742,372
+lines #1d2430ff w=1 dash=solid n=14 [0,353.5,742,353.5] [0,304.5,742,304.5] [0,255.5,742,255.5] [0,206.5,742,206.5] [0,158.5,742,158.5] [0,109.5,742,109.5] [0,60.5,742,60.5] [0,11.5,742,11.5] [78.5,0,78.5,372] [191.5,0,191.5,372] [303.5,0,303.5,372] [484.5,0,484.5,372] [574.5,0,574.5,372] [709.5,0,709.5,372]
+rects #34c98e59 n=18 [25,314,17,58] [48,354,17,18] [70,316,17,56] [93,349,17,23] [115,365,17,7] [138,365,17,7] [160,362,17,10] [205,327,17,45] [228,298,17,74] [318,342,17,30] [340,310,17,62] [476,346,17,26] [498,340,17,32] [611,358,17,14] [633,366,17,6] [656,352,17,20] [678,366,17,6] [701,365,17,7]
+rects #f2637e59 n=14 [3,342,17,30] [183,320,17,52] [250,345,17,27] [273,354,17,18] [295,309,17,63] [363,341,17,31] [385,368,17,4] [408,368,17,4] [430,355,17,17] [453,357,17,15] [521,298,17,74] [543,365,17,7] [566,342,17,30] [588,363,17,9]
+rects #34c98eff n=36 [33,217,1,62] [25,217,17,24] [56,193,1,27] [48,193,17,24] [78,168,1,40] [70,168,17,25] [101,144,1,43] [93,144,17,24] [123,120,1,24] [115,120,17,24] [146,95,1,26] [138,95,17,25] [168,71,1,24] [160,71,17,24] [213,71,1,78] [205,71,17,24] [236,46,1,79] [228,46,17,25] [326,95,1,70] [318,95,17,25] [348,71,1,60] [340,71,17,24] [484,168,1,70] [476,168,17,25] [506,144,1,42] [498,144,17,24] [619,217,1,62] [611,217,17,24] [641,193,1,30] [633,193,17,24] [664,168,1,56] [656,168,17,25] [686,144,1,24] [678,144,17,24] [709,120,1,39] [701,120,17,24]
+rects #f2637eff n=28 [11,224,1,42] [3,241,17,25] [191,37,1,83] [183,95,17,25] [258,45,1,50] [250,71,17,24] [281,77,1,43] [273,95,17,25] [303,80,1,64] [295,120,17,24] [371,50,1,70] [363,95,17,25] [393,120,1,24] [385,120,17,24] [416,144,1,24] [408,144,17,24] [438,163,1,30] [430,168,17,25] [461,174,1,43] [453,193,17,24] [529,117,1,76] [521,168,17,25] [551,193,1,24] [543,193,17,24] [574,213,1,28] [566,217,17,24] [596,238,1,28] [588,241,17,25]
+lines #34c98eff w=1 dash=dotted n=1 [0,119.5,742,119.5]
+clip none
+lines #2c3646ff w=1 dash=solid n=2 [742.5,0,742.5,372] [0,372.5,800,372.5]
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 750,353 "96.00"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 750,304 "98.00"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 750,256 "100.00"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 750,207 "102.00"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 750,158 "104.00"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 750,61 "108.00"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 750,12 "110.00"
+text #9ba6b7ff font=0 size=12 align=center baseline=middle at 79,386 "21"
+text #9ba6b7ff font=0 size=12 align=center baseline=middle at 191,386 "22"
+text #9ba6b7ff font=0 size=12 align=center baseline=middle at 304,386 "24"
+text #9ba6b7ff font=0 size=12 align=center baseline=middle at 484,386 "26"
+text #9ba6b7ff font=0 size=12 align=center baseline=middle at 574,386 "09:00"
+text #9ba6b7ff font=0 size=12 align=center baseline=middle at 709,386 "28"
+rects #34c98eff n=1 [742,111,58,18]
+text #0b0e13ff font=0 size=12 align=left baseline=middle at 750,120 "105.58"
+layer 1 repaint
+layer 2 repaint
+clip 0,0,742,372
+lines #8a96a8ff w=1 dash=dashed n=2 [393.5,0,393.5,372] [0,150.5,742,150.5]
+clip none
+rects #3b475bff n=1 [742,142,58,18]
+text #f3f6faff font=0 size=12 align=left baseline=middle at 750,151 "104.31"
+rects #3b475bff n=1 [332,376,124,20]
+text #f3f6faff font=0 size=12 align=center baseline=middle at 394,386 "2026-12-25 11:00"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 8,14 "O"
+text #f2637eff font=0 size=12 align=left baseline=middle at 19,14 "105.58"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 71,14 "H"
+text #f2637eff font=0 size=12 align=left baseline=middle at 82,14 "105.58"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 134,14 "L"
+text #f2637eff font=0 size=12 align=left baseline=middle at 145,14 "104.58"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 197,14 "C"
+text #f2637eff font=0 size=12 align=left baseline=middle at 208,14 "104.58"
+text #f2637eff font=0 size=12 align=left baseline=middle at 260,14 "-1.00 (-0.95%)"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 368,14 "Vol"
+text #f2637eff font=0 size=12 align=left baseline=middle at 393,14 "2.52K"

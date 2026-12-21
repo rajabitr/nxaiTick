@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>nxaiTick: layout</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { display: flex; flex-direction: column; background: #0f131a; color: #9ba6b7; font: 13px system-ui, sans-serif; }
+  header { display: flex; gap: 6px; align-items: center; padding: 6px 10px; flex-wrap: wrap; border-bottom: 1px solid #1d2430; }
+  button, select { background: #1d2430; color: #e2e8f0; border: 1px solid #2c3646; border-radius: 4px; padding: 3px 7px; font: inherit; }
+  label { display: inline-flex; gap: 4px; align-items: center; }
+  #state { margin-left: auto; }
+  #confirm { display: none; gap: 6px; align-items: center; color: #f5a524; }
+  #confirm.on { display: inline-flex; }
+  #chart { flex: 1; position: relative; min-height: 0; }
+</style>
+</head>
+<body>
+<header>
+  <button id="save" title="saveLayout() to localStorage">save layout</button>
+  <button id="load" title="loadLayout() from localStorage">load layout</button>
+  <button id="reset">reset</button>
+  <label><input type="checkbox" id="autosave"> save on every change</label>
+  <label>calendar <select id="calendar"><option>gregorian</option><option>jalali</option></select></label>
+  <label>price axis <select id="axis"><option>right</option><option>left</option></select></label>
+  <label>precision <select id="precision"><option>auto</option><option>0</option><option>1</option><option>2</option><option>4</option></select></label>
+  <label>type <select id="type"><option>candles</option><option>line</option><option>area</option><option>bars</option></select></label>
+  <span id="confirm">Move the order to <b id="to"></b>? <button id="yes">yes</button><button id="no">no</button></span>
+  <span id="state">Drag the blue order line: the page asks before it moves.</span>
+</header>
+<div id="chart"></div>
+<script type="module">
+import { createChart } from '../../packages/tick/dist/index.js';
+
+const KEY = 'nxaitick-example-layout';
+
+// 1,500 one-hour bars of a random walk, the same every time.
+let seed = 11;
+const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const bars = [];
+let close = 64_000;
+for (let i = 0; i < 1500; i++) {
+  const open = close;
+  close = Math.max(1000, open * (1 + (random() - 0.5) * 0.02));
+  const high = Math.max(open, close) * (1 + random() * 0.006);
+  const low = Math.min(open, close) * (1 - random() * 0.006);
+  bars.push({ time: Date.UTC(2026, 0, 1) + i * 3_600_000, open, high, low, close, volume: 100 + random() * 900 });
+}
+
+const $ = (id) => document.getElementById(id);
+const say = (text) => ($('state').textContent = text);
+const chart = createChart($('chart'), { theme: 'dark' });
+window.chart = chart;
+chart.on('error', (error) => say(error.message));
+chart.setData(bars, { interval: '1h' });
+
+function furnish() {
+  chart.addIndicator('ema', { length: 50 });
+  chart.addIndicator('rsi', { length: 14, ma: 'sma', ma_length: 9 });
+}
+furnish();
+
+// The order line asks before it moves: the core leaves it where it was dropped, and the page
+// answers with acceptDrag or rejectDrag.
+const last = bars.at(-1).close;
+const order = { id: 1, side: 'buy', kind: 'limit', price: Math.round(last * 0.97), quantity: 0.5, qty: '0.5 BTC', label: 'Buy limit', color: '#3b82f6', lineStyle: 'dashed', confirmDrag: true };
+const target = { id: 2, side: 'sell', kind: 'take-profit', price: Math.round(last * 1.04), label: 'TP', extendLeft: false };
+chart.trading.setOrder(order);
+chart.trading.setOrder(target);
+let pending = null;
+chart.on('order:moving', ({ id, price }) => say(`order ${id} at ${price.toFixed(2)}`));
+chart.on('order:drag', ({ id, price }) => {
+  if (id === target.id) return chart.trading.setOrder({ ...target, price });
+  pending = id;
+  $('to').textContent = price.toFixed(2);
+  $('confirm').classList.add('on');
+});
+const answer = (yes) => {
+  if (pending === null) return;
+  if (yes) chart.trading.acceptDrag(pending);
+  else chart.trading.rejectDrag(pending);
+  say(yes ? 'Moved.' : 'Put back.');
+  pending = null;
+  $('confirm').classList.remove('on');
+};
+$('yes').onclick = () => answer(true);
+$('no').onclick = () => answer(false);
+
+// The controls set the chart; a loaded layout sets the controls.
+$('calendar').onchange = (e) => chart.setCalendar(e.target.value);
+$('axis').onchange = (e) => chart.setPriceAxisSide(e.target.value);
+$('precision').onchange = (e) => chart.setPrecision(e.target.value === 'auto' ? 'auto' : +e.target.value);
+$('type').onchange = (e) => chart.setType(e.target.value);
+const showControls = (layout) => {
+  $('calendar').value = layout.calendar;
+  $('axis').value = layout.priceAxis;
+  $('precision').value = String(layout.precision);
+  $('type').value = layout.type;
+};
+
+const save = async () => {
+  const layout = await chart.saveLayout();
+  localStorage.setItem(KEY, JSON.stringify(layout));
+  say(`Saved: ${layout.indicators.length} indicators, ${layout.drawings.drawings.length} drawings, ${layout.panes.length} panes.`);
+};
+const load = async () => {
+  const text = localStorage.getItem(KEY);
+  if (!text) return say('Nothing saved yet.');
+  try {
+    await chart.loadLayout(text);
+    showControls(JSON.parse(text));
+    say('Loaded.');
+  } catch (error) {
+    say(error.message);
+  }
+};
+$('save').onclick = save;
+$('load').onclick = load;
+$('reset').onclick = async () => {
+  localStorage.removeItem(KEY);
+  location.reload();
+};
+$('autosave').onchange = (e) => localStorage.setItem(`${KEY}-auto`, e.target.checked ? '1' : '');
+$('autosave').checked = localStorage.getItem(`${KEY}-auto`) === '1';
+chart.on('layout', () => {
+  if ($('autosave').checked) save();
+});
+
+await chart.ready;
+if (localStorage.getItem(KEY)) await load();
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>nxaiTick: chart types and indicators</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0f131a; color: #9ba6b7; font: 13px system-ui, sans-serif; }
+  header { display: flex; gap: 8px; align-items: center; padding: 8px 10px; flex-wrap: wrap; }
+  button, select { background: #1d2430; color: #e2e8f0; border: 1px solid #2c3646; border-radius: 4px; padding: 3px 8px; }
+  button.on { background: #2563eb; border-color: #2563eb; }
+  #added button { margin-right: 4px; }
+  #state { margin-left: auto; }
+  #chart { position: absolute; top: 80px; left: 0; right: 0; bottom: 0; }
+</style>
+</head>
+<body>
+<header>
+  <select id="type" title="Chart type"></select>
+  <select id="interval" title="Interval"></select>
+  <select id="indicator" title="Add an indicator"><option value="">+ indicator</option></select>
+  <button id="custom">+ custom: midpoint</button>
+  <select id="compare" title="Compare with">
+    <option value="">compare with…</option>
+    <option value="ETHUSDT">ETHUSDT</option>
+    <option value="SOLUSDT">SOLUSDT</option>
+  </select>
+  <button id="normal" class="on">normal</button>
+  <button id="log">log</button>
+  <button id="percent">percent</button>
+  <span id="state">loading…</span>
+</header>
+<header id="added"></header>
+<div id="chart"></div>
+<script type="module">
+import { createChart, registerIndicator } from '../../packages/tick/dist/index.js';
+import { binance } from '../../packages/tick/dist/feeds/binance.js';
+
+// Live BTCUSDT from Binance spot. Compare symbols load through the same feed.
+const chart = createChart(document.getElementById('chart'), { feed: binance(), symbol: 'BTCUSDT', interval: '1h' });
+window.chart = chart;
+const state = document.getElementById('state');
+chart.on('feedState', (s) => { state.textContent = s; });
+// Errors of one indicator (a SourceError from the core) name it: error.source is its id.
+chart.on('error', (e) => { state.textContent = 'error: ' + e.message; console.error(e); });
+
+// A custom indicator, computed here in JavaScript: the middle of each bar's range,
+// averaged over `length` bars. The chart calls compute again when bars change.
+registerIndicator({
+  name: 'midpoint',
+  title: 'Midpoint',
+  overlay: true,
+  params: { length: 10 },
+  lookback: 10,
+  plots: [{ name: 'mid', color: '#f472b6' }],
+  compute(bars, { length }) {
+    const out = [];
+    let sum = 0;
+    bars.forEach((bar, i) => {
+      sum += (bar.high + bar.low) / 2;
+      if (i >= length) sum -= (bars[i - length].high + bars[i - length].low) / 2;
+      out.push(i >= length - 1 ? sum / length : NaN);
+    });
+    return [out];
+  },
+});
+
+const select = (id, values, chosen, onchange) => {
+  const box = document.getElementById(id);
+  for (const value of values) box.append(new Option(value, value, false, value === chosen));
+  box.onchange = () => onchange(box.value, box);
+};
+
+select('type', ['candles', 'hollow-candles', 'bars', 'line', 'step-line', 'area', 'baseline', 'high-low', 'columns', 'heikin-ashi'], 'candles', (v) => chart.setType(v));
+select('interval', ['1m', '5m', '15m', '1h', '4h', '1d', '1w'], '1h', (v) => chart.setInterval(v));
+
+// The removable list of what was added.
+const added = document.getElementById('added');
+const track = (label, handle) => {
+  const b = document.createElement('button');
+  b.textContent = label + ' ×';
+  b.title = 'Remove';
+  b.onclick = () => { handle.remove(); b.remove(); };
+  added.append(b);
+};
+
+const NAMES = ['sma', 'ema', 'wma', 'vwap', 'bb', 'ichimoku', 'supertrend', 'psar', 'donchian', 'keltner', 'pivots', 'vp',
+  'volume', 'rsi', 'macd', 'stoch', 'atr', 'adx', 'cci', 'obv', 'mfi', 'willr'];
+select('indicator', NAMES, '', (name, box) => {
+  if (!name) return;
+  track(name, chart.addIndicator(name)); // default parameters; oscillators get a pane of their own
+  box.value = '';
+});
+document.getElementById('custom').onclick = () => track('midpoint', chart.addIndicator('midpoint'));
+const MODES = ['normal', 'log', 'percent'];
+const showMode = (mode) => { for (const m of MODES) document.getElementById(m).className = m === mode ? 'on' : ''; };
+let compared = false;
+select('compare', [], '', (symbol, box) => {
+  if (!symbol) return;
+  track(symbol, chart.addCompare(symbol, { color: symbol === 'ETHUSDT' ? '#a855f7' : '#14b8a6' }));
+  // The first compare series puts the main price scale in percent.
+  if (!compared) showMode('percent');
+  compared = true;
+  box.value = '';
+});
+
+for (const mode of MODES) {
+  document.getElementById(mode).onclick = () => {
+    chart.scale('right').setMode(mode);
+    showMode(mode);
+  };
+}
+</script>
+</body>
+</html>

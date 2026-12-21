@@ -1,0 +1,23 @@
+# render 1 events
+drawing-created id=1 tool=41 pane=0 flags=0 z=0 anchors=1797804000000,96.56;1797811200000,98.16;1797818400000,99.36;1797825600000,99.76;1797832800000,98.96000000000001;1797840000000,97.36;1797847200000,95.76;1797854400000,94.16;1797861600000,93.36;1797868800000,93.76;1797876000000,94.96000000000001;1797883200000,96.56 line_color=#ffeb3b59 line_width=12
+selection id=1
+# frame
+layer 0 keep
+layer 1 repaint
+clip 0,0,742,372
+path fill=#00000000 stroke=#ffeb3b59 w=12 dash=solid M 270.14563,240.8021 L 294.15857,183.14485 L 318.1715,139.90193 L 342.18448,125.48763 L 366.19742,154.31624 L 390.21036,211.97346 L 414.2233,269.6307 L 438.23624,327.28793 L 462.24918,356.11655 L 486.26215,341.70224 L 510.2751,298.45932 L 534.288,240.8021
+clip none
+layer 2 repaint
+clip 0,0,742,372
+clip none
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 8,14 "O"
+text #f2637eff font=0 size=12 align=left baseline=middle at 19,14 "101.57"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 71,14 "H"
+text #f2637eff font=0 size=12 align=left baseline=middle at 82,14 "101.97"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 134,14 "L"
+text #f2637eff font=0 size=12 align=left baseline=middle at 145,14 "100.28"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 197,14 "C"
+text #f2637eff font=0 size=12 align=left baseline=middle at 208,14 "100.60"
+text #f2637eff font=0 size=12 align=left baseline=middle at 260,14 "-0.97 (-0.96%)"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 368,14 "Vol"
+text #f2637eff font=0 size=12 align=left baseline=middle at 393,14 "2.83K"

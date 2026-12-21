@@ -1,0 +1,10 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  chart.setData(bars(Date.UTC(2026, 0, 10), 3_600_000, 400), { interval: '1h' });
+  chart.setStyle({ up: '#22c55e', down: '#f43f5e', volumeUp: '#22c55e66', volumeDown: '#f43f5e66', background: '#0b1020' });
+  chart.setStyle({ plots: ['#f59e0b', '#38bdf8', '#a78bfa'] }); // the default colors of indicators, in turn
+  chart.addIndicator('ema', { length: 21 });
+</script>

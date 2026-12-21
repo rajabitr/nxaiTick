@@ -1,0 +1,11 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { channelBars } from './channel-bars.js';
+  const chart = createChart(document.getElementById('chart'));
+  chart.setData(channelBars(), { interval: '1h' });
+  chart.detect({ sensitivity: 0.5 }).then((found) => {
+    for (const c of found) console.log(c.score.toFixed(2), c.kind, c.label, c.tool);
+    chart.drawings.addDetected(found.slice(0, 2), { lineColor: '#f59e0b', lineWidth: 2 });
+  }).catch(console.error);
+</script>

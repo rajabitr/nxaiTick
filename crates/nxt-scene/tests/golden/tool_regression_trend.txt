@@ -1,0 +1,28 @@
+# render 1 events
+drawing-created id=1 tool=23 pane=0 flags=0 z=0 anchors=1797796800000,98.5;1797868800000,96.41 line_color=#2962ffff line_width=2 line_dash=0 fill_color=#2962ff1a
+selection id=1
+# frame
+layer 0 keep
+layer 1 repaint
+clip 0,0,742,372
+path fill=#2962ff1a stroke=#00000000 w=1 dash=solid M 246.13269,185.76541 L 486.26215,187.33788 L 486.26215,266.08353 L 246.13269,264.51105 Z
+path fill=#00000000 stroke=#2962ffff w=2 dash=solid M 246.13269,185.76541 L 486.26215,187.33788
+path fill=#00000000 stroke=#2962ffff w=2 dash=solid M 246.13269,264.51105 L 486.26215,266.08353
+path fill=#00000000 stroke=#2962ffff w=2 dash=dashed M 246.13269,225.13823 L 486.26215,226.7107
+clip none
+layer 2 repaint
+clip 0,0,742,372
+path fill=#ffffffff stroke=#2962ffff w=1.5 dash=solid M 250.63269,225.13823 C 250.63269,227.6235 248.61797,229.63823 246.13269,229.63823 C 243.64742,229.63823 241.63269,227.6235 241.63269,225.13823 C 241.63269,222.65295 243.64742,220.63823 246.13269,220.63823 C 248.61797,220.63823 250.63269,222.65295 250.63269,225.13823 Z
+path fill=#ffffffff stroke=#2962ffff w=1.5 dash=solid M 490.76215,226.7107 C 490.76215,229.19597 488.74744,231.2107 486.26215,231.2107 C 483.77686,231.2107 481.76215,229.19597 481.76215,226.7107 C 481.76215,224.22542 483.77686,222.2107 486.26215,222.2107 C 488.74744,222.2107 490.76215,224.22542 490.76215,226.7107 Z
+clip none
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 8,14 "O"
+text #f2637eff font=0 size=12 align=left baseline=middle at 19,14 "101.57"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 71,14 "H"
+text #f2637eff font=0 size=12 align=left baseline=middle at 82,14 "101.97"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 134,14 "L"
+text #f2637eff font=0 size=12 align=left baseline=middle at 145,14 "100.28"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 197,14 "C"
+text #f2637eff font=0 size=12 align=left baseline=middle at 208,14 "100.60"
+text #f2637eff font=0 size=12 align=left baseline=middle at 260,14 "-0.97 (-0.96%)"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 368,14 "Vol"
+text #f2637eff font=0 size=12 align=left baseline=middle at 393,14 "2.83K"

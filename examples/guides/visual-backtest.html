@@ -1,0 +1,14 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart, registerIndicator } from '../../packages/tick/dist/index.js';
+  import { createSim } from '../../packages/tick/dist/sim.js';
+  import { bars } from './fake-network.js';
+  const history = bars(Date.UTC(2026, 0, 10), 3_600_000, 300), chart = createChart(document.getElementById('chart')), sim = createSim();
+  chart.setData(history, { interval: '1h' });
+  const report = await sim.backtest({ strategy: 'sma-cross', params: { fast: 5, slow: 20, qty: 50 }, bars: history, config: { closeAtEnd: true } });
+  const equity = new Map(report.equity.map((value, i) => [history[i].time, Number(value)]));
+  registerIndicator({ name: 'equity', title: 'Equity', plots: [{ name: 'equity', color: '#eab308' }], compute: (shown) => [shown.map((bar) => equity.get(bar.time) ?? NaN)] });
+  chart.addIndicator('equity');                    // a pane of its own, under the price
+  chart.trading.setTrades(report.trades);          // triangles at every entry and exit
+  chart.on('trade:click', ({ index }) => console.log(report.trades[index]));
+</script>

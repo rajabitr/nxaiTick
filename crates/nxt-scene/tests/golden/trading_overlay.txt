@@ -1,0 +1,64 @@
+# render 1 events
+measure font=0 size=12 "Buy"
+measure font=0 size=12 "limit"
+measure font=0 size=12 "Sell"
+measure font=0 size=12 "stop"
+measure font=0 size=12 "SL"
+measure font=0 size=12 "TP"
+# render 2 events
+# frame
+layer 0 keep
+layer 1 repaint
+clip 0,0,742,372
+text #9ba6b7ff font=0 size=12 align=center baseline=middle at 126.06796,202.55022 "#1"
+text #9ba6b7ff font=0 size=12 align=center baseline=middle at 306.16504,249.86499 "#2"
+text #9ba6b7ff font=0 size=12 align=center baseline=middle at 486.26215,207.23488 "#3"
+path fill=#00000000 stroke=#f2637eff w=1 dash=dashed M 306.16504,263.865 L 402.21683,239.0003
+path fill=#00000000 stroke=#34c98eff w=1 dash=dashed M 126.06796,188.55022 L 222.11974,185.66736
+path fill=#3b82f6ff stroke=#00000000 w=0 dash=solid M 126.06796,188.55022 L 132.06796,194.55022 L 120.06796,194.55022 Z M 486.26215,193.23488 L 492.26215,199.23488 L 480.26215,199.23488 Z
+path fill=#ef5350ff stroke=#00000000 w=0 dash=solid M 306.16504,263.865 L 312.16504,257.865 L 300.16504,257.865 Z
+path fill=#f2637eff stroke=#00000000 w=0 dash=solid M 402.21683,239.0003 L 408.21683,245.0003 L 396.21683,245.0003 Z
+path fill=#34c98eff stroke=#00000000 w=0 dash=solid M 222.11974,185.66736 L 228.11974,179.66736 L 216.11974,179.66736 Z
+clip none
+clip 0,0,742,372
+lines #3b82f6ff w=1 dash=dashed n=1 [0,149.5,734,149.5]
+rects #0f131aff n=1 [601,140.5,133,18]
+text #3b82f6ff font=0 size=12 align=center baseline=middle at 638.5,149.5 "Buy limit"
+text #3b82f6ff font=0 size=12 align=center baseline=middle at 696,149.5 "0.50"
+text #3b82f6ff font=0 size=12 align=center baseline=middle at 725,149.5 "×"
+lines #3b82f6ff w=1 dash=solid n=6 [601,140.5,734,140.5] [601,158.5,734,158.5] [601,140.5,601,158.5] [734,140.5,734,158.5] [676,140.5,676,158.5] [716,140.5,716,158.5]
+lines #ef5350ff w=1 dash=dotted n=1 [0,50.5,734,50.5]
+lines #ef5350ff w=1 dash=dotted n=1 [734,50.5,742,50.5]
+lines #ef5350ff w=1 dash=dashed n=1 [0,59.5,734,59.5]
+rects #0f131aff n=1 [577,50.5,157,18]
+text #ef5350ff font=0 size=12 align=center baseline=middle at 635.5,59.5 "Sell stop-limit"
+text #ef5350ff font=0 size=12 align=center baseline=middle at 714,59.5 "0.25"
+lines #ef5350ff w=1 dash=solid n=5 [577,50.5,734,50.5] [577,68.5,734,68.5] [577,50.5,577,68.5] [734,50.5,734,68.5] [694,50.5,694,68.5]
+lines #f2637eff w=1 dash=dashed n=1 [0,185.5,734,185.5]
+rects #0f131aff n=1 [708,176.5,26,18]
+text #f2637eff font=0 size=12 align=center baseline=middle at 721,185.5 "SL"
+lines #f2637eff w=1 dash=solid n=4 [708,176.5,734,176.5] [708,194.5,734,194.5] [708,176.5,708,194.5] [734,176.5,734,194.5]
+lines #34c98eff w=1 dash=dashed n=1 [0,23.5,734,23.5]
+rects #0f131aff n=1 [708,14.5,26,18]
+text #34c98eff font=0 size=12 align=center baseline=middle at 721,23.5 "TP"
+lines #34c98eff w=1 dash=solid n=4 [708,14.5,734,14.5] [708,32.5,734,32.5] [708,14.5,708,32.5] [734,14.5,734,32.5]
+lines #3b82f6ff w=1 dash=solid n=1 [0,113.5,734,113.5]
+rects #0f131aff n=1 [629,104.5,105,18]
+text #3b82f6ff font=0 size=12 align=center baseline=middle at 649,113.5 "1.00"
+text #34c98eff font=0 size=12 align=center baseline=middle at 692.5,113.5 "+0.42"
+text #3b82f6ff font=0 size=12 align=center baseline=middle at 725,113.5 "×"
+lines #3b82f6ff w=1 dash=solid n=6 [629,104.5,734,104.5] [629,122.5,734,122.5] [629,104.5,629,122.5] [734,104.5,734,122.5] [669,104.5,669,122.5] [716,104.5,716,122.5]
+clip none
+rects #3b82f6ff n=1 [742,140.5,58,18]
+text #0b0e13ff font=0 size=12 align=left baseline=middle at 750,149.5 "99.10"
+rects #ef5350ff n=1 [742,41.5,58,18]
+text #0b0e13ff font=0 size=12 align=left baseline=middle at 750,50.5 "101.85"
+rects #ef5350ff n=1 [742,50.5,58,18]
+text #0b0e13ff font=0 size=12 align=left baseline=middle at 750,59.5 "101.60"
+rects #f2637eff n=1 [742,176.5,58,18]
+text #0b0e13ff font=0 size=12 align=left baseline=middle at 750,185.5 "98.10"
+rects #34c98eff n=1 [742,14.5,58,18]
+text #0b0e13ff font=0 size=12 align=left baseline=middle at 750,23.5 "102.60"
+rects #3b82f6ff n=1 [742,104.5,58,18]
+text #0b0e13ff font=0 size=12 align=left baseline=middle at 750,113.5 "100.10"
+layer 2 keep

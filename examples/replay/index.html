@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>nxaiTick: replay</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0f131a; color: #9ba6b7; font: 13px system-ui, sans-serif; }
+  header { display: flex; gap: 10px; align-items: center; padding: 6px 10px; flex-wrap: wrap; border-bottom: 1px solid #1d2430; }
+  header b { color: #e2e8f0; font-weight: 600; }
+  #state { margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40%; }
+  /* The replay bar takes its colours from these variables. */
+  #replaybar { --nxt-replay-bg: #161c26; --nxt-replay-border: #2c3646; --nxt-replay-accent: #60a5fa; --nxt-replay-fg: #e2e8f0; }
+  main { position: absolute; top: var(--top, 44px); left: 0; right: 0; bottom: 0; display: flex; }
+  #chart { flex: 1; position: relative; }
+  aside { width: 260px; border-left: 1px solid #1d2430; overflow-y: auto; }
+  aside h2 { font-size: 12px; font-weight: 600; color: #e2e8f0; margin: 10px 10px 4px; }
+  table { border-collapse: collapse; margin: 0 10px; font-variant-numeric: tabular-nums; }
+  td { padding: 2px 8px 2px 0; }
+  td:first-child { color: #64748b; }
+  #log { padding: 0 10px 10px; color: #64748b; white-space: pre-line; }
+</style>
+</head>
+<body>
+<header id="bar">
+  <b>BTCUSDT 1h</b> <span id="source"></span>
+  <div id="replaybar"></div>
+  <span id="state">Pick a start bar, or Start at the middle of the visible bars.</span>
+</header>
+<main>
+  <div id="chart"></div>
+  <aside>
+    <h2 id="at">Values</h2>
+    <table id="values"></table>
+    <h2>Replay events</h2>
+    <div id="log"></div>
+  </aside>
+</main>
+<script type="module">
+import { createChart } from '../../packages/tick/dist/index.js';
+import { mountReplayBar } from '../../packages/tick/dist/replay-bar.js';
+
+const REST = 'https://data-api.binance.vision/api/v3/klines';
+const LIVE = `${REST}?symbol=BTCUSDT&interval=1h&limit=1000`;
+const RECORDED = '../detect/btcusdt-1h-1000.json';
+
+const $ = (id) => document.getElementById(id);
+const say = (text) => { $('state').textContent = text; $('state').title = text; };
+const log = (text) => { $('log').textContent = `${text}\n` + $('log').textContent.split('\n').slice(0, 60).join('\n'); };
+const fit = () => document.body.style.setProperty('--top', $('bar').offsetHeight + 'px');
+addEventListener('resize', fit);
+const utc = (time) => new Date(time).toISOString().slice(0, 16).replace('T', ' ');
+const barOf = ([time, open, high, low, close, volume]) => ({ time, open: +open, high: +high, low: +low, close: +close, volume: +volume });
+
+// The bars: Binance's public REST endpoint, or with ?offline the recording of the detect
+// example. A failed request falls back to the recording. Only online are there sub-bars.
+const offline = new URLSearchParams(location.search).has('offline');
+let bars;
+let online = !offline;
+let source = offline ? 'recorded' : 'Binance REST';
+try {
+  const response = await fetch(offline ? RECORDED : LIVE);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  bars = (await response.json()).map(barOf);
+} catch (error) {
+  if (offline) throw error;
+  online = false;
+  source = `recorded (Binance: ${error.message})`;
+  bars = (await (await fetch(RECORDED)).json()).map(barOf);
+}
+$('source').textContent = `· ${source}, ${bars.length} bars`;
+
+// A feed: the 1h bars loaded above, and online the five-minute klines a replay asks for
+// as sub-bars. No live data: the page replays history.
+const feed = {
+  resolveSymbol: async (name) => ({ name, description: source, baseIntervals: ['1h', '5m'], pricePrecision: 2 }),
+  getBars: async ({ interval, before, limit }) => {
+    if (interval === '1h') {
+      const older = bars.filter((bar) => before === undefined || bar.time < before);
+      return { bars: older.slice(-limit), noMore: older.length <= limit };
+    }
+    if (!online) return { bars: [], noMore: true };
+    const url = `${REST}?symbol=BTCUSDT&interval=${interval}&limit=${Math.min(limit, 1000)}&endTime=${before - 1}`;
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Binance ${interval} klines: HTTP ${response.status}`);
+    const rows = (await response.json()).map(barOf);
+    log(`${rows.length} ${interval} sub-bars, ${rows.length ? utc(rows[0].time) : '–'} to ${rows.length ? utc(rows.at(-1).time) : '–'}`);
+    return { bars: rows, noMore: rows.length === 0 };
+  },
+  subscribe: () => () => undefined,
+};
+
+const chart = createChart($('chart'));
+window.chart = chart;
+chart.on('error', (e) => { say('error: ' + e.message); console.error(e); });
+// Mounted before the data comes, so that the bar sees the first visible range (its Start).
+window.replayBar = mountReplayBar($('replaybar'), chart, online ? { subInterval: '5m', speed: 5 } : { speed: 5 });
+fit();
+await chart.setFeed(feed, { symbol: 'BTCUSDT', interval: '1h' });
+const ema = chart.addIndicator('ema', { length: 20 });
+const rsi = chart.addIndicator('rsi', { length: 14 });
+
+// ---- The readout: values() at the bar under the crosshair, or at the last bar shown ----
+
+let under = -1;
+let last = bars.length - 1;
+let reading = 0;
+async function readout() {
+  const index = under >= 0 ? Math.min(under, last) : last;
+  const ticket = ++reading;
+  const one = { from: index, count: 1 };
+  const [main, e, r] = await Promise.all([chart.values(one), ema.values(one), rsi.values(one)]);
+  if (ticket !== reading) return;
+  const value = (plots, plot, digits = 2) => (plots[plot]?.length && Number.isFinite(plots[plot][0]) ? plots[plot][0].toFixed(digits) : '∅');
+  const rows = [
+    ['bar', String(index)],
+    ['open', value(main, 0)], ['high', value(main, 1)], ['low', value(main, 2)], ['close', value(main, 3)], ['volume', value(main, 4, 3)],
+    ['EMA 20', value(e, 0)], ['RSI 14', value(r, 0)],
+  ];
+  $('values').replaceChildren(...rows.map(([name, text]) => {
+    const tr = document.createElement('tr');
+    tr.append(Object.assign(document.createElement('td'), { textContent: name }), Object.assign(document.createElement('td'), { textContent: text }));
+    return tr;
+  }));
+  $('at').textContent = under >= 0 ? 'Values at the crosshair' : 'Values at the last bar shown';
+  window.lastReadout = Object.fromEntries(rows);
+}
+chart.on('crosshair', ({ index }) => { under = index; void readout(); });
+chart.on('replay', (state) => {
+  last = state.mode === 'off' ? bars.length - 1 : state.index;
+  void readout();
+  const text = state.mode === 'off'
+    ? `off${state.picking ? ', picking: click a bar' : ''}`
+    : `${state.mode} at ${utc(state.cursor)} (bar ${state.index}), ${state.speed} steps/s${state.subBars ? ', sub-bars 5m' : ''}`;
+  say(`Replay ${text}`);
+  log(`${state.mode}${state.picking ? ' picking' : ''} ${state.cursor === null ? '' : utc(state.cursor)} #${state.index}`);
+});
+void readout();
+</script>
+</body>
+</html>

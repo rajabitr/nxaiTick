@@ -1,0 +1,75 @@
+# render 1 events
+measure font=0 size=12 "0"
+measure font=0 size=12 "1"
+measure font=0 size=12 "2"
+measure font=0 size=12 "3"
+measure font=0 size=12 "4"
+measure font=0 size=12 "5"
+measure font=0 size=12 "6"
+measure font=0 size=12 "7"
+measure font=0 size=12 "8"
+measure font=0 size=12 "9"
+measure font=0 size=12 "."
+measure font=0 size=12 ","
+measure font=0 size=12 "-"
+measure font=0 size=12 "+"
+measure font=0 size=12 "%"
+measure font=0 size=12 ":"
+measure font=0 size=12 " "
+measure font=0 size=12 "Reconnecting"
+measure font=0 size=12 "BTCUSDT"
+measure font=0 size=12 "·"
+measure font=0 size=12 "m"
+measure font=0 size=12 "O"
+measure font=0 size=12 "H"
+measure font=0 size=12 "L"
+measure font=0 size=12 "C"
+measure font=0 size=12 "("
+measure font=0 size=12 ")"
+measure font=0 size=12 "Vol"
+measure font=0 size=12 "K"
+need-history before=1797724800000 count=1854
+range from=1797724800000 to=1797777900000 first=0 last=59
+# render 2 events
+# frame
+layer 0 repaint
+rects #0f131aff n=1 [0,0,800,400]
+clip 0,0,728,372
+lines #1d2430ff w=1 dash=solid n=14 [0,351.5,728,351.5] [0,291.5,728,291.5] [0,232.5,728,232.5] [0,173.5,728,173.5] [0,113.5,728,113.5] [0,54.5,728,54.5] [5.5,0,5.5,372] [100.5,0,100.5,372] [194.5,0,194.5,372] [288.5,0,288.5,372] [382.5,0,382.5,372] [477.5,0,477.5,372] [571.5,0,571.5,372] [665.5,0,665.5,372]
+rects #34c98e59 n=27 [1,315,9,57] [13,310,9,62] [25,330,9,42] [37,326,9,46] [49,330,9,42] [96,305,9,67] [107,298,9,74] [131,316,9,56] [225,310,9,62] [261,315,9,57] [296,306,9,66] [331,320,9,52] [343,318,9,54] [355,315,9,57] [367,318,9,54] [390,309,9,63] [414,312,9,60] [437,319,9,53] [520,315,9,57] [531,324,9,48] [579,317,9,55] [602,323,9,49] [614,326,9,46] [626,320,9,52] [638,324,9,48] [661,308,9,64] [696,314,9,58]
+rects #f2637e59 n=33 [60,313,9,59] [72,305,9,67] [84,317,9,55] [119,319,9,53] [143,328,9,44] [155,311,9,61] [166,317,9,55] [178,319,9,53] [190,324,9,48] [202,307,9,65] [213,329,9,43] [237,318,9,54] [249,326,9,46] [272,304,9,68] [284,313,9,59] [308,311,9,61] [319,309,9,63] [378,315,9,57] [402,312,9,60] [425,310,9,62] [449,320,9,52] [461,313,9,59] [473,314,9,58] [484,326,9,46] [496,311,9,61] [508,312,9,60] [543,322,9,50] [555,322,9,50] [567,313,9,59] [590,312,9,60] [649,317,9,55] [673,315,9,57] [685,317,9,55]
+rects #34c98eff n=54 [5,135,1,29] [1,149,9,9] [17,126,1,29] [13,135,9,14] [29,102,1,34] [25,112,9,23] [41,97,1,31] [37,111,9,1] [53,96,1,30] [49,108,9,3] [100,102,1,47] [96,108,9,29] [111,79,1,34] [107,81,9,27] [135,53,1,43] [131,53,9,36] [229,143,1,35] [225,151,9,19] [265,147,1,48] [261,153,9,21] [300,134,1,39] [296,148,9,20] [335,164,1,40] [331,168,9,24] [347,150,1,25] [343,158,9,10] [359,114,1,46] [355,128,9,30] [371,112,1,21] [367,114,9,14] [394,105,1,34] [390,120,9,17] [418,116,1,23] [414,119,9,15] [441,97,1,37] [437,106,9,24] [524,167,1,29] [520,177,9,14] [535,152,1,29] [531,167,9,10] [583,208,1,43] [579,213,9,23] [606,190,1,36] [602,212,9,2] [618,168,1,47] [614,178,9,34] [630,165,1,20] [626,174,9,4] [642,150,1,26] [638,172,9,2] [665,199,1,19] [661,203,9,10] [700,244,1,35] [696,248,9,17]
+rects #f2637eff n=66 [64,96,1,22] [60,108,9,2] [76,89,1,30] [72,110,9,5] [88,107,1,32] [84,115,9,22] [123,65,1,28] [119,81,9,8] [147,46,1,22] [143,53,9,3] [159,37,1,33] [155,56,9,9] [170,51,1,40] [166,65,9,17] [182,57,1,38] [178,82,9,9] [194,73,1,21] [190,91,9,3] [206,92,1,41] [202,94,9,37] [217,129,1,42] [213,131,9,39] [241,140,1,34] [237,151,9,2] [253,150,1,28] [249,153,9,21] [276,147,1,25] [272,153,9,9] [288,149,1,28] [284,162,9,6] [312,143,1,50] [308,148,9,27] [323,171,1,25] [319,175,9,17] [382,110,1,32] [378,114,9,23] [406,107,1,31] [402,120,9,14] [429,117,1,28] [425,119,9,11] [453,102,1,23] [449,106,9,9] [465,96,1,35] [461,115,9,10] [477,112,1,35] [473,125,9,15] [488,134,1,28] [484,140,9,15] [500,148,1,40] [496,155,9,30] [512,170,1,32] [508,185,9,6] [547,163,1,46] [543,167,9,37] [559,199,1,40] [555,204,9,25] [571,220,1,29] [567,229,9,7] [594,202,1,25] [590,213,9,1] [653,170,1,48] [649,172,9,41] [677,200,1,47] [673,203,9,33] [689,227,1,39] [685,236,9,29]
+lines #34c98eff w=1 dash=dotted n=1 [0,248.5,728,248.5]
+clip none
+lines #2c3646ff w=1 dash=solid n=2 [728.5,0,728.5,372] [0,372.5,800,372.5]
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 736,351 "46600.00"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 736,292 "46700.00"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 736,232 "46800.00"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 736,173 "46900.00"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 736,114 "47000.00"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 736,54 "47100.00"
+text #9ba6b7ff font=0 size=12 align=center baseline=middle at 100,386 "02:00"
+text #9ba6b7ff font=0 size=12 align=center baseline=middle at 194,386 "04:00"
+text #9ba6b7ff font=0 size=12 align=center baseline=middle at 289,386 "06:00"
+text #9ba6b7ff font=0 size=12 align=center baseline=middle at 383,386 "08:00"
+text #9ba6b7ff font=0 size=12 align=center baseline=middle at 477,386 "10:00"
+text #9ba6b7ff font=0 size=12 align=center baseline=middle at 571,386 "12:00"
+text #9ba6b7ff font=0 size=12 align=center baseline=middle at 666,386 "14:00"
+rects #34c98eff n=1 [728,239,72,18]
+text #0b0e13ff font=0 size=12 align=left baseline=middle at 736,248 "46773.04"
+layer 1 repaint
+layer 2 repaint
+text #c9a25bff font=0 size=12 align=right baseline=middle at 720,14 "Reconnecting"
+text #d5dce6ff font=0 size=12 align=left baseline=middle at 8,14 "BTCUSDT · 15m"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 109,14 "O"
+text #34c98eff font=0 size=12 align=left baseline=middle at 120,14 "46745.35"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 186,14 "H"
+text #34c98eff font=0 size=12 align=left baseline=middle at 197,14 "46780.50"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 263,14 "L"
+text #34c98eff font=0 size=12 align=left baseline=middle at 274,14 "46721.45"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 340,14 "C"
+text #34c98eff font=0 size=12 align=left baseline=middle at 351,14 "46773.04"
+text #34c98eff font=0 size=12 align=left baseline=middle at 417,14 "+27.69 (+0.06%)"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 532,14 "Vol"
+text #34c98eff font=0 size=12 align=left baseline=middle at 557,14 "42.07K"

@@ -1,0 +1,18 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { hyperliquid } from '../../packages/tick/dist/feeds/hyperliquid.js';
+  import { bars, fakeNetwork } from './fake-network.js';
+  const HOUR = 3_600_000;
+  const candle = (b) => ({ t: b.time, T: b.time + HOUR - 1, s: 'BTC', i: '1h', o: String(b.open), h: String(b.high), l: String(b.low), c: String(b.close), v: String(b.volume), n: 10 });
+  const { fetch, WebSocket } = fakeNetwork({
+    http: (url, init) => {
+      const body = JSON.parse(init.body);
+      if (body.type === 'meta') return { universe: [{ name: 'BTC', szDecimals: 5 }] };
+      const { startTime, endTime } = body.req;
+      return bars(endTime, HOUR, Math.floor((endTime - startTime) / HOUR) + 1).filter((b) => b.time >= startTime).map(candle);
+    },
+    stream: () => [{ channel: 'candle', data: candle({ ...bars(Date.now(), HOUR, 1)[0], time: Math.floor(Date.now() / HOUR) * HOUR }) }],
+  });
+  const chart = createChart(document.getElementById('chart'), { feed: hyperliquid({ fetch, WebSocket }), symbol: 'BTC', interval: '1h' });
+</script>

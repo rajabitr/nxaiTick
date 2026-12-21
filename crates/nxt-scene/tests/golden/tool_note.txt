@@ -1,0 +1,28 @@
+# render 1 events
+drawing-created id=1 tool=52 pane=0 flags=0 z=0 anchors=1797796800000,98.5 line_color=#2962ffff text="Note" text_color=#d1d4dcff font_size=14 text_align=0 background_color=#1e222df2 border_color=#2962ffff
+selection id=1
+measure font=0 size=12 "Note"
+# render 2 events
+# frame
+layer 0 keep
+layer 1 repaint
+clip 0,0,742,372
+path fill=#2962ffff stroke=#ffffffff w=1.5 dash=solid M 251.13269,170.8927 C 251.13269,173.65413 248.89412,175.8927 246.13269,175.8927 C 243.37126,175.8927 241.13269,173.65413 241.13269,170.8927 C 241.13269,168.13127 243.37126,165.8927 246.13269,165.8927 C 248.89412,165.8927 251.13269,168.13127 251.13269,170.8927 Z
+path fill=#1e222df2 stroke=#2962ffff w=1 dash=solid M 225.79936,126.6927 L 266.46603,126.6927 C 268.67517,126.6927 270.46603,128.48357 270.46603,130.6927 L 270.46603,156.8927 C 270.46603,159.10184 268.67517,160.8927 266.46603,160.8927 L 225.79936,160.8927 C 223.59023,160.8927 221.79936,159.10184 221.79936,156.8927 L 221.79936,130.6927 C 221.79936,128.48357 223.59023,126.6927 225.79936,126.6927 Z
+text #d1d4dcff font=0 size=14 align=left baseline=middle at 229.79936,143.79271 "Note"
+clip none
+layer 2 repaint
+clip 0,0,742,372
+path fill=#ffffffff stroke=#2962ffff w=1.5 dash=solid M 250.63269,170.8927 C 250.63269,173.37798 248.61797,175.3927 246.13269,175.3927 C 243.64742,175.3927 241.63269,173.37798 241.63269,170.8927 C 241.63269,168.40742 243.64742,166.3927 246.13269,166.3927 C 248.61797,166.3927 250.63269,168.40742 250.63269,170.8927 Z
+clip none
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 8,14 "O"
+text #f2637eff font=0 size=12 align=left baseline=middle at 19,14 "101.57"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 71,14 "H"
+text #f2637eff font=0 size=12 align=left baseline=middle at 82,14 "101.97"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 134,14 "L"
+text #f2637eff font=0 size=12 align=left baseline=middle at 145,14 "100.28"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 197,14 "C"
+text #f2637eff font=0 size=12 align=left baseline=middle at 208,14 "100.60"
+text #f2637eff font=0 size=12 align=left baseline=middle at 260,14 "-0.97 (-0.96%)"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 368,14 "Vol"
+text #f2637eff font=0 size=12 align=left baseline=middle at 393,14 "2.83K"

@@ -1,0 +1,17 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { binance } from '../../packages/tick/dist/feeds/binance.js';
+  import { bars, fakeNetwork } from './fake-network.js';
+  const NOW = Date.UTC(2026, 5, 1);
+  const row = (b) => [b.time, b.open, b.high, b.low, b.close, b.volume].map(String);
+  const { fetch, WebSocket } = fakeNetwork({
+    http: (url) => {
+      if (url.includes('/exchangeInfo')) return { symbols: [{ symbol: 'BTCUSDT', baseAsset: 'BTC', quoteAsset: 'USDT', filters: [{ filterType: 'PRICE_FILTER', tickSize: '0.01000000' }] }] };
+      const limit = Number(/limit=(\d+)/.exec(url)[1]), end = /endTime=(\d+)/.exec(url)?.[1];
+      return bars(end ? Number(end) : NOW, 900_000, limit).map(row);
+    },
+    stream: () => [{ e: 'kline', k: { t: NOW + 900_000, o: '103', h: '106', l: '102', c: '105', v: '40' } }],
+  });
+  const chart = createChart(document.getElementById('chart'), { feed: binance({ fetch, WebSocket }), symbol: 'BTCUSDT', interval: '15m' });
+</script>

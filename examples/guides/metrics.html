@@ -1,0 +1,14 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { createSim } from '../../packages/tick/dist/sim.js';
+  import { bars } from './fake-network.js';
+  const history = bars(Date.UTC(2026, 0, 10), 3_600_000, 300), chart = createChart(document.getElementById('chart')), sim = createSim();
+  chart.setData(history, { interval: '1h' });
+  const { metrics: m, trades } = await sim.backtest({ strategy: 'sma-cross', params: { fast: 5, slow: 20, qty: 50 }, bars: history });
+  const net = trades.map((t) => Number(t.net)), sum = (a) => a.reduce((x, y) => x + y, 0);
+  console.log('win rate      ', m.win_rate, net.filter((n) => n > 0).length / net.length);
+  console.log('expectancy    ', m.expectancy, sum(net) / net.length);
+  console.log('profit factor ', m.profit_factor, sum(net.filter((n) => n > 0)) / -sum(net.filter((n) => n < 0)));
+  console.log(m); // every metric of the report
+</script>

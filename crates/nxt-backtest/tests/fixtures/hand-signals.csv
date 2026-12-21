@@ -1,0 +1,4 @@
+time_ms,side,entry,entry_price,stop,target,qty,max_bars,expiry_bars
+3600000,buy,market,,98,104,1,,
+14400000,sell,market,,103,97,2,,
+21600000,buy,limit,98.5,97,101,1,,3

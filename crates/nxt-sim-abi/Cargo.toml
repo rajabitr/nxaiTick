@@ -1,0 +1,25 @@
+[package]
+name = "nxt-sim-abi"
+description = "nxaiTick simulated broker and backtests behind a C ABI"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[lints]
+workspace = true
+
+# An `rlib` for the Rust crates and tests that use it, and a shared and a static library
+# for native hosts (see include/README.md).
+[lib]
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[dependencies]
+nxt-backtest = { path = "../nxt-backtest" }
+nxt-sim = { path = "../nxt-sim" }
+
+[dev-dependencies]
+nxt-indicators = { path = "../nxt-indicators" }

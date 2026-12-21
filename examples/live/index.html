@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>nxaiTick: live chart</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0f131a; color: #9ba6b7; font: 13px system-ui, sans-serif; }
+  header { display: flex; gap: 8px; align-items: center; padding: 8px 10px; flex-wrap: wrap; }
+  button, select { background: #1d2430; color: #e2e8f0; border: 1px solid #2c3646; border-radius: 4px; padding: 3px 8px; }
+  button.on { background: #2563eb; border-color: #2563eb; }
+  #state { margin-left: auto; }
+  #chart { position: absolute; top: 44px; left: 0; right: 0; bottom: 0; }
+</style>
+</head>
+<body>
+<header>
+  <select id="source">
+    <option value="binance:BTCUSDT">Binance spot · BTCUSDT</option>
+    <option value="binance:ETHUSDT">Binance spot · ETHUSDT</option>
+    <option value="usdm:BTCUSDT">Binance USD-M · BTCUSDT</option>
+    <option value="hyperliquid:BTC">Hyperliquid · BTC</option>
+  </select>
+  <span id="intervals"></span>
+  <select id="zone">
+    <option value="UTC">UTC</option>
+    <option value="local">Local time</option>
+    <option value="Asia/Tehran">Asia/Tehran</option>
+    <option value="America/New_York">America/New_York</option>
+  </select>
+  <button id="theme">Light</button>
+  <span id="state">loading…</span>
+</header>
+<div id="chart"></div>
+<script type="module">
+import { createChart } from '../../packages/tick/dist/index.js';
+import { binance } from '../../packages/tick/dist/feeds/binance.js';
+import { hyperliquid } from '../../packages/tick/dist/feeds/hyperliquid.js';
+
+// One feed per source, created once and reused when switching back.
+const feeds = { binance: binance(), usdm: binance({ market: 'usdm' }), hyperliquid: hyperliquid() };
+const state = document.getElementById('state');
+const chart = createChart(document.getElementById('chart'), { feed: feeds.binance, symbol: 'BTCUSDT', interval: '15m' });
+window.chart = chart;
+
+chart.on('feedState', (s) => { state.textContent = s; });
+chart.on('error', (e) => { state.textContent = 'error: ' + e.message; console.error(e); });
+chart.ready.then(() => { state.textContent = 'live'; });
+
+let interval = '15m';
+const box = document.getElementById('intervals');
+for (const iv of ['1m', '5m', '15m', '1h', '4h', '1d', '1w']) {
+  const b = document.createElement('button');
+  b.textContent = iv;
+  b.className = iv === interval ? 'on' : '';
+  b.onclick = async () => {
+    for (const x of box.children) x.className = '';
+    b.className = 'on';
+    interval = iv;
+    await chart.setInterval(iv);
+  };
+  box.append(b);
+}
+document.getElementById('source').onchange = async (e) => {
+  const [name, symbol] = e.target.value.split(':');
+  await chart.setFeed(feeds[name], { symbol, interval });
+};
+document.getElementById('zone').onchange = (e) => chart.setTimeZone(e.target.value);
+let light = false;
+document.getElementById('theme').onclick = (e) => {
+  light = !light;
+  chart.setTheme(light ? 'light' : 'dark');
+  e.target.textContent = light ? 'Dark' : 'Light';
+  document.body.style.background = light ? '#fbfcfd' : '#0f131a';
+};
+</script>
+</body>
+</html>

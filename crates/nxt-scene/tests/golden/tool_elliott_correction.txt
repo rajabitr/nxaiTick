@@ -1,0 +1,34 @@
+# render 1 events
+drawing-created id=1 tool=97 pane=0 flags=0 z=0 anchors=1797753600000,101.5;1797796800000,98;1797832800000,100;1797890400000,95.5 line_color=#ff9800ff line_width=2 line_dash=0 text_color=#ff9800ff font_size=12 show_labels=true
+selection id=1
+measure font=0 size=12 "A"
+measure font=0 size=12 "B"
+# render 2 events
+# frame
+layer 0 keep
+layer 1 repaint
+clip 0,0,742,372
+path fill=#00000000 stroke=#ff9800ff w=2 dash=solid M 102.055016,62.785397 L 246.13269,188.91058 L 366.19742,116.83904 L 558.30096,279
+text #ff9800ff font=0 size=12 align=left baseline=middle at 98.555016,48.985397 "0"
+text #ff9800ff font=0 size=12 align=left baseline=middle at 242.63269,202.71059 "A"
+text #ff9800ff font=0 size=12 align=left baseline=middle at 362.69742,103.03905 "B"
+text #ff9800ff font=0 size=12 align=left baseline=middle at 554.80096,292.8 "C"
+clip none
+layer 2 repaint
+clip 0,0,742,372
+path fill=#ffffffff stroke=#2962ffff w=1.5 dash=solid M 106.555016,62.785397 C 106.555016,65.270676 104.5403,67.2854 102.055016,67.2854 C 99.56973,67.2854 97.555016,65.270676 97.555016,62.785397 C 97.555016,60.300114 99.56973,58.285397 102.055016,58.285397 C 104.5403,58.285397 106.555016,60.300114 106.555016,62.785397 Z
+path fill=#ffffffff stroke=#2962ffff w=1.5 dash=solid M 250.63269,188.91058 C 250.63269,191.39586 248.61797,193.41058 246.13269,193.41058 C 243.64742,193.41058 241.63269,191.39586 241.63269,188.91058 C 241.63269,186.42531 243.64742,184.41058 246.13269,184.41058 C 248.61797,184.41058 250.63269,186.42531 250.63269,188.91058 Z
+path fill=#ffffffff stroke=#2962ffff w=1.5 dash=solid M 370.69742,116.83904 C 370.69742,119.324326 368.6827,121.33904 366.19742,121.33904 C 363.71213,121.33904 361.69742,119.324326 361.69742,116.83904 C 361.69742,114.35376 363.71213,112.33904 366.19742,112.33904 C 368.6827,112.33904 370.69742,114.35376 370.69742,116.83904 Z
+path fill=#ffffffff stroke=#2962ffff w=1.5 dash=solid M 562.80096,279 C 562.80096,281.4853 560.78625,283.5 558.30096,283.5 C 555.8157,283.5 553.80096,281.4853 553.80096,279 C 553.80096,276.5147 555.8157,274.5 558.30096,274.5 C 560.78625,274.5 562.80096,276.5147 562.80096,279 Z
+clip none
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 8,14 "O"
+text #f2637eff font=0 size=12 align=left baseline=middle at 19,14 "101.57"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 71,14 "H"
+text #f2637eff font=0 size=12 align=left baseline=middle at 82,14 "101.97"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 134,14 "L"
+text #f2637eff font=0 size=12 align=left baseline=middle at 145,14 "100.28"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 197,14 "C"
+text #f2637eff font=0 size=12 align=left baseline=middle at 208,14 "100.60"
+text #f2637eff font=0 size=12 align=left baseline=middle at 260,14 "-0.97 (-0.96%)"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 368,14 "Vol"
+text #f2637eff font=0 size=12 align=left baseline=middle at 393,14 "2.83K"

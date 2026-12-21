@@ -1,0 +1,14 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { createSim } from '../../packages/tick/dist/sim.js';
+  import { bars } from './fake-network.js';
+  const history = bars(Date.UTC(2026, 0, 10), 3_600_000, 300);
+  const chart = createChart(document.getElementById('chart')), sim = createSim();
+  chart.setData(history, { interval: '1h' });
+  for (const [strategy, params] of [['sma-cross', { fast: 5, slow: 20 }], ['rsi-reversion', { length: 7, lower: 35, exit: 55 }], ['donchian', { entry: 20, exit: 10 }]]) {
+    const { metrics, trades } = await sim.backtest({ strategy, params: { ...params, qty: 50 }, bars: history });
+    console.log(strategy.padEnd(14), String(metrics.trades).padStart(3), 'trades, net', metrics.net_profit);
+    if (strategy === 'donchian') chart.trading.setTrades(trades);
+  }
+</script>

@@ -1,0 +1,4 @@
+entry_time_ms,side,entry_price,exit_time_ms,exit_price,exit_reason
+7200000,buy,101,10800000,104,take_profit
+18000000,sell,101,18000000,103,stop_loss
+25200000,buy,98.5,28800000,101,take_profit

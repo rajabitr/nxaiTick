@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nxaiTick: terminal</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0f131a; }
+  body.light { background: #fbfcfd; }
+  #terminal { position: absolute; inset: 0; }
+</style>
+<!-- The packages as they are built in this repository; an application with a bundler imports them by name. -->
+<script type="importmap">
+{
+  "imports": {
+    "@nxai/tick": "../../packages/tick/dist/index.js",
+    "@nxai/tick/studies": "../../packages/tick/dist/studies.js",
+    "@nxai/tick/feeds/binance": "../../packages/tick/dist/feeds/binance.js",
+    "@nxai/tick-ui": "../../packages/tick-ui/dist/index.js",
+    "@nxai/tick-ui/": "../../packages/tick-ui/dist/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="terminal"></div>
+<script type="module">
+// The whole terminal in one call: top bar, drawing toolbar, one or more charts, dialogs.
+//   ?offline     the recorded BTCUSDT 1h bars of examples/detect instead of Binance
+//   ?lang=fa     Persian, right to left, with Persian digits
+//   ?layout=4    four linked charts (1, 2h, 2v, 3, 4, 6, 8)
+//   ?theme=light the light theme
+import { binance } from '@nxai/tick/feeds/binance';
+import { mountTerminal } from '@nxai/tick-ui';
+
+const query = new URLSearchParams(location.search);
+const offline = query.has('offline');
+const lang = query.get('lang') ?? 'en';
+const theme = query.get('theme') === 'light' ? 'light' : 'dark';
+document.body.classList.toggle('light', theme === 'light');
+
+const RECORDED = '../detect/btcusdt-1h-1000.json';
+const barOf = ([time, open, high, low, close, volume]) => ({ time, open: +open, high: +high, low: +low, close: +close, volume: +volume });
+
+/** A feed of the recording: one symbol, 1h bars, from which the chart makes longer intervals. */
+async function recordedFeed() {
+  const bars = (await (await fetch(RECORDED)).json()).map(barOf);
+  return {
+    resolveSymbol: async (name) => {
+      if (name !== 'BTCUSDT') throw new Error(`only BTCUSDT is recorded, not ${name}`);
+      return { name, description: 'Bitcoin / TetherUS, recorded', baseIntervals: ['1h'], pricePrecision: 2 };
+    },
+    getBars: async ({ before, limit }) => {
+      const older = bars.filter((bar) => before === undefined || bar.time < before);
+      return { bars: older.slice(-limit), noMore: older.length <= limit };
+    },
+    subscribe: () => () => undefined,
+    searchSymbols: async (text) => ('BTCUSDT'.includes(text.toUpperCase()) ? [{ name: 'BTCUSDT', description: 'Bitcoin / TetherUS, recorded' }] : []),
+  };
+}
+
+const feed = offline ? await recordedFeed() : binance();
+const terminal = mountTerminal(document.getElementById('terminal'), {
+  feed,
+  symbol: 'BTCUSDT',
+  interval: '1h',
+  theme,
+  layout: query.get('layout') ?? '1',
+  locale: lang,
+  digits: lang === 'fa' ? 'native' : 'latin',
+  intervals: offline ? ['1h', '2h', '4h', '6h', '12h', '1d', '1w'] : undefined,
+});
+// For the console: the terminal, and its first chart.
+window.terminal = terminal;
+window.chart = terminal.charts[0];
+</script>
+</body>
+</html>

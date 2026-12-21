@@ -1,0 +1,12 @@
+# Prints the tool table of nxt-drawings as JSON, for tools/tool-table.mjs.
+# Not a member of the workspace: it is a tool, and the empty [workspace] keeps it apart.
+[package]
+name = "tool-table"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+nxt-drawings = { path = "../../crates/nxt-drawings" }

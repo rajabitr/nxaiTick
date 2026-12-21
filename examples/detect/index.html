@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>nxaiTick: pattern detection</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0f131a; color: #9ba6b7; font: 13px system-ui, sans-serif; }
+  header { display: flex; gap: 10px; align-items: center; padding: 6px 10px; flex-wrap: wrap; border-bottom: 1px solid #1d2430; }
+  header b { color: #e2e8f0; font-weight: 600; }
+  button { background: #1d2430; color: #e2e8f0; border: 1px solid #2c3646; border-radius: 4px; padding: 3px 9px; font: inherit; }
+  button.primary { background: #2563eb; border-color: #2563eb; }
+  label { display: inline-flex; gap: 4px; align-items: center; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+  #state { margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 35%; }
+  main { position: absolute; top: var(--top, 44px); left: 0; right: 0; bottom: 0; display: flex; }
+  #chart { flex: 1; position: relative; }
+  aside { width: 300px; border-left: 1px solid #1d2430; overflow-y: auto; }
+  aside h2 { font-size: 12px; font-weight: 600; color: #e2e8f0; margin: 10px 10px 4px; }
+  aside ol { list-style: none; margin: 0; padding: 0; }
+  aside li { display: grid; grid-template-columns: 12px 36px 1fr; gap: 6px; align-items: center; padding: 5px 10px; cursor: pointer; }
+  aside li:hover { background: #161c26; }
+  aside li.on { background: #1d2430; color: #e2e8f0; }
+  aside li small { grid-column: 3; color: #64748b; }
+  #log { padding: 0 10px 10px; color: #64748b; white-space: pre-line; }
+</style>
+</head>
+<body>
+<header id="bar">
+  <b>BTCUSDT 1h</b> <span id="source"></span>
+  <span id="kinds"></span>
+  <label>sensitivity <input type="range" id="sensitivity" min="0" max="1" step="0.05" value="0.5"> <span id="sensitivityValue">0.50</span></label>
+  <button id="detect" class="primary">Detect</button>
+  <button id="push" title="The next bar closes on the other side of the dashed line">push a bar across the line</button>
+  <span id="state"></span>
+</header>
+<main>
+  <div id="chart"></div>
+  <aside>
+    <h2>Candidates, best first (click to show or hide)</h2>
+    <ol id="list"></ol>
+    <h2>Events</h2>
+    <div id="log"></div>
+  </aside>
+</main>
+<script type="module">
+import { createChart } from '../../packages/tick/dist/index.js';
+
+// One colour per kind of the detector, in the order of the Detect mask.
+const KINDS = { trend_line: '#38bdf8', channel: '#a78bfa', compression: '#f472b6', swing: '#f59e0b', level: '#22c55e' };
+const HOUR = 3_600_000;
+const LIVE = 'https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1h&limit=1000';
+const RECORDED = './btcusdt-1h-1000.json';
+
+const $ = (id) => document.getElementById(id);
+const say = (text) => { $('state').textContent = text; $('state').title = text; };
+const log = (text) => { $('log').textContent = `${new Date().toLocaleTimeString()}  ${text}\n` + $('log').textContent; };
+/** An element with a class and a text, or children. */
+const el = (tag, className, ...content) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  node.append(...content);
+  return node;
+};
+const swatch = (color) => {
+  const node = el('span', 'swatch');
+  node.style.background = color;
+  return node;
+};
+const fit = () => document.body.style.setProperty('--top', $('bar').offsetHeight + 'px');
+addEventListener('resize', fit);
+
+// The bars: Binance's public REST endpoint, or with ?offline the recording beside this page.
+// A failed request falls back to the recording.
+const offline = new URLSearchParams(location.search).has('offline');
+let rows;
+let source = offline ? 'recorded' : 'Binance REST';
+try {
+  const response = await fetch(offline ? RECORDED : LIVE);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  rows = await response.json();
+} catch (error) {
+  if (offline) throw error;
+  source = `recorded (Binance: ${error.message})`;
+  rows = await (await fetch(RECORDED)).json();
+}
+$('source').textContent = `· ${source}, ${rows.length} bars`;
+const bars = rows.map(([time, open, high, low, close, volume]) => ({ time, open: +open, high: +high, low: +low, close: +close, volume: +volume }));
+
+// A feed of those bars, so that the page can add a bar and the alert can fire.
+let push;
+const feed = {
+  resolveSymbol: async (name) => ({ name, description: source, baseIntervals: ['1h'], pricePrecision: 2 }),
+  getBars: async ({ before, limit }) => {
+    const older = bars.filter((bar) => before === undefined || bar.time < before);
+    return { bars: older.slice(-limit), noMore: older.length <= limit };
+  },
+  subscribe: (request, onData) => {
+    push = onData;
+    return () => { push = undefined; };
+  },
+};
+
+for (const [kind, color] of Object.entries(KINDS)) {
+  const box = document.createElement('input');
+  box.type = 'checkbox';
+  box.value = kind;
+  box.checked = true;
+  $('kinds').append(el('label', '', box, swatch(color), kind.replace('_', ' ')));
+}
+$('sensitivity').oninput = () => { $('sensitivityValue').textContent = (+$('sensitivity').value).toFixed(2); };
+fit();
+
+const chart = createChart($('chart'));
+window.chart = chart;
+chart.on('error', (e) => { say('error: ' + e.message); console.error(e); });
+await chart.setFeed(feed, { symbol: 'BTCUSDT', interval: '1h' });
+
+// ---- Detection ----
+
+/** The style a candidate is drawn in: the colour of its kind; a channel and a triangle are filled. */
+const styleOf = (c) => ({
+  lineColor: KINDS[c.kind],
+  lineWidth: 2,
+  ...(c.kind === 'channel' || c.kind === 'compression' ? { fillColor: KINDS[c.kind] + '1f' } : {}),
+});
+
+const shown = new Map(); // candidate → its drawing handle
+async function detect() {
+  for (const handle of shown.values()) handle.remove();
+  shown.clear();
+  const kinds = [...$('kinds').querySelectorAll('input:checked')].map((input) => input.value);
+  if (kinds.length === 0) return say('pick at least one kind');
+  const sensitivity = +$('sensitivity').value;
+  const started = performance.now();
+  const found = await chart.detect({ kinds, sensitivity });
+  // The best candidate of each kind is drawn; the list shows them all, best first.
+  const best = [];
+  for (const c of found) if (!best.some((b) => b.kind === c.kind)) best.push(c);
+  chart.drawings.addDetected(best, styleOf).forEach((handle, i) => shown.set(best[i], handle));
+  const list = $('list');
+  list.replaceChildren();
+  for (const c of found) {
+    const when = new Date(c.anchors[0].time).toISOString().slice(5, 16).replace('T', ' ');
+    const item = el('li', shown.has(c) ? 'on' : '', swatch(KINDS[c.kind]), el('span', '', c.score.toFixed(2)), el('span', '', c.label),
+      el('small', '', `${c.tool}, ${c.pivots.length} pivots, from ${when}`));
+    item.onclick = () => {
+      if (shown.has(c)) {
+        shown.get(c).remove();
+        shown.delete(c);
+      } else shown.set(c, c.add(styleOf(c)));
+      item.className = shown.has(c) ? 'on' : '';
+    };
+    list.append(item);
+  }
+  window.found = found;
+  say(`${found.length} candidates at sensitivity ${sensitivity.toFixed(2)} in ${Math.round(performance.now() - started)} ms`);
+}
+$('detect').onclick = detect;
+
+// ---- A signal drawn with the levels preset ----
+
+// A trade idea computed here, the way an application would: 40 bars before the end, in the
+// direction of the last two days, a stop one average bar range away, targets at 1R and 2R.
+const n = bars.length;
+const at = bars[n - 40];
+const direction = bars[n - 1].close < bars[n - 49].close ? 'short' : 'long';
+const range = bars.slice(n - 54, n - 40).reduce((sum, bar) => sum + bar.high - bar.low, 0) / 14;
+const sign = direction === 'long' ? 1 : -1;
+chart.signals.setMap('idea', [
+  { tool: 'arrow_up', anchors: [0], labelText: true, direction: 'long', style: { textColor: '#e2e8f0' } },
+  { tool: 'arrow_down', anchors: [0], labelText: true, direction: 'short', style: { textColor: '#e2e8f0' } },
+  { preset: 'levels', anchors: [0, { point: 0, offset: 24 }] },
+]);
+chart.signals.set([{
+  id: 1,
+  type: 'idea',
+  direction,
+  points: [{ time: at.time, price: direction === 'long' ? at.low : at.high }],
+  entry: at.close,
+  stop: at.close - sign * range,
+  targets: [at.close + sign * range, at.close + 2 * sign * range],
+  label: `${direction} idea`,
+}]);
+chart.on('signal:click', ({ id }) => log(`signal ${id} clicked`));
+
+// ---- An alert on a horizontal line at the last price ----
+
+const last = bars[n - 1];
+const line = chart.drawings.add('horizontal_line', [{ time: last.time, price: last.close }], { lineColor: '#eab308', lineDash: 'dashed' });
+const alertId = line.setAlert({ when: 'cross', repeat: 'every', label: 'last close' });
+chart.on('alert', (a) => log(`alert ${a.alertId}: ${a.label} crossed ${a.direction} at ${a.price.toFixed(2)} (line ${a.linePrice.toFixed(2)})`));
+chart.on('drawing:rejected', (r) => log(`refused #${r.id}: ${r.reason}`));
+log(`alert ${alertId} set on the line at ${last.close.toFixed(2)}`);
+
+// Each push adds a bar that closes on the other side of the line from the bar before it; the
+// first one only lets the alert learn the side.
+let time = last.time;
+let side = -1;
+$('push').onclick = () => {
+  if (!push) return say('the feed is not live');
+  const open = last.close * (1 - side * 0.004);
+  const close = last.close * (1 + side * 0.004);
+  time += HOUR;
+  push({ time, open, high: Math.max(open, close) * 1.001, low: Math.min(open, close) * 0.999, close, volume: 1 });
+  say(`pushed a bar closing ${side > 0 ? 'above' : 'below'} the line`);
+  side = -side;
+};
+
+await detect();
+</script>
+</body>
+</html>

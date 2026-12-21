@@ -1,0 +1,14 @@
+<div id="chart" style="height: 400px"></div>
+<button id="line">Trend line</button> <button id="fib">Fibonacci (stays armed)</button> <button id="off">Cursor</button>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  chart.setData(bars(Date.UTC(2026, 0, 10), 3_600_000, 400), { interval: '1h' });
+  const arm = (id, tool, options) => document.getElementById(id).addEventListener('click', () => chart.drawings.setTool(tool, options));
+  arm('line', 'trend_line');                       // one trend line, then back to the cursor
+  arm('fib', 'fib_retracement', { stay: true });   // stays armed after each drawing
+  arm('off', 'cursor');
+  chart.on('tool', ({ tool, stay }) => console.log('armed:', tool, stay));
+  chart.on('drawing:created', (drawing) => console.log('drawn:', drawing.id, drawing.tool));
+</script>

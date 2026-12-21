@@ -1,0 +1,29 @@
+[package]
+name = "nxt-drawings"
+description = "nxaiTick drawing engine: the model, the tools, hit-testing, editing, history and JSON"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# Pure-Rust math (`atan2`, `sin`, `cos`, `sqrt`), so results are bit-identical on every target.
+libm = "0.2"
+nxt-protocol = { path = "../nxt-protocol" }
+# The detector's candidates as drawing records (`detect` module).
+nxt-patterns = { path = "../nxt-patterns", optional = true }
+
+[features]
+# `detect`: the pattern detector's candidates as drawing records, for the chart's Detect
+# command and for the detector module (nxt-detect-wasm).
+detect = ["dep:nxt-patterns"]
+
+[dev-dependencies]
+# The detector's candidates become drawings without translation: checked in tests.
+nxt-patterns = { path = "../nxt-patterns" }

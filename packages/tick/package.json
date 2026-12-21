@@ -1,0 +1,86 @@
+{
+  "name": "@nxai/tick",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rajabitr/nxaiTick.git",
+    "directory": "packages/tick"
+  },
+  "homepage": "https://rajabitr.github.io/nxaiTick/",
+  "bugs": {
+    "url": "https://github.com/rajabitr/nxaiTick/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./feeds/binance": {
+      "types": "./dist/feeds/binance.d.ts",
+      "default": "./dist/feeds/binance.js"
+    },
+    "./feeds/hyperliquid": {
+      "types": "./dist/feeds/hyperliquid.d.ts",
+      "default": "./dist/feeds/hyperliquid.js"
+    },
+    "./feeds/restws": {
+      "types": "./dist/feeds/restws.d.ts",
+      "default": "./dist/feeds/restws.js"
+    },
+    "./feeds/udf": {
+      "types": "./dist/feeds/udf.d.ts",
+      "default": "./dist/feeds/udf.js"
+    },
+    "./feeds/csv": {
+      "types": "./dist/feeds/csv.d.ts",
+      "default": "./dist/feeds/csv.js"
+    },
+    "./feeds/kit": {
+      "types": "./dist/feeds/kit.d.ts",
+      "default": "./dist/feeds/kit.js"
+    },
+    "./sources": {
+      "types": "./dist/sources.d.ts",
+      "default": "./dist/sources.js"
+    },
+    "./studies": {
+      "types": "./dist/studies.d.ts",
+      "default": "./dist/studies.js"
+    },
+    "./drawings": {
+      "types": "./dist/drawings.d.ts",
+      "default": "./dist/drawings.js"
+    },
+    "./replay": {
+      "types": "./dist/replay-bar.d.ts",
+      "default": "./dist/replay-bar.js"
+    },
+    "./sim": {
+      "types": "./dist/sim.d.ts",
+      "default": "./dist/sim.js"
+    },
+    "./webgl": {
+      "types": "./dist/webgl.d.ts",
+      "default": "./dist/webgl.js"
+    },
+    "./nxt.wasm": "./dist/nxt.wasm",
+    "./nxt-sim.wasm": "./dist/nxt-sim.wasm",
+    "./nxt-detect.wasm": "./dist/nxt-detect.wasm"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.json --removeComments --declaration false",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0"
+  }
+}

@@ -1,0 +1,17 @@
+[package]
+name = "nxt-signals"
+description = "nxaiTick signal overlay: a mapping table the application supplies turns signals into drawings"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+nxt-protocol = { path = "../nxt-protocol" }
+nxt-drawings = { path = "../nxt-drawings" }

@@ -1,0 +1,29 @@
+# render 1 events
+drawing-created id=1 tool=113 pane=0 flags=0 z=0 anchors=1797789600000,97;1797854400000,101 line_color=#2962ffff fill_color=#2962ff26 text_color=#ffffffff font_size=12
+selection id=1
+# frame
+layer 0 keep
+layer 1 repaint
+clip 0,0,742,372
+path fill=#2962ff26 stroke=#2962ffff w=1 dash=solid M 222.11974,80.803276 L 438.23624,80.803276 L 438.23624,224.94635 L 222.11974,224.94635 Z
+path fill=#00000000 stroke=#2962ffff w=1 dash=solid M 330.17798,224.94635 L 330.17798,80.803276
+path fill=#2962ffff stroke=#00000000 w=1 dash=solid M 330.17798,80.803276 L 334.17798,88.803276 L 326.17798,88.803276 Z
+path fill=#2962ffff stroke=#00000000 w=1 dash=solid M 280.17798,51.203278 L 380.17798,51.203278 C 382.38712,51.203278 384.17798,52.994137 384.17798,55.203278 L 384.17798,72.803276 C 384.17798,75.01241 382.38712,76.803276 380.17798,76.803276 L 280.17798,76.803276 C 277.96884,76.803276 276.17798,75.01241 276.17798,72.803276 L 276.17798,55.203278 C 276.17798,52.994137 277.96884,51.203278 280.17798,51.203278 Z
+text #ffffffff font=0 size=12 align=center baseline=middle at 330.17798,64.00328 "+4.00 (+4.12%)"
+clip none
+layer 2 repaint
+clip 0,0,742,372
+path fill=#ffffffff stroke=#2962ffff w=1.5 dash=solid M 226.61974,224.94635 C 226.61974,227.43163 224.60501,229.44635 222.11974,229.44635 C 219.63446,229.44635 217.61974,227.43163 217.61974,224.94635 C 217.61974,222.46107 219.63446,220.44635 222.11974,220.44635 C 224.60501,220.44635 226.61974,222.46107 226.61974,224.94635 Z
+path fill=#ffffffff stroke=#2962ffff w=1.5 dash=solid M 442.73624,80.803276 C 442.73624,83.28856 440.72153,85.303276 438.23624,85.303276 C 435.75095,85.303276 433.73624,83.28856 433.73624,80.803276 C 433.73624,78.31799 435.75095,76.303276 438.23624,76.303276 C 440.72153,76.303276 442.73624,78.31799 442.73624,80.803276 Z
+clip none
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 8,14 "O"
+text #f2637eff font=0 size=12 align=left baseline=middle at 19,14 "101.57"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 71,14 "H"
+text #f2637eff font=0 size=12 align=left baseline=middle at 82,14 "101.97"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 134,14 "L"
+text #f2637eff font=0 size=12 align=left baseline=middle at 145,14 "100.28"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 197,14 "C"
+text #f2637eff font=0 size=12 align=left baseline=middle at 208,14 "100.60"
+text #f2637eff font=0 size=12 align=left baseline=middle at 260,14 "-0.97 (-0.96%)"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 368,14 "Vol"
+text #f2637eff font=0 size=12 align=left baseline=middle at 393,14 "2.83K"

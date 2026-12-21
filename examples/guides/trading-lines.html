@@ -1,0 +1,14 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const history = bars(Date.UTC(2026, 0, 10), 3_600_000, 300), last = history.at(-1).close;
+  const chart = createChart(document.getElementById('chart')), t = chart.trading;
+  chart.setData(history, { interval: '1h' });
+  t.setOrder({ id: 1, side: 'buy', kind: 'limit', price: last - 3, qty: 0.5, label: 'Buy' });
+  t.setPosition({ id: 1, side: 'long', price: last - 6, qty: 1, pnl: 6, stop: last - 10, target: last + 4 });
+  const [a, b] = [history[250], history[270]];
+  t.setTrades([{ entryTime: a.time, entryPrice: a.close, exitTime: b.time, exitPrice: b.close, side: 'long', result: 1 }]);
+  chart.on('order:drag', ({ id, price, phase }) => phase === 'done' && t.setOrder({ id, side: 'buy', kind: 'limit', price, qty: 0.5, label: 'Buy' }));
+  chart.on('order:cancel', ({ id }) => t.removeOrder(id));
+</script>

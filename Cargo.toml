@@ -1,0 +1,70 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+exclude = ["spikes"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
+publish = false
+repository = "https://github.com/rajabitr/nxaiTick"
+homepage = "https://rajabitr.github.io/nxaiTick/"
+
+# No crate in the workspace contains `unsafe` code. Each crate inherits this with
+# `[lints] workspace = true`.
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+# Speed first: spike D measured `opt-level = "z"` at 7 times slower per frame for no
+# saving in size. Re-examined against the size budget at the end of M3.
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Crates off the frame path are built for size. Measured at M5: the
+# WebAssembly core drops from 249,368 to 239,036 bytes gzipped, frame
+# benchmarks do not move, and Detect over 1,000 bars goes from 1.2 to 3.1 ms.
+# nxt-drawings at "s" (M6): 7.4 kB smaller; frames with 200 drawings
+# 138 -> 151 us, others unchanged.
+[profile.release.package.nxt-drawings]
+opt-level = "s"
+
+[profile.release.package.nxt-patterns]
+opt-level = "z"
+
+[profile.release.package.nxt-signals]
+opt-level = "s"
+
+[profile.release.package.nxt-protocol]
+opt-level = "s"
+
+[profile.release.package.nxt-indicators]
+opt-level = "s"
+
+# The WebAssembly chart core for the web, as tools/build-wasm.mjs builds it: release, with
+# the crates that hold most of its code built for size. Measured at M9 (after wasm-opt):
+# nxt-scene at "s" 18 kB smaller gzipped, nxt-drawings at "z" 6.5 kB, nxt-abi at "s" 3 kB,
+# nxt-replay at "s" 0.4 kB. Native builds keep the release settings above.
+# Frames are as fast as before or faster, measured with nxt-bench built for WebAssembly and
+# run in Node: the hot paths of these crates are marked #[inline], which "s" honours, and
+# nxt-protocol writes the display list a block at a time. nxt-core at "z" (9 kB) made a pan
+# 25% slower and nxt-indicators at "z" (3.4 kB) adding an indicator 30% slower: not taken.
+[profile.web]
+inherits = "release"
+
+[profile.web.package.nxt-scene]
+opt-level = "s"
+
+[profile.web.package.nxt-drawings]
+opt-level = "z"
+
+[profile.web.package.nxt-replay]
+opt-level = "s"
+
+[profile.web.package.nxt-abi]
+opt-level = "s"

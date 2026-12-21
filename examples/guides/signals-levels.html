@@ -1,0 +1,13 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  const data = bars(Date.UTC(2026, 0, 10), 3_600_000, 400);
+  chart.setData(data, { interval: '1h' });
+  const at = (bar) => data[bar].time;   // the time of a bar, in milliseconds
+  chart.signals.setMap('idea', [{ preset: 'levels' }]);
+  chart.signals.set([{
+    id: 1, type: 'idea', direction: 'long', points: [{ time: at(340), price: 92 }], entry: 92, stop: 89, targets: [95, 98],
+  }]);
+</script>

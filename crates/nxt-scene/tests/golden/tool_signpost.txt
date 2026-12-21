@@ -1,0 +1,29 @@
+# render 1 events
+drawing-created id=1 tool=54 pane=0 flags=0 z=0 anchors=1797796800000,98.5 line_color=#2962ffff text="Signpost" text_color=#ffffffff font_size=14 text_align=1 background_color=#2962ffff border_color=#00000000
+selection id=1
+measure font=0 size=12 "Signpost"
+# render 2 events
+# frame
+layer 0 keep
+layer 1 repaint
+clip 0,0,742,372
+path fill=#00000000 stroke=#2962ffff w=2 dash=solid M 246.13269,170.8927 L 246.13269,122.8927
+path fill=#2962ffff stroke=#00000000 w=1 dash=solid M 249.13269,170.8927 C 249.13269,172.54956 247.78955,173.8927 246.13269,173.8927 C 244.47583,173.8927 243.13269,172.54956 243.13269,170.8927 C 243.13269,169.23584 244.47583,167.8927 246.13269,167.8927 C 247.78955,167.8927 249.13269,169.23584 249.13269,170.8927 Z
+path fill=#2962ffff stroke=#00000000 w=1 dash=solid M 211.46602,92.6927 L 280.79935,92.6927 C 283.00848,92.6927 284.79935,94.48357 284.79935,96.6927 L 284.79935,118.8927 C 284.79935,121.10184 283.00848,122.8927 280.79935,122.8927 L 211.46602,122.8927 C 209.25688,122.8927 207.46602,121.10184 207.46602,118.8927 L 207.46602,96.6927 C 207.46602,94.48357 209.25688,92.6927 211.46602,92.6927 Z
+text #ffffffff font=0 size=14 align=center baseline=middle at 246.13269,107.7927 "Signpost"
+clip none
+layer 2 repaint
+clip 0,0,742,372
+path fill=#ffffffff stroke=#2962ffff w=1.5 dash=solid M 250.63269,170.8927 C 250.63269,173.37798 248.61797,175.3927 246.13269,175.3927 C 243.64742,175.3927 241.63269,173.37798 241.63269,170.8927 C 241.63269,168.40742 243.64742,166.3927 246.13269,166.3927 C 248.61797,166.3927 250.63269,168.40742 250.63269,170.8927 Z
+clip none
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 8,14 "O"
+text #f2637eff font=0 size=12 align=left baseline=middle at 19,14 "101.57"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 71,14 "H"
+text #f2637eff font=0 size=12 align=left baseline=middle at 82,14 "101.97"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 134,14 "L"
+text #f2637eff font=0 size=12 align=left baseline=middle at 145,14 "100.28"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 197,14 "C"
+text #f2637eff font=0 size=12 align=left baseline=middle at 208,14 "100.60"
+text #f2637eff font=0 size=12 align=left baseline=middle at 260,14 "-0.97 (-0.96%)"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 368,14 "Vol"
+text #f2637eff font=0 size=12 align=left baseline=middle at 393,14 "2.83K"

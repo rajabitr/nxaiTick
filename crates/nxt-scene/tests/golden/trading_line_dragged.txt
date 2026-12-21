@@ -1,0 +1,34 @@
+# render 1 events
+order-line-dragged id=1 which=0 price=99.93 moving
+# frame
+layer 0 keep
+layer 1 keep
+layer 2 repaint
+clip 0,0,742,372
+lines #3b82f6ff w=1 dash=dashed n=1 [0,119.5,734,119.5]
+rects #0f131aff n=1 [601,110.5,133,18]
+text #3b82f6ff font=0 size=12 align=center baseline=middle at 638.5,119.5 "Buy limit"
+text #3b82f6ff font=0 size=12 align=center baseline=middle at 696,119.5 "0.50"
+text #3b82f6ff font=0 size=12 align=center baseline=middle at 725,119.5 "×"
+lines #3b82f6ff w=1 dash=solid n=6 [601,110.5,734,110.5] [601,128.5,734,128.5] [601,110.5,601,128.5] [734,110.5,734,128.5] [676,110.5,676,128.5] [716,110.5,716,128.5]
+clip none
+rects #3b82f6ff n=1 [742,110.5,58,18]
+text #0b0e13ff font=0 size=12 align=left baseline=middle at 750,119.5 "99.93"
+clip 0,0,742,372
+lines #8a96a8ff w=1 dash=dashed n=2 [198.5,0,198.5,372] [0,119.5,742,119.5]
+clip none
+rects #3b475bff n=1 [742,111,58,18]
+text #f3f6faff font=0 size=12 align=left baseline=middle at 750,120 "99.93"
+rects #3b475bff n=1 [136,376,124,20]
+text #f3f6faff font=0 size=12 align=center baseline=middle at 198,386 "2026-12-20 16:00"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 8,14 "O"
+text #f2637eff font=0 size=12 align=left baseline=middle at 19,14 "97.14"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 64,14 "H"
+text #f2637eff font=0 size=12 align=left baseline=middle at 75,14 "97.17"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 120,14 "L"
+text #f2637eff font=0 size=12 align=left baseline=middle at 131,14 "96.35"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 176,14 "C"
+text #f2637eff font=0 size=12 align=left baseline=middle at 187,14 "96.83"
+text #f2637eff font=0 size=12 align=left baseline=middle at 232,14 "-0.31 (-0.32%)"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 340,14 "Vol"
+text #f2637eff font=0 size=12 align=left baseline=middle at 365,14 "931"

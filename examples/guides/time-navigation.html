@@ -1,0 +1,11 @@
+<button id="fit">Fit</button>
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  const chart = createChart(document.getElementById('chart'));
+  chart.setData(Array.from({ length: 2000 }, (_, i) => {
+    const open = 100 + 10 * Math.sin(i / 50), close = open + 2 * Math.sin(i * 1.7);
+    return { time: Date.UTC(2026, 0, 1) + i * 60_000, open, high: Math.max(open, close) + 1, low: Math.min(open, close) - 1, close };
+  }));
+  document.getElementById('fit').addEventListener('click', () => chart.fit());
+</script>

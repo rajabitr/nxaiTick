@@ -1,0 +1,18 @@
+<div id="chart" style="height: 400px"></div>
+<p>Requests to getBars: <span id="requests">0</span></p>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const all = bars(Date.UTC(2026, 0, 1), 60_000, 5000);
+  let requests = 0;
+  const feed = {
+    resolveSymbol: async (name) => ({ name, baseIntervals: ['1m'] }),
+    subscribe: () => () => {},
+    getBars: async ({ before = Infinity, limit }) => {
+      document.getElementById('requests').textContent = ++requests;
+      const older = all.filter((bar) => bar.time < before);
+      return { bars: older.slice(-limit), noMore: older.length <= limit };
+    },
+  };
+  createChart(document.getElementById('chart'), { feed, symbol: 'DEMO', interval: '1m' });
+</script>

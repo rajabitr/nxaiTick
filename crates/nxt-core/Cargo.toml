@@ -1,0 +1,18 @@
+[package]
+name = "nxt-core"
+description = "nxaiTick data and math: candle storage, time and price scales, axis ticks, label formatting"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# Pure-Rust logarithm and exponential for the log price scale, so results are bit-identical
+# on every target. MIT or Apache-2.0, no dependencies of its own.
+libm = "0.2"

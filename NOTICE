@@ -1,0 +1,91 @@
+nxaiTick
+Copyright (c) 2026 nxaiTick contributors
+
+Licensed under either of the Apache License, Version 2.0 (LICENSE-APACHE)
+or the MIT license (LICENSE-MIT), at your option.
+
+nxaiTick is written from scratch. The TradingView charting library and
+OpenTick (MIT, Copyright (c) 2026 RitOnchain) were used as references for
+features only; no code from either is included. TradingView is a trademark
+of TradingView, Inc.; nxaiTick is not affiliated with or endorsed by it.
+
+-------------------------------------------------------------------------------
+Third-party software included in binary builds
+-------------------------------------------------------------------------------
+
+The native libraries, the WebAssembly modules and the npm packages that embed
+them (@nxai/tick, @nxai/tick-ui, @nxai/tick-react, @nxai/tick-react-native),
+and the Python, Go, Swift and Kotlin bindings' native libraries, contain
+compiled code from:
+
+libm 0.2.16 (https://github.com/rust-lang/compiler-builtins, crate "libm")
+License: MIT
+
+    Copyright (c) 2018 Jorge Aparicio
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the
+    "Software"), to deal in the Software without restriction, including
+    without limitation the rights to use, copy, modify, merge, publish,
+    distribute, sublicense, and/or sell copies of the Software, and to permit
+    persons to whom the Software is furnished to do so, subject to the
+    following conditions:
+
+    The above copyright notice and this permission notice shall be included
+    in all copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
+    NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+    DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+    OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+    USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+  libm contains code derived from musl libc (https://www.musl-libc.org/),
+  MIT license, Copyright (c) 2005-2020 Rich Felker, et al., and from the
+  CORE-MATH project (MIT, per file). Much of the math code is
+  Copyright (c) 1993,2004 Sun Microsystems or
+  Copyright (c) 2003-2011 David Schultz or
+  Copyright (c) 2003-2009 Steven G. Kargl or
+  Copyright (c) 2003-2009 Bruce D. Evans or
+  Copyright (c) 2008 Stephen L. Moshier or
+  Copyright (c) 2017-2018 Arm Limited,
+  and is distributed under the terms of the MIT license above or under
+  similarly permissive terms, for example:
+
+    Copyright (C) 2004 by Sun Microsystems, Inc. All rights reserved.
+    Permission to use, copy, modify, and distribute this software is freely
+    granted, provided that this notice is preserved.
+
+  The full text is in libm's LICENSE.txt (crate libm 0.2.16), which should be
+  copied next to this file as licenses/libm-LICENSE.txt when NOTICE is made
+  final.
+
+-------------------------------------------------------------------------------
+Only if a Kotlin jar built with `kotlinc -include-runtime` is distributed
+-------------------------------------------------------------------------------
+
+Kotlin Standard Library (https://kotlinlang.org/)
+Copyright JetBrains s.r.o. and Kotlin Programming Language contributors.
+License: Apache License, Version 2.0 (see LICENSE-APACHE).
+
+-------------------------------------------------------------------------------
+Recorded market data
+-------------------------------------------------------------------------------
+
+Test fixtures and example recordings contain historical market data:
+- BTCUSDT and ETHUSDT spot and USD-M futures klines and exchange information
+  from Binance's public market data endpoints (data-api.binance.vision,
+  data-stream.binance.vision, api.binance.com, fapi.binance.com);
+- candles and metadata from Hyperliquid's public API (api.hyperliquid.xyz).
+They are included for tests and offline examples only. Binance and
+Hyperliquid are not affiliated with nxaiTick.
+
+-------------------------------------------------------------------------------
+Not included (no attribution needed)
+-------------------------------------------------------------------------------
+
+Development, test and example dependencies (npm packages installed with
+pnpm, setuptools, the Go modules of spikes/go-wazero: wazero (Apache-2.0)
+and golang.org/x/sys (BSD-3-Clause)) are not part of any published package.

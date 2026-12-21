@@ -1,0 +1,31 @@
+[package]
+name = "nxt-wasm"
+description = "nxaiTick core as a WebAssembly module"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[lints]
+workspace = true
+
+# A `cdylib` and nothing else: cargo applies link-time optimization to a crate only when
+# every one of its crate types supports it, and `nxt-abi` must also be an `rlib` for its
+# tests. Spike D measured 13% fewer gzipped bytes this way.
+[lib]
+crate-type = ["cdylib"]
+test = false
+doctest = false
+
+[dependencies]
+nxt-abi = { path = "../nxt-abi", default-features = false }
+
+[features]
+default = ["detect", "replay"]
+# The pattern detector; see nxt-scene.
+detect = ["nxt-abi/detect"]
+# Replay; see nxt-scene.
+replay = ["nxt-abi/replay"]

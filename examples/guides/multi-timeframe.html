@@ -1,0 +1,15 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { createSim } from '../../packages/tick/dist/sim.js';
+  import { bars } from './fake-network.js';
+  const history = bars(Date.UTC(2026, 0, 10), 3_600_000, 300), chart = createChart(document.getElementById('chart')), sim = createSim();
+  chart.setData(history, { interval: '1h' });
+  const filtered = ({ state, time, close, position }) => {
+    const four = (state.four ??= []); if ((time + 3_600_000) % 14_400_000 === 0) four.push(close); // the last hour of a 4-hour bar completes it
+    const up = four.length >= 5 && close > four.slice(-5).reduce((a, v) => a + v, 0) / 5;
+    return up === position.qty > 0 ? [] : [up ? { action: 'place', side: 'buy', qty: 50 } : { action: 'close' }];
+  };
+  const report = await sim.backtest({ strategy: filtered, name: 'trend-filter', bars: history, config: { closeAtEnd: true } });
+  chart.trading.setTrades(report.trades); console.log(report.metrics.trades, report.metrics.net_profit);
+</script>

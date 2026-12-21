@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>nxaiTick: Canvas 2D and WebGL2, 100,000 and 1,000,000 bars</title>
+  <style>
+    :root { color-scheme: dark; }
+    html, body { height: 100%; margin: 0; }
+    body { display: flex; flex-direction: column; background: #0f131a; color: #d5dce6; font: 13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 14px; border-bottom: 1px solid #1d2430; }
+    header h1 { font-size: 14px; margin: 0 8px 0 0; }
+    .seg { display: inline-flex; border: 1px solid #252d3b; border-radius: 6px; overflow: hidden; }
+    .seg button { border: 0; border-right: 1px solid #252d3b; background: #141a24; color: #d5dce6; padding: 5px 12px; font: inherit; cursor: pointer; }
+    .seg button:last-child { border-right: 0; }
+    .seg button[aria-pressed=true] { background: #3d7cf5; color: #fff; }
+    .act { border: 1px solid #3d7cf5; background: transparent; color: #93b4fb; border-radius: 6px; padding: 5px 12px; font: inherit; cursor: pointer; }
+    .act:hover { background: rgba(61, 124, 245, .14); }
+    button:disabled { opacity: .5; cursor: default; }
+    #status { color: #8a95a8; margin-left: auto; }
+    .panel { display: flex; gap: 16px; padding: 10px 14px; border-bottom: 1px solid #1d2430; align-items: flex-start; flex-wrap: wrap; }
+    .panel p { margin: 0; color: #8a95a8; max-width: 460px; }
+    table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 12px; }
+    th, td { padding: 4px 10px; text-align: right; border-bottom: 1px solid #1d2430; white-space: nowrap; }
+    th { color: #8a95a8; font-weight: 600; }
+    th:nth-child(-n+2), td:nth-child(-n+2) { text-align: left; }
+    td.gl { color: #34c98e; }
+    #chart { flex: 1; min-height: 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Canvas 2D or WebGL2</h1>
+    <span class="seg" role="group" aria-label="Renderer"><button type="button" data-renderer="canvas">Canvas 2D</button><button type="button" data-renderer="webgl">WebGL2</button></span>
+    <span class="seg" role="group" aria-label="Bars"><button type="button" data-bars="100000">100k bars</button><button type="button" data-bars="1000000">1M bars</button></span>
+    <button class="act" id="run" type="button">Run benchmark</button>
+    <button class="act" id="all" type="button">Run all four</button>
+    <span id="status">Loading…</span>
+  </header>
+  <div class="panel">
+    <p>
+      One-minute bars of a seeded random walk. The benchmark zooms and drags for 300 animation frames with real wheel
+      and pointer events, from the whole series fitted. <b>chart frame</b> is the script time of one frame (the core and
+      the painting) as <code>onFrame</code> reports it; a WebGL frame's GPU work runs after it, and shows in the intervals
+      between animation frames. 1M bars load as 300k and then pages of history from an in-memory feed.
+    </p>
+    <table>
+      <thead><tr><th>renderer</th><th>bars</th><th>frames</th><th>chart frame median</th><th>p95</th><th>rAF median</th><th>p95</th><th>&gt; 17 ms</th></tr></thead>
+      <tbody id="results"></tbody>
+    </table>
+  </div>
+  <div id="chart"></div>
+  <script type="module">
+    import { createChart } from '../../packages/tick/dist/index.js';
+
+    /** `count` one-minute bars of a random walk that is the same on every load (seeded, no Math.random). */
+    function generate(count, intervalMs, seed) {
+      let state = seed >>> 0;
+      const uniform = () => {
+        state = (state + 0x6d2b79f5) >>> 0;
+        let t = state;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      const normal = () => Math.sqrt(-2 * Math.log(1 - uniform())) * Math.cos(2 * Math.PI * uniform());
+      const c = {};
+      for (const key of ['time', 'open', 'high', 'low', 'close', 'volume']) c[key] = new Float64Array(count);
+      const start = Date.UTC(2026, 0, 1) - count * intervalMs;
+      let price = 42_000;
+      let volatility = 0.0008;
+      for (let i = 0; i < count; i++) {
+        const shock = normal();
+        volatility = Math.min(0.01, 0.00008 + 0.88 * volatility + 0.1 * 0.0008 * Math.abs(shock));
+        const open = price;
+        const close = open * Math.exp(0.00008 * Math.sin(i / 3000) + volatility * shock);
+        const reach = open * volatility;
+        c.time[i] = start + i * intervalMs;
+        c.open[i] = open;
+        c.close[i] = close;
+        c.high[i] = Math.max(open, close) + reach * Math.abs(normal()) * 0.6;
+        c.low[i] = Math.min(open, close) - reach * Math.abs(normal()) * 0.6;
+        c.volume[i] = 5 * (1 + 400 * Math.abs(close / open - 1)) * Math.exp(0.4 * normal());
+        price = close;
+      }
+      return c;
+    }
+
+    /** An in-memory feed of `columns`: the newest bars first, older ones in pages. */
+    function memoryFeed(columns) {
+      const n = columns.time.length;
+      const find = (time) => {
+        let lo = 0, hi = n;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (columns.time[mid] < time) lo = mid + 1;
+          else hi = mid;
+        }
+        return lo;
+      };
+      const feed = {
+        /** The index of the oldest bar served. */
+        oldest: n,
+        resolveSymbol: async () => ({ name: 'SIM', baseIntervals: ['1m'], pricePrecision: 2 }),
+        async getBars({ before, limit }) {
+          const end = before === undefined ? n : find(before);
+          const start = Math.max(0, end - limit);
+          feed.oldest = Math.min(feed.oldest, start);
+          const bars = [];
+          for (let i = start; i < end; i++) bars.push({ time: columns.time[i], open: columns.open[i], high: columns.high[i], low: columns.low[i], close: columns.close[i], volume: columns.volume[i] });
+          return { bars, noMore: start === 0 };
+        },
+        subscribe: () => () => {},
+      };
+      return feed;
+    }
+
+    const quantile = (sorted, q) => sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))] ?? 0;
+    const stats = (values) => {
+      const s = Float64Array.from(values).sort();
+      const r = (v) => Math.round(v * 100) / 100;
+      return { median: r(quantile(s, 0.5)), p95: r(quantile(s, 0.95)) };
+    };
+
+    const status = document.getElementById('status');
+    const container = document.getElementById('chart');
+    const table = document.getElementById('results');
+    const wasm = await (await fetch('../../packages/tick/dist/nxt.wasm')).arrayBuffer();
+    const data = new Map();
+    const columnsFor = (count) => {
+      if (!data.has(count)) data.set(count, generate(count, 60_000, 100_000));
+      return data.get(count);
+    };
+    const params = new URLSearchParams(location.search);
+    const current = { renderer: params.get('renderer') === 'canvas' ? 'canvas' : 'webgl', bars: params.get('bars') === '1m' ? 1_000_000 : 100_000 };
+    const results = (window.__results = {});
+    let chart;
+    let frameTimes;
+    let count = 0;
+
+    const press = () => {
+      for (const b of document.querySelectorAll('[data-renderer]')) b.setAttribute('aria-pressed', String(b.dataset.renderer === current.renderer));
+      for (const b of document.querySelectorAll('[data-bars]')) b.setAttribute('aria-pressed', String(+b.dataset.bars === current.bars));
+    };
+
+    async function mount() {
+      chart?.destroy();
+      press();
+      status.textContent = 'Generating and loading…';
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      const columns = columnsFor(current.bars);
+      const start = performance.now();
+      count = 0;
+      const feed = (window.__feed = memoryFeed(columns));
+      chart = createChart(container, { wasm, renderer: current.renderer, onFrame: (ms) => frameTimes?.push(ms), initialBars: 300_000, pageBars: 300_000, feed, symbol: 'SIM', interval: '1m' });
+      chart.on('range', (r) => (count = Math.max(count, r.lastIndex + 1)));
+      await chart.ready;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      // With the oldest bar in view the chart asks the feed for older pages, until it has them all.
+      for (let i = 0; i < 400 && feed.oldest > 0; i++) {
+        const k = feed.oldest;
+        chart.setVisibleRange({ from: columns.time[k], to: columns.time[Math.min(columns.time.length - 1, k + 2000)] });
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      chart.fit();
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      const used = container.querySelectorAll('canvas').length === 1 ? 'webgl' : 'canvas';
+      status.textContent = `${count.toLocaleString('en')} bars on ${used === 'webgl' ? 'WebGL2' : 'Canvas 2D'}, loaded in ${((performance.now() - start) / 1000).toFixed(1)} s.`;
+      window.__chart = chart;
+      return used;
+    }
+
+    function runBench(frames = 300) {
+      const target = container.firstElementChild;
+      const box = target.getBoundingClientRect();
+      const cx = box.left + box.width * 0.45;
+      const cy = box.top + box.height * 0.5;
+      const pointer = (type, x, buttons) =>
+        target.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: 'mouse', isPrimary: true, clientX: x, clientY: cy, buttons, button: 0, bubbles: true, cancelable: true }));
+      chart.fit();
+      frameTimes = [];
+      const stamps = [];
+      return new Promise((resolve) => {
+        let i = 0;
+        let x = cx;
+        const step = (stamp) => {
+          stamps.push(stamp);
+          if (i < frames) {
+            const phase = i % 100;
+            if (phase < 40) target.dispatchEvent(new WheelEvent('wheel', { clientX: cx, clientY: cy, deltaY: phase < 20 ? -60 : 60, deltaMode: 0, bubbles: true, cancelable: true }));
+            else if (phase === 40) pointer('pointerdown', (x = cx), 1);
+            else if (phase < 99) pointer('pointermove', (x += phase < 70 ? -12 : 12), 1);
+            else pointer('pointerup', x, 0);
+            i++;
+            requestAnimationFrame(step);
+            return;
+          }
+          const intervals = stamps.slice(1).map((v, k) => v - stamps[k]);
+          const used = container.querySelectorAll('canvas').length === 1 ? 'WebGL2' : 'Canvas 2D';
+          const result = { renderer: used, bars: count, frames: frameTimes.length, frame: stats(frameTimes), raf: { ...stats(intervals), over17: intervals.filter((v) => v > 17).length }, userAgent: navigator.userAgent, dpr: devicePixelRatio };
+          frameTimes = undefined;
+          results[`${used} ${count}`] = result;
+          show();
+          resolve(result);
+        };
+        requestAnimationFrame(step);
+      });
+    }
+
+    function show() {
+      table.replaceChildren(
+        ...Object.values(results).map((r) => {
+          const row = document.createElement('tr');
+          [r.renderer, r.bars.toLocaleString('en'), r.frames, r.frame.median, r.frame.p95, r.raf.median, r.raf.p95, r.raf.over17].forEach((v, i) => {
+            const td = document.createElement('td');
+            td.textContent = String(v);
+            if (i === 0 && r.renderer === 'WebGL2') td.className = 'gl';
+            row.append(td);
+          });
+          return row;
+        }),
+      );
+    }
+
+    const busy = (on) => document.querySelectorAll('button').forEach((b) => (b.disabled = on));
+    for (const b of document.querySelectorAll('[data-renderer],[data-bars]')) {
+      b.addEventListener('click', async () => {
+        if (b.dataset.renderer) current.renderer = b.dataset.renderer;
+        else current.bars = +b.dataset.bars;
+        busy(true);
+        await mount();
+        busy(false);
+      });
+    }
+    document.getElementById('run').addEventListener('click', async () => {
+      busy(true);
+      status.textContent = 'Running…';
+      await runBench();
+      status.textContent = 'Done.';
+      busy(false);
+    });
+    async function runAll() {
+      busy(true);
+      for (const bars of [100_000, 1_000_000]) {
+        for (const renderer of ['canvas', 'webgl']) {
+          Object.assign(current, { renderer, bars });
+          await mount();
+          await new Promise((resolve) => setTimeout(resolve, 300));
+          status.textContent = `Running ${renderer}, ${bars.toLocaleString('en')} bars…`;
+          await runBench();
+        }
+      }
+      status.textContent = 'Done.';
+      busy(false);
+      return results;
+    }
+    document.getElementById('all').addEventListener('click', runAll);
+    window.runBench = runBench;
+    window.runAll = runAll;
+    await mount();
+  </script>
+</body>
+</html>

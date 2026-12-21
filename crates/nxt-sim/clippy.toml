@@ -1,0 +1,22 @@
+# Float functions whose results may differ between targets or library versions. Use the
+# `libm` crate instead, so native and WebAssembly results are bit-identical.
+disallowed-methods = [
+    { path = "f64::sqrt", reason = "use libm::sqrt: identical results on every target" },
+    { path = "f64::cbrt", reason = "use libm::cbrt: identical results on every target" },
+    { path = "f64::powf", reason = "use libm::pow: identical results on every target" },
+    { path = "f64::powi", reason = "use multiplication or libm::pow: powi may differ by target" },
+    { path = "f64::exp", reason = "use libm::exp: identical results on every target" },
+    { path = "f64::exp2", reason = "use libm::exp2: identical results on every target" },
+    { path = "f64::exp_m1", reason = "use libm::expm1: identical results on every target" },
+    { path = "f64::ln", reason = "use libm::log: identical results on every target" },
+    { path = "f64::ln_1p", reason = "use libm::log1p: identical results on every target" },
+    { path = "f64::log", reason = "use libm::log: identical results on every target" },
+    { path = "f64::log2", reason = "use libm::log2: identical results on every target" },
+    { path = "f64::log10", reason = "use libm::log10: identical results on every target" },
+    { path = "f64::hypot", reason = "use libm::hypot: identical results on every target" },
+    { path = "f64::mul_add", reason = "use libm::fma: identical results on every target" },
+    { path = "f64::sin", reason = "use libm::sin: identical results on every target" },
+    { path = "f64::cos", reason = "use libm::cos: identical results on every target" },
+    { path = "f64::tan", reason = "use libm::tan: identical results on every target" },
+    { path = "f64::atan2", reason = "use libm::atan2: identical results on every target" },
+]

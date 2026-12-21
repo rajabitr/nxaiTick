@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>nxaiTick: WebGL2 painter against the Canvas painter</title>
+  <style>
+    :root { color-scheme: dark; }
+    html, body { margin: 0; background: #0f131a; color: #d5dce6; font: 13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 1180px; margin: 0 auto; padding: 20px 24px 40px; }
+    h1 { font-size: 18px; margin: 0 0 6px; }
+    p { margin: 0 0 10px; color: #8a95a8; max-width: 900px; }
+    .summary { display: flex; gap: 12px; margin: 14px 0; flex-wrap: wrap; }
+    .tile { background: #141a24; border: 1px solid #252d3b; border-radius: 8px; padding: 10px 14px; min-width: 150px; }
+    .tile b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+    .tile span { color: #8a95a8; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { padding: 5px 10px; text-align: right; border-bottom: 1px solid #1d2430; white-space: nowrap; }
+    th { position: sticky; top: 0; background: #141a24; color: #8a95a8; font-weight: 600; font-size: 12px; }
+    th:nth-child(-n+2), td:nth-child(-n+2) { text-align: left; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: #18202c; }
+    tbody tr.sel { background: #1a2333; }
+    .pass { color: #34c98e; font-weight: 600; }
+    .fail { color: #f2637e; font-weight: 600; }
+    .muted { color: #6b7689; }
+    #view { display: none; gap: 10px; margin: 16px 0; flex-wrap: wrap; }
+    #view figure { margin: 0; flex: 1 1 300px; min-width: 0; }
+    #view canvas { width: 100%; height: auto; border: 1px solid #252d3b; border-radius: 6px; background: repeating-conic-gradient(#1a2130 0 25%, #141a24 0 50%) 0 0 / 16px 16px; }
+    #view figcaption { color: #8a95a8; font-size: 12px; margin-bottom: 4px; }
+    #status { color: #93c5fd; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>WebGL2 painter against the Canvas painter</h1>
+  <p>
+    Every display list of every conformance case (<code>conformance/cases/*.nxc</code>, played frame by frame with their
+    Resize commands) and every golden frame of <code>crates/nxt-scene/tests/golden</code> is painted by both painters
+    of <code>@nxai/tick</code>. After each frame the layers are composed and read back. A pixel differs when one of its
+    premultiplied channels differs by more than <b id="tol-ch"></b>; a frame passes when at most <b id="tol-px"></b> of
+    its pixels outside text differ. Text is drawn from a glyph atlas by the WebGL painter and with <code>fillText</code>
+    by the Canvas painter, so pixels inside text boxes are counted apart and do not decide the result. A golden whose
+    frame keeps a layer is compared with that layer empty. Click a row to see the two pictures and where they differ.
+    <span id="status">Running…</span>
+  </p>
+  <div class="summary" id="summary"></div>
+  <div id="view">
+    <figure><figcaption>Canvas 2D</figcaption><canvas id="v-canvas"></canvas></figure>
+    <figure><figcaption>WebGL2</figcaption><canvas id="v-gl"></canvas></figure>
+    <figure><figcaption>Difference (red: over the tolerance outside text, amber: inside text)</figcaption><canvas id="v-diff"></canvas></figure>
+  </div>
+  <table>
+    <thead><tr><th>source</th><th>case</th><th>frames</th><th>size, ratio</th><th>worst frame: differing outside text</th><th>largest channel difference</th><th>differing inside text</th><th>result</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</main>
+<script type="module">
+  import { paint } from '../../packages/tick/dist/index.js';
+  import { extraOps } from '../../packages/tick/dist/painter.js';
+  import { paintPath } from '../../packages/tick/dist/path.js';
+  import { GlPainter, setSamples } from '../../packages/tick/dist/webgl.js';
+
+  extraOps[0x0109] = paintPath;
+  // `?samples=4` compares with fewer samples per pixel than the painter's default (8).
+  const samples = new URLSearchParams(location.search).get('samples');
+  if (samples) setSamples(+samples);
+  const CHANNEL = 24;
+  const SHARE = 0.005;
+  document.getElementById('tol-ch').textContent = String(CHANNEL);
+  document.getElementById('tol-px').textContent = `${SHARE * 100}%`;
+  const FONTS = ['system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'];
+  const status = document.getElementById('status');
+  const rows = document.getElementById('rows');
+  const results = (window.__compare = []);
+
+  // ---- Encoding display lists ----
+
+  class Writer {
+    constructor() { this.bytes = []; }
+    msg(tag, build) {
+      const body = [];
+      const w = {
+        u32: (v) => { const b = new DataView(new ArrayBuffer(4)); b.setUint32(0, v >>> 0, true); body.push(...new Uint8Array(b.buffer)); },
+        f32: (v) => { const b = new DataView(new ArrayBuffer(4)); b.setFloat32(0, v, true); body.push(...new Uint8Array(b.buffer)); },
+        u8: (v) => body.push(v & 255),
+        raw: (bytes) => body.push(...bytes),
+        pad: () => { while (body.length % 8) body.push(0); },
+      };
+      build(w);
+      w.pad();
+      const head = new DataView(new ArrayBuffer(8));
+      head.setUint16(0, tag, true);
+      head.setUint32(4, body.length, true);
+      this.bytes.push(...new Uint8Array(head.buffer), ...body);
+    }
+    done() { return Uint8Array.from(this.bytes); }
+  }
+  const color = (hex) => parseInt(hex.slice(1), 16) >>> 0;
+  const DASH = { solid: 0, dashed: 1, dotted: 2 };
+  const ALIGN = { left: 0, center: 1, right: 2 };
+  const BASE = { alphabetic: 0, middle: 1, top: 2, bottom: 3 };
+  const pairs = (text) => [...text.matchAll(/\[([^\]]*)\]/g)].map((m) => m[1].split(',').map(Number));
+  const field = (line, name) => line.match(new RegExp(`${name}=(\\S+)`))[1];
+
+  /** The frame of a golden transcript (crates/nxt-scene/tests/golden/*.txt) as a display list. A kept layer is painted empty. */
+  function encodeGolden(text) {
+    const w = new Writer();
+    const lines = text.split('\n');
+    let size;
+    for (const line of lines.slice(lines.indexOf('# frame') + 1)) {
+      if (line.startsWith('#')) break;
+      const [op] = line.split(' ');
+      if (op === 'layer') {
+        const [, n] = line.split(' ');
+        w.msg(0x0103, (m) => { m.u32(+n); m.u32(1); });
+      } else if (op === 'rects') {
+        const rects = pairs(line);
+        if (!size && rects.length === 1 && rects[0][0] === 0 && rects[0][1] === 0) size = [rects[0][2], rects[0][3]];
+        w.msg(0x0101, (m) => { m.u32(color(line.split(' ')[1])); m.u32(rects.length); for (const r of rects) r.forEach(m.f32); });
+      } else if (op === 'lines') {
+        const segs = pairs(line);
+        w.msg(0x0102, (m) => { m.u32(color(line.split(' ')[1])); m.u32(segs.length); m.f32(+field(line, 'w')); m.u32(DASH[field(line, 'dash')]); for (const s of segs) s.forEach(m.f32); });
+      } else if (op === 'polyline') {
+        const pts = pairs(line);
+        w.msg(0x0107, (m) => { m.u32(color(line.split(' ')[1])); m.u32(pts.length); m.f32(+field(line, 'w')); m.u32(DASH[field(line, 'dash')]); for (const p of pts) p.forEach(m.f32); });
+      } else if (op === 'polygon') {
+        const pts = pairs(line);
+        w.msg(0x0108, (m) => { m.u32(color(line.split(' ')[1])); m.u32(pts.length); for (const p of pts) p.forEach(m.f32); });
+      } else if (op === 'path') {
+        const tokens = line.slice(line.indexOf(' dash=')).split(' ').slice(2);
+        const verbs = [];
+        const pts = [];
+        for (const t of tokens) {
+          const v = 'MLQCZ'.indexOf(t);
+          if (t.length === 1 && v >= 0) verbs.push(v);
+          else if (t) pts.push(t.split(',').map(Number));
+        }
+        w.msg(0x0109, (m) => {
+          m.u32(color(field(line, 'fill'))); m.u32(color(field(line, 'stroke'))); m.f32(+field(line, 'w')); m.u32(DASH[field(line, 'dash')]);
+          m.u32(verbs.length); m.u32(pts.length); m.raw(verbs); m.pad(); for (const p of pts) p.forEach(m.f32);
+        });
+      } else if (op === 'text') {
+        const at = line.match(/ at (\S+),(\S+) /);
+        const str = JSON.parse(line.slice(line.indexOf(' "') + 1));
+        const bytes = new TextEncoder().encode(str);
+        w.msg(0x0104, (m) => {
+          m.u32(color(line.split(' ')[1])); m.u8(+field(line, 'font')); m.u8(ALIGN[field(line, 'align')]); m.u8(BASE[field(line, 'baseline')]); m.u8(0);
+          m.f32(+at[1]); m.f32(+at[2]); m.f32(+field(line, 'size')); m.u32(bytes.length); m.raw(bytes);
+        });
+      } else if (op === 'clip') {
+        if (line === 'clip none') w.msg(0x0106, () => {});
+        else w.msg(0x0105, (m) => line.slice(5).split(',').map(Number).forEach(m.f32));
+      }
+    }
+    return { bytes: w.done(), size: size ?? [800, 400] };
+  }
+
+  /** The steps of a conformance case: Resize sizes from its commands, and its display lists. */
+  function readCase(buffer) {
+    const view = new DataView(buffer);
+    const pad8 = (n) => Math.ceil(n / 8) * 8;
+    const steps = [];
+    let at = 16;
+    for (let s = view.getUint32(12, true); s > 0; s--) {
+      const [kind, a, b, c] = [0, 4, 8, 12].map((o) => view.getUint32(at + o, true));
+      at += 16;
+      if (kind === 1) {
+        for (let m = at; m < at + a; m += 8 + view.getUint32(m + 4, true)) {
+          if (view.getUint16(m, true) === 0x0001) steps.push({ size: [view.getFloat32(m + 8, true), view.getFloat32(m + 12, true), view.getFloat32(m + 16, true)] });
+        }
+        at += pad8(a);
+      } else {
+        steps.push({ display: new Uint8Array(buffer, at, b) });
+        at += pad8(b) + pad8(c);
+      }
+    }
+    return steps;
+  }
+
+  // ---- Text boxes ----
+
+  const measure = document.createElement('canvas').getContext('2d');
+  /** Boxes (device pixels) around the text of each layer that `bytes` repaints: `boxes[layer]` replaced, others kept. */
+  function textBoxes(bytes, boxes, dpr) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let layer = -1;
+    for (let at = 0; at < bytes.length; ) {
+      const tag = view.getUint16(at, true);
+      const len = view.getUint32(at + 4, true);
+      const p = at + 8;
+      if (tag === 0x0103) {
+        layer = view.getUint32(p + 4, true) ? view.getUint32(p, true) : -1;
+        if (layer >= 0) boxes[layer] = [];
+      } else if (tag === 0x0104 && layer >= 0) {
+        const size = view.getFloat32(p + 16, true);
+        const text = new TextDecoder().decode(new Uint8Array(view.buffer, view.byteOffset + p + 24, view.getUint32(p + 20, true)));
+        measure.font = `${size}px ${FONTS[0]}`;
+        const width = measure.measureText(text).width;
+        const x = view.getFloat32(p + 8, true) - width * [0, 0.5, 1][view.getUint8(p + 5)];
+        const y = view.getFloat32(p + 12, true);
+        const top = [y - size, y - size * 0.7, y, y - size * 1.3][view.getUint8(p + 6)];
+        boxes[layer].push([(x - 2) * dpr, (top - 2) * dpr, (x + width + 2) * dpr, (top + size * 1.3 + 2) * dpr]);
+      }
+      at = p + len;
+    }
+  }
+
+  // ---- The two hosts ----
+
+  function hosts() {
+    const layers = [0, 1, 2].map(() => document.createElement('canvas'));
+    const surfaces = layers.map((c) => c.getContext('2d'));
+    const glCanvas = document.createElement('canvas');
+    const gl = GlPainter.create(glCanvas);
+    if (!gl) throw new Error('WebGL2 is not available in this browser');
+    let dpr = 1;
+    return {
+      gl, glCanvas, layers,
+      get dpr() { return dpr; },
+      size(width, height, ratio) {
+        dpr = ratio;
+        const w = Math.round(width * ratio);
+        const h = Math.round(height * ratio);
+        for (const c of layers) { c.width = w; c.height = h; }
+        for (const s of surfaces) s.setTransform(ratio, 0, 0, ratio, 0, 0);
+        gl.size(w, h, ratio);
+      },
+      paint(bytes) {
+        paint(surfaces, bytes.buffer, bytes.byteOffset, bytes.length, FONTS);
+        gl.paint(bytes.buffer, bytes.byteOffset, bytes.length, FONTS);
+      },
+      free() {
+        glCanvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
+      },
+    };
+  }
+
+  /** Both pictures as premultiplied RGBA of the same size. */
+  function pixels(host) {
+    const w = host.glCanvas.width;
+    const h = host.glCanvas.height;
+    const read = (sources) => {
+      const out = Object.assign(document.createElement('canvas'), { width: w, height: h });
+      const ctx = out.getContext('2d', { willReadFrequently: true });
+      for (const s of sources) ctx.drawImage(s, 0, 0);
+      return { canvas: out, data: ctx.getImageData(0, 0, w, h).data };
+    };
+    return { w, h, canvas: read(host.layers), gl: read([host.glCanvas]) };
+  }
+
+  function compare(pic, boxes) {
+    const { w, h } = pic;
+    const a = pic.canvas.data;
+    const b = pic.gl.data;
+    const mask = new Uint8Array(w * h);
+    for (const list of boxes) for (const [x0, y0, x1, y1] of list ?? []) {
+      for (let y = Math.max(0, Math.floor(y0)); y < Math.min(h, Math.ceil(y1)); y++) mask.fill(1, y * w + Math.max(0, Math.floor(x0)), y * w + Math.min(w, Math.ceil(x1)));
+    }
+    let outside = 0, inside = 0, textPixels = 0, max = 0;
+    const flags = new Uint8Array(w * h);
+    for (let i = 0, k = 0; k < w * h; i += 4, k++) {
+      let d = 0;
+      for (let c = 0; c < 4; c++) {
+        const va = c === 3 ? a[i + 3] : (a[i + c] * a[i + 3]) / 255;
+        const vb = c === 3 ? b[i + 3] : (b[i + c] * b[i + 3]) / 255;
+        d = Math.max(d, Math.abs(va - vb));
+      }
+      if (mask[k]) textPixels++;
+      if (d > CHANNEL) {
+        flags[k] = mask[k] ? 2 : 1;
+        if (mask[k]) inside++;
+        else outside++;
+      }
+      if (!mask[k]) max = Math.max(max, d);
+    }
+    return { outside: outside / Math.max(1, w * h - textPixels), inside: textPixels ? inside / textPixels : 0, max: Math.round(max), flags, w, h };
+  }
+
+  /** Plays `frames` (`{ size }` or `{ display }`) and compares after each display list. */
+  function run(frames) {
+    const host = hosts();
+    const boxes = [[], [], []];
+    let worst;
+    let count = 0;
+    let shown;
+    let size;
+    for (const step of frames) {
+      if (step.size) {
+        host.size(...step.size);
+        size = step.size;
+        continue;
+      }
+      if (step.display.length === 0) continue;
+      host.paint(step.display);
+      textBoxes(step.display, boxes, host.dpr);
+      const pic = pixels(host);
+      const result = compare(pic, boxes);
+      count++;
+      if (!worst || result.outside > worst.outside || (result.outside === worst.outside && result.max > worst.max)) {
+        worst = result;
+        shown = pic;
+      }
+    }
+    host.free();
+    return { worst, count, shown, size };
+  }
+
+  function show(entry, row) {
+    for (const r of rows.querySelectorAll('tr.sel')) r.classList.remove('sel');
+    row.classList.add('sel');
+    const view = document.getElementById('view');
+    view.style.display = 'flex';
+    const { shown, worst } = entry;
+    for (const [id, source] of [['v-canvas', shown.canvas.canvas], ['v-gl', shown.gl.canvas]]) {
+      const c = document.getElementById(id);
+      c.width = source.width;
+      c.height = source.height;
+      c.getContext('2d').drawImage(source, 0, 0);
+    }
+    const d = document.getElementById('v-diff');
+    d.width = worst.w;
+    d.height = worst.h;
+    const ctx = d.getContext('2d');
+    const img = ctx.createImageData(worst.w, worst.h);
+    const src = shown.canvas.data;
+    for (let k = 0, i = 0; k < worst.w * worst.h; k++, i += 4) {
+      const g = (src[i] + src[i + 1] + src[i + 2]) / 12;
+      const f = worst.flags[k];
+      img.data.set(f === 1 ? [255, 40, 60, 255] : f === 2 ? [245, 170, 40, 255] : [g, g, g, 255], i);
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  function addRow(entry) {
+    const { source, name, count, worst, size } = entry;
+    const pass = worst.outside <= SHARE;
+    entry.pass = pass;
+    const row = document.createElement('tr');
+    const cells = [
+      source,
+      name,
+      count,
+      size ? `${size[0]}×${size[1]} @${size[2]}` : '',
+      `${(worst.outside * 100).toFixed(3)}%`,
+      worst.max,
+      `${(worst.inside * 100).toFixed(1)}%`,
+      pass ? 'pass' : 'fail',
+    ];
+    cells.forEach((value, i) => {
+      const td = document.createElement('td');
+      td.textContent = String(value);
+      if (i === 7) td.className = pass ? 'pass' : 'fail';
+      if (i === 6) td.className = 'muted';
+      row.append(td);
+    });
+    row.addEventListener('click', () => show(entry, row));
+    rows.append(row);
+    results.push({ source, name, frames: count, size, differingOutsideText: worst.outside, maxChannel: worst.max, differingInsideText: worst.inside, pass });
+    return row;
+  }
+
+  function summary() {
+    const pass = results.filter((r) => r.pass).length;
+    const tiles = [
+      [`${pass} / ${results.length}`, 'cases and goldens pass'],
+      [results.reduce((s, r) => s + r.frames, 0), 'frames compared'],
+      [`${(Math.max(...results.map((r) => r.differingOutsideText)) * 100).toFixed(3)}%`, 'worst frame, outside text'],
+      [`${((results.reduce((s, r) => s + r.differingInsideText, 0) / results.length) * 100).toFixed(1)}%`, 'mean differing inside text'],
+    ];
+    document.getElementById('summary').replaceChildren(
+      ...tiles.map(([value, label]) => {
+        const tile = document.createElement('div');
+        tile.className = 'tile';
+        const b = document.createElement('b');
+        b.textContent = String(value);
+        const span = document.createElement('span');
+        span.textContent = label;
+        tile.append(b, span);
+        return tile;
+      }),
+    );
+  }
+
+  const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+  try {
+    const index = await (await fetch('../../conformance/index.json')).json();
+    let first;
+    for (const entry of index.cases) {
+      const buffer = await (await fetch(`../../conformance/${entry.file}`)).arrayBuffer();
+      const r = run(readCase(buffer));
+      const e = { source: 'conformance', name: entry.name, ...r };
+      const row = addRow(e);
+      first ??= [e, row];
+      status.textContent = `Running… ${entry.name}`;
+      await tick();
+    }
+    const listing = await (await fetch('../../crates/nxt-scene/tests/golden/')).text();
+    const names = [...listing.matchAll(/href="([a-z0-9_]+)\.txt"/g)].map((m) => m[1]);
+    for (const name of names) {
+      const text = await (await fetch(`../../crates/nxt-scene/tests/golden/${name}.txt`)).text();
+      const { bytes, size } = encodeGolden(text);
+      const dpr = name.includes('ratio_2') ? 2 : 1;
+      const r = run([{ size: [size[0], size[1], dpr] }, { display: bytes }]);
+      addRow({ source: 'golden', name, ...r });
+      status.textContent = `Running… ${name}`;
+      await tick();
+    }
+    summary();
+    const failed = results.filter((r) => !r.pass).length;
+    status.textContent = failed ? `Done: ${failed} failed.` : 'Done: all pass.';
+    show(...first);
+    window.__compareDone = true;
+  } catch (error) {
+    status.textContent = `Failed: ${error.message}`;
+    console.error(error);
+    window.__compareDone = error.message;
+  }
+</script>
+</body>
+</html>

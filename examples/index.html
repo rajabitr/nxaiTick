@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nxaiTick: examples</title>
+<style>
+  :root { color-scheme: dark light; --bg: #0f131a; --panel: #151b25; --line: #263042; --text: #d6dde8; --dim: #8b97aa; --accent: #5aa2ff; }
+  @media (prefers-color-scheme: light) { :root { --bg: #fff; --panel: #f5f7fa; --line: #dbe1ea; --text: #1d2430; --dim: #586377; --accent: #1860c5; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { margin: 0 0 6px; font-size: 30px; }
+  h2 { margin: 36px 0 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 20px; }
+  p.lead, p.note { color: var(--dim); margin: 4px 0 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
+  .card a.ex { display: block; padding: 14px 16px 6px; color: var(--text); flex: 1; }
+  .card a.ex:hover { text-decoration: none; }
+  .card strong { display: block; color: var(--accent); font-size: 17px; }
+  .card a.ex span { display: block; margin-top: 4px; color: var(--dim); font-size: 14px; }
+  .card img { display: block; width: 100%; height: 140px; object-fit: cover; object-position: top; margin-top: 10px; border-top: 1px solid var(--line); }
+  .card p.links { margin: 0; padding: 4px 16px 12px; font-size: 13px; color: var(--dim); }
+  .card p.links a + a { margin-left: 10px; }
+  .tag { display: inline-block; margin: 0; padding: 0 6px; border: 1px solid var(--line); border-radius: 4px; font-size: 12px; color: var(--dim); }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; color: var(--accent); }
+  ul.guide-list { columns: 3 240px; list-style: none; margin: 12px 0 0; padding: 0; font-size: 14px; }
+  ul.guide-list li { break-inside: avoid; padding: 1px 0; }
+  code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+</head>
+<body>
+<main>
+  <p id="docs-link" hidden><a>← Documentation</a></p>
+  <h1>nxaiTick examples</h1>
+  <p class="lead">Every example page, by area. Each is one static page that imports the built packages from <code>packages/*/dist</code>.</p>
+  <p class="note">Serve the repository root (<code>python3 -m http.server 8080</code>) after <code>pnpm run build</code>, then open <code>/examples/</code>. On the documentation site the pages are already served. Pages marked <span class="tag">network</span> read Binance's or Hyperliquid's public data; the <em>offline</em> link runs the same page on a recording. Details of each page are in <a href="README.md">examples/README.md</a>.</p>
+
+  <h2>Start here</h2>
+  <div class="grid">
+    <div class="card"><a class="ex" href="first-chart/"><strong>First chart</strong><span>5,000 generated bars, a theme toggle and a Fit button; shows the time to the first frame.</span></a><p class="links"><span class="tag">no network</span></p></div>
+    <div class="card"><a class="ex" href="live/"><strong>Live chart</strong><span>Binance spot, Binance USD-M or Hyperliquid, with an interval switcher and a time zone select.</span></a><p class="links"><span class="tag">network</span></p></div>
+    <div class="card"><a class="ex" href="btcusdt/"><strong>BTCUSDT sample</strong><span>The whole library on real data: a detected channel, trend line and compression, Fibonacci, levels, indicators, replay and a backtest.</span></a><p class="links"><span class="tag">network</span> <a href="btcusdt/?offline">offline</a></p></div>
+  </div>
+
+  <h2>Chart, types and indicators</h2>
+  <div class="grid">
+    <div class="card"><a class="ex" href="indicators/"><strong>Chart types and indicators</strong><span>All 22 built-in indicators, chart types, log and percent scales, compared symbols and a custom JavaScript indicator.</span></a><p class="links"><span class="tag">network</span></p></div>
+    <div class="card"><a class="ex" href="chart-types/"><strong>Renko, Kagi, Line Break, Point &amp; Figure</strong><span>The four derived chart types side by side, with their inputs and the element under the crosshair.</span></a><p class="links"><span class="tag">network</span> <a href="chart-types/?offline">offline</a></p></div>
+    <div class="card"><a class="ex" href="layout/"><strong>Layout</strong><span>Save and load a layout, Gregorian or Jalali calendar, price axis side, and a draggable order line.</span></a><p class="links"><span class="tag">no network</span></p></div>
+  </div>
+
+  <h2>Drawings, signals and detection</h2>
+  <div class="grid">
+    <div class="card"><a class="ex" href="drawings/"><strong>Drawings</strong><span>All 91 drawing and cursor tools with a toolbar, magnet, undo, redo, save and load.</span></a><p class="links"><span class="tag">no network</span></p></div>
+    <div class="card"><a class="ex" href="detect/"><strong>Pattern detection</strong><span>Trend lines, channels, triangles, swings and levels found in 1,000 bars, with scores, a signal preset and an alert.</span></a><p class="links"><span class="tag">network</span> <a href="detect/?offline">offline</a></p><img src="../docs/plans/img/patterns-btc-1h.png" alt="The pattern detector's candidates drawn on BTCUSDT one-hour bars" loading="lazy"></div>
+  </div>
+
+  <h2>Replay, trading and backtests</h2>
+  <div class="grid">
+    <div class="card"><a class="ex" href="replay/"><strong>Bar replay</strong><span>Pick a bar, step, play at up to 100 bars a second, and build bars from five-minute sub-bars.</span></a><p class="links"><span class="tag">network</span> <a href="replay/?offline">offline</a></p></div>
+    <div class="card"><a class="ex" href="backtest/"><strong>Backtest and paper trading</strong><span>Three built-in strategies and one in JavaScript, with trades and an equity curve on the chart, and a paper broker with draggable orders.</span></a><p class="links"><span class="tag">network</span> <a href="backtest/?offline">offline</a></p></div>
+  </div>
+
+  <h2>Market data and the terminal</h2>
+  <div class="grid">
+    <div class="card"><a class="ex" href="market/"><strong>Depth of market and watchlist</strong><span>A chart with the order book ladder and a watchlist on Binance's public streams.</span></a><p class="links"><span class="tag">network</span> <a href="market/?offline">offline</a> <a href="market/?offline&amp;stress">stress</a></p><img src="../docs/plans/img/market-live.jpg" alt="Chart, depth of market and watchlist" loading="lazy"></div>
+    <div class="card"><a class="ex" href="ui/"><strong>Terminal</strong><span>The whole <code>@nxai/tick-ui</code> terminal in one call: top bar, drawing toolbar, dialogs, layouts, English and Persian.</span></a><p class="links"><span class="tag">network</span> <a href="ui/?offline">offline</a> <a href="ui/?offline&amp;layout=4">four charts</a> <a href="ui/?offline&amp;lang=fa">Persian</a></p><img src="../docs/plans/img/ui-layout-4.jpg" alt="The terminal with four linked charts" loading="lazy"></div>
+  </div>
+
+  <h2>React and React Native</h2>
+  <div class="grid">
+    <div class="card"><a class="ex" href="react/"><strong>React</strong><span><code>&lt;NxaiChart&gt;</code> in a React 19 app: props for indicators, an order line, a signal and saved drawings. Needs <code>node examples/react/build.mjs</code>.</span></a><p class="links"><span class="tag">no network</span></p></div>
+    <div class="card"><a class="ex" href="react-native/bridge-in-browser.html"><strong>React Native bridge</strong><span>The WebView's chart page in an iframe, driven over the bridge protocol from a desktop browser.</span></a><p class="links"><span class="tag">no network</span></p></div>
+  </div>
+
+  <h2>Performance</h2>
+  <div class="grid">
+    <div class="card"><a class="ex" href="bars-100k/"><strong>100,000 bars</strong><span>Pan and zoom 100,000 one-minute bars and run a frame-time benchmark.</span></a><p class="links"><span class="tag">no network</span></p></div>
+    <div class="card"><a class="ex" href="worker/"><strong>Worker mode</strong><span>The same 100,000 bars on the page's thread or in a Web Worker, with a benchmark of each.</span></a><p class="links"><span class="tag">no network</span></p></div>
+    <div class="card"><a class="ex" href="webgl/"><strong>Canvas 2D and WebGL2</strong><span>A benchmark of both painters with 100,000 and 1,000,000 bars.</span></a><p class="links"><span class="tag">no network</span></p></div>
+    <div class="card"><a class="ex" href="webgl/compare.html"><strong>WebGL2 against Canvas</strong><span>Pixel comparison of the two painters over the conformance cases and goldens. Needs the repository, not only the site.</span></a><p class="links"><span class="tag">no network</span></p></div>
+  </div>
+
+  <h2>Examples from the guides</h2>
+  <p class="lead">Each guide ends in a runnable page. They are compiled and run in CI by <code>tools/check-guides.mjs</code>.</p>
+  <details>
+    <summary>All guide examples</summary>
+    <!-- guide-examples:start (generated by: node tools/examples-smoke.mjs --write-gallery) -->
+    <ul class="guide-list">
+      <li><a href="guides/add-indicator.html">add-indicator</a></li>
+      <li><a href="guides/binance.html">binance</a></li>
+      <li><a href="guides/broker-adapter.html">broker-adapter</a></li>
+      <li><a href="guides/calendar-and-rtl.html">calendar-and-rtl</a></li>
+      <li><a href="guides/chart-types-derived-menu.html">chart-types-derived-menu</a></li>
+      <li><a href="guides/chart-types-derived.html">chart-types-derived</a></li>
+      <li><a href="guides/chart-types.html">chart-types</a></li>
+      <li><a href="guides/compare.html">compare</a></li>
+      <li><a href="guides/costs.html">costs</a></li>
+      <li><a href="guides/crosshair.html">crosshair</a></li>
+      <li><a href="guides/csv-file.html">csv-file</a></li>
+      <li><a href="guides/custom-js.html">custom-js</a></li>
+      <li><a href="guides/custom-tool-group.html">custom-tool-group</a></li>
+      <li><a href="guides/custom-tool.html">custom-tool</a></li>
+      <li><a href="guides/drawing-3divers-pattern.html">drawing-3divers-pattern</a></li>
+      <li><a href="guides/drawing-abcd-pattern.html">drawing-abcd-pattern</a></li>
+      <li><a href="guides/drawing-anchored-note.html">drawing-anchored-note</a></li>
+      <li><a href="guides/drawing-anchored-text.html">drawing-anchored-text</a></li>
+      <li><a href="guides/drawing-arc.html">drawing-arc</a></li>
+      <li><a href="guides/drawing-arrow-down.html">drawing-arrow-down</a></li>
+      <li><a href="guides/drawing-arrow-left.html">drawing-arrow-left</a></li>
+      <li><a href="guides/drawing-arrow-marker.html">drawing-arrow-marker</a></li>
+      <li><a href="guides/drawing-arrow-right.html">drawing-arrow-right</a></li>
+      <li><a href="guides/drawing-arrow-up.html">drawing-arrow-up</a></li>
+      <li><a href="guides/drawing-arrow.html">drawing-arrow</a></li>
+      <li><a href="guides/drawing-balloon.html">drawing-balloon</a></li>
+      <li><a href="guides/drawing-bars-pattern.html">drawing-bars-pattern</a></li>
+      <li><a href="guides/drawing-brush.html">drawing-brush</a></li>
+      <li><a href="guides/drawing-by-code.html">drawing-by-code</a></li>
+      <li><a href="guides/drawing-by-pointer.html">drawing-by-pointer</a></li>
+      <li><a href="guides/drawing-callout.html">drawing-callout</a></li>
+      <li><a href="guides/drawing-circle.html">drawing-circle</a></li>
+      <li><a href="guides/drawing-cross-line.html">drawing-cross-line</a></li>
+      <li><a href="guides/drawing-cursor-tools.html">drawing-cursor-tools</a></li>
+      <li><a href="guides/drawing-curve.html">drawing-curve</a></li>
+      <li><a href="guides/drawing-cyclic-lines.html">drawing-cyclic-lines</a></li>
+      <li><a href="guides/drawing-cypher-pattern.html">drawing-cypher-pattern</a></li>
+      <li><a href="guides/drawing-date-and-price-range.html">drawing-date-and-price-range</a></li>
+      <li><a href="guides/drawing-date-range.html">drawing-date-range</a></li>
+      <li><a href="guides/drawing-disjoint-angle.html">drawing-disjoint-angle</a></li>
+      <li><a href="guides/drawing-double-curve.html">drawing-double-curve</a></li>
+      <li><a href="guides/drawing-edit.html">drawing-edit</a></li>
+      <li><a href="guides/drawing-elliott-correction.html">drawing-elliott-correction</a></li>
+      <li><a href="guides/drawing-elliott-double-combo.html">drawing-elliott-double-combo</a></li>
+      <li><a href="guides/drawing-elliott-impulse-wave.html">drawing-elliott-impulse-wave</a></li>
+      <li><a href="guides/drawing-elliott-triangle-wave.html">drawing-elliott-triangle-wave</a></li>
+      <li><a href="guides/drawing-elliott-triple-combo.html">drawing-elliott-triple-combo</a></li>
+      <li><a href="guides/drawing-ellipse.html">drawing-ellipse</a></li>
+      <li><a href="guides/drawing-events.html">drawing-events</a></li>
+      <li><a href="guides/drawing-extended.html">drawing-extended</a></li>
+      <li><a href="guides/drawing-fib-channel.html">drawing-fib-channel</a></li>
+      <li><a href="guides/drawing-fib-circles.html">drawing-fib-circles</a></li>
+      <li><a href="guides/drawing-fib-retracement.html">drawing-fib-retracement</a></li>
+      <li><a href="guides/drawing-fib-speed-resist-arcs.html">drawing-fib-speed-resist-arcs</a></li>
+      <li><a href="guides/drawing-fib-speed-resist-fan.html">drawing-fib-speed-resist-fan</a></li>
+      <li><a href="guides/drawing-fib-spiral.html">drawing-fib-spiral</a></li>
+      <li><a href="guides/drawing-fib-timezone.html">drawing-fib-timezone</a></li>
+      <li><a href="guides/drawing-fib-trend-ext.html">drawing-fib-trend-ext</a></li>
+      <li><a href="guides/drawing-fib-trend-time.html">drawing-fib-trend-time</a></li>
+      <li><a href="guides/drawing-fib-wedge.html">drawing-fib-wedge</a></li>
+      <li><a href="guides/drawing-fixed-range-volume-profile.html">drawing-fixed-range-volume-profile</a></li>
+      <li><a href="guides/drawing-flag.html">drawing-flag</a></li>
+      <li><a href="guides/drawing-flat-bottom.html">drawing-flat-bottom</a></li>
+      <li><a href="guides/drawing-forecast.html">drawing-forecast</a></li>
+      <li><a href="guides/drawing-gannbox-fan.html">drawing-gannbox-fan</a></li>
+      <li><a href="guides/drawing-gannbox-fixed.html">drawing-gannbox-fixed</a></li>
+      <li><a href="guides/drawing-gannbox-square.html">drawing-gannbox-square</a></li>
+      <li><a href="guides/drawing-gannbox.html">drawing-gannbox</a></li>
+      <li><a href="guides/drawing-ghost-feed.html">drawing-ghost-feed</a></li>
+      <li><a href="guides/drawing-head-and-shoulders.html">drawing-head-and-shoulders</a></li>
+      <li><a href="guides/drawing-highlighter.html">drawing-highlighter</a></li>
+      <li><a href="guides/drawing-horizontal-line.html">drawing-horizontal-line</a></li>
+      <li><a href="guides/drawing-horizontal-ray.html">drawing-horizontal-ray</a></li>
+      <li><a href="guides/drawing-icon.html">drawing-icon</a></li>
+      <li><a href="guides/drawing-info-line.html">drawing-info-line</a></li>
+      <li><a href="guides/drawing-inside-pitchfork.html">drawing-inside-pitchfork</a></li>
+      <li><a href="guides/drawing-long-position.html">drawing-long-position</a></li>
+      <li><a href="guides/drawing-magnet.html">drawing-magnet</a></li>
+      <li><a href="guides/drawing-measure.html">drawing-measure</a></li>
+      <li><a href="guides/drawing-note.html">drawing-note</a></li>
+      <li><a href="guides/drawing-parallel-channel.html">drawing-parallel-channel</a></li>
+      <li><a href="guides/drawing-path.html">drawing-path</a></li>
+      <li><a href="guides/drawing-pitchfan.html">drawing-pitchfan</a></li>
+      <li><a href="guides/drawing-pitchfork.html">drawing-pitchfork</a></li>
+      <li><a href="guides/drawing-polyline.html">drawing-polyline</a></li>
+      <li><a href="guides/drawing-price-label.html">drawing-price-label</a></li>
+      <li><a href="guides/drawing-price-note.html">drawing-price-note</a></li>
+      <li><a href="guides/drawing-price-range.html">drawing-price-range</a></li>
+      <li><a href="guides/drawing-projection.html">drawing-projection</a></li>
+      <li><a href="guides/drawing-ray.html">drawing-ray</a></li>
+      <li><a href="guides/drawing-rectangle.html">drawing-rectangle</a></li>
+      <li><a href="guides/drawing-regression-trend.html">drawing-regression-trend</a></li>
+      <li><a href="guides/drawing-rotated-rectangle.html">drawing-rotated-rectangle</a></li>
+      <li><a href="guides/drawing-save-load.html">drawing-save-load</a></li>
+      <li><a href="guides/drawing-schiff-pitchfork-modified.html">drawing-schiff-pitchfork-modified</a></li>
+      <li><a href="guides/drawing-schiff-pitchfork.html">drawing-schiff-pitchfork</a></li>
+      <li><a href="guides/drawing-short-position.html">drawing-short-position</a></li>
+      <li><a href="guides/drawing-signpost.html">drawing-signpost</a></li>
+      <li><a href="guides/drawing-sine-line.html">drawing-sine-line</a></li>
+      <li><a href="guides/drawing-style.html">drawing-style</a></li>
+      <li><a href="guides/drawing-text.html">drawing-text</a></li>
+      <li><a href="guides/drawing-time-cycles.html">drawing-time-cycles</a></li>
+      <li><a href="guides/drawing-to-style.html">drawing-to-style</a></li>
+      <li><a href="guides/drawing-trend-angle.html">drawing-trend-angle</a></li>
+      <li><a href="guides/drawing-trend-line.html">drawing-trend-line</a></li>
+      <li><a href="guides/drawing-triangle-pattern.html">drawing-triangle-pattern</a></li>
+      <li><a href="guides/drawing-triangle.html">drawing-triangle</a></li>
+      <li><a href="guides/drawing-undo-redo.html">drawing-undo-redo</a></li>
+      <li><a href="guides/drawing-vertical-line.html">drawing-vertical-line</a></li>
+      <li><a href="guides/drawing-xabcd-pattern.html">drawing-xabcd-pattern</a></li>
+      <li><a href="guides/drawings-overview.html">drawings-overview</a></li>
+      <li><a href="guides/errors.html">errors</a></li>
+      <li><a href="guides/events.html">events</a></li>
+      <li><a href="guides/feed-interface.html">feed-interface</a></li>
+      <li><a href="guides/fill-policy.html">fill-policy</a></li>
+      <li><a href="guides/first-backtest.html">first-backtest</a></li>
+      <li><a href="guides/first-chart.html">first-chart</a></li>
+      <li><a href="guides/history-paging-count.html">history-paging-count</a></li>
+      <li><a href="guides/history-paging.html">history-paging</a></li>
+      <li><a href="guides/hyperliquid.html">hyperliquid</a></li>
+      <li><a href="guides/indicator-adx.html">indicator-adx</a></li>
+      <li><a href="guides/indicator-atr.html">indicator-atr</a></li>
+      <li><a href="guides/indicator-bb.html">indicator-bb</a></li>
+      <li><a href="guides/indicator-cci.html">indicator-cci</a></li>
+      <li><a href="guides/indicator-donchian.html">indicator-donchian</a></li>
+      <li><a href="guides/indicator-ema.html">indicator-ema</a></li>
+      <li><a href="guides/indicator-ichimoku.html">indicator-ichimoku</a></li>
+      <li><a href="guides/indicator-keltner.html">indicator-keltner</a></li>
+      <li><a href="guides/indicator-macd.html">indicator-macd</a></li>
+      <li><a href="guides/indicator-mfi.html">indicator-mfi</a></li>
+      <li><a href="guides/indicator-obv.html">indicator-obv</a></li>
+      <li><a href="guides/indicator-pivots.html">indicator-pivots</a></li>
+      <li><a href="guides/indicator-psar.html">indicator-psar</a></li>
+      <li><a href="guides/indicator-rsi.html">indicator-rsi</a></li>
+      <li><a href="guides/indicator-sma.html">indicator-sma</a></li>
+      <li><a href="guides/indicator-stoch.html">indicator-stoch</a></li>
+      <li><a href="guides/indicator-stochrsi.html">indicator-stochrsi</a></li>
+      <li><a href="guides/indicator-supertrend.html">indicator-supertrend</a></li>
+      <li><a href="guides/indicator-volume.html">indicator-volume</a></li>
+      <li><a href="guides/indicator-vp.html">indicator-vp</a></li>
+      <li><a href="guides/indicator-vwap.html">indicator-vwap</a></li>
+      <li><a href="guides/indicator-willr.html">indicator-willr</a></li>
+      <li><a href="guides/indicator-wma.html">indicator-wma</a></li>
+      <li><a href="guides/layouts-autosave.html">layouts-autosave</a></li>
+      <li><a href="guides/layouts-save-load.html">layouts-save-load</a></li>
+      <li><a href="guides/leverage.html">leverage</a></li>
+      <li><a href="guides/metrics-check.html">metrics-check</a></li>
+      <li><a href="guides/metrics.html">metrics</a></li>
+      <li><a href="guides/migrate-from-tradingview.html">migrate-from-tradingview</a></li>
+      <li><a href="guides/multi-timeframe.html">multi-timeframe</a></li>
+      <li><a href="guides/order-line-styles.html">order-line-styles</a></li>
+      <li><a href="guides/panes.html">panes</a></li>
+      <li><a href="guides/paper-broker.html">paper-broker</a></li>
+      <li><a href="guides/paper-orders.html">paper-orders</a></li>
+      <li><a href="guides/price-scales.html">price-scales</a></li>
+      <li><a href="guides/read-values-window.html">read-values-window</a></li>
+      <li><a href="guides/read-values.html">read-values</a></li>
+      <li><a href="guides/reconnect.html">reconnect</a></li>
+      <li><a href="guides/replay-alert.html">replay-alert</a></li>
+      <li><a href="guides/replay-control.html">replay-control</a></li>
+      <li><a href="guides/replay-hidden.html">replay-hidden</a></li>
+      <li><a href="guides/replay-start.html">replay-start</a></li>
+      <li><a href="guides/replay-sub-bar.html">replay-sub-bar</a></li>
+      <li><a href="guides/replay-trading-reset.html">replay-trading-reset</a></li>
+      <li><a href="guides/replay-trading.html">replay-trading</a></li>
+      <li><a href="guides/report.html">report</a></li>
+      <li><a href="guides/rest-websocket.html">rest-websocket</a></li>
+      <li><a href="guides/screenshot.html">screenshot</a></li>
+      <li><a href="guides/signals-alerts.html">signals-alerts</a></li>
+      <li><a href="guides/signals-detect.html">signals-detect</a></li>
+      <li><a href="guides/signals-levels.html">signals-levels</a></li>
+      <li><a href="guides/signals-mapping.html">signals-mapping</a></li>
+      <li><a href="guides/signals-overlay.html">signals-overlay</a></li>
+      <li><a href="guides/smallest.html">smallest</a></li>
+      <li><a href="guides/static-data.html">static-data</a></li>
+      <li><a href="guides/strategy-builtin.html">strategy-builtin</a></li>
+      <li><a href="guides/strategy-js-orders.html">strategy-js-orders</a></li>
+      <li><a href="guides/strategy-js.html">strategy-js</a></li>
+      <li><a href="guides/sweep.html">sweep</a></li>
+      <li><a href="guides/symbols.html">symbols</a></li>
+      <li><a href="guides/themes-style.html">themes-style</a></li>
+      <li><a href="guides/themes.html">themes</a></li>
+      <li><a href="guides/ticks-to-candles.html">ticks-to-candles</a></li>
+      <li><a href="guides/time-navigation.html">time-navigation</a></li>
+      <li><a href="guides/timeframes.html">timeframes</a></li>
+      <li><a href="guides/trading-lines.html">trading-lines</a></li>
+      <li><a href="guides/trading-replay.html">trading-replay</a></li>
+      <li><a href="guides/udf.html">udf</a></li>
+      <li><a href="guides/values.html">values</a></li>
+      <li><a href="guides/visible-range-follow.html">visible-range-follow</a></li>
+      <li><a href="guides/visible-range.html">visible-range</a></li>
+      <li><a href="guides/visual-backtest.html">visual-backtest</a></li>
+      <li><a href="guides/visual-replay.html">visual-replay</a></li>
+      <li><a href="guides/worker-and-performance.html">worker-and-performance</a></li>
+      <li><a href="guides/write-an-adapter.html">write-an-adapter</a></li>
+    </ul>
+    <!-- guide-examples:end -->
+  </details>
+</main>
+<script>
+  // On the documentation site, offer a link back to it.
+  fetch('../search-index.json', { method: 'HEAD' }).then((r) => { if (r.ok) { const p = document.getElementById('docs-link'); p.firstChild.href = '../index.html'; p.hidden = false; } }).catch(() => {});
+</script>
+</body>
+</html>

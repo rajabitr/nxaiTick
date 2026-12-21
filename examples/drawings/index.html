@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>nxaiTick: drawings</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0f131a; color: #9ba6b7; font: 13px system-ui, sans-serif; }
+  header { display: flex; gap: 6px; align-items: center; padding: 6px 10px; flex-wrap: wrap; border-bottom: 1px solid #1d2430; }
+  header b { color: #e2e8f0; font-weight: 600; margin-left: 6px; }
+  button, select { background: #1d2430; color: #e2e8f0; border: 1px solid #2c3646; border-radius: 4px; padding: 3px 7px; font: inherit; }
+  button.on { background: #2563eb; border-color: #2563eb; }
+  label { display: inline-flex; gap: 4px; align-items: center; }
+  #state { margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40%; }
+  #chart { position: absolute; top: var(--top, 120px); left: 0; right: 0; bottom: 0; }
+</style>
+</head>
+<body>
+<div id="bars"></div>
+<header id="actions">
+  <label><input type="checkbox" id="stay"> keep tool armed</label>
+  <label>magnet <select id="magnet"><option>off</option><option>weak</option><option>strong</option></select></label>
+  <button id="undo" title="Cmd/Ctrl+Z">undo</button>
+  <button id="redo" title="Shift+Cmd/Ctrl+Z">redo</button>
+  <button id="save" title="Export to localStorage">save</button>
+  <button id="load" title="Import from localStorage, replacing every drawing">load</button>
+  <button id="clear">clear</button>
+  <span id="state">Pick a tool, then click on the chart. Delete removes the selected drawing, Cmd/Ctrl+D clones it.</span>
+</header>
+<div id="chart"></div>
+<script type="module">
+import { createChart } from '../../packages/tick/dist/index.js';
+
+// The tools of the core, grouped as in the table of docs/reference/protocol.md, "Drawings".
+const GROUPS = {
+  Cursors: ['cursor', 'dot', 'arrow_cursor', 'eraser', 'zoom'],
+  Lines: ['trend_line', 'ray', 'extended', 'horizontal_line', 'horizontal_ray', 'vertical_line', 'cross_line', 'info_line',
+    'trend_angle', 'arrow', 'parallel_channel', 'disjoint_angle', 'flat_bottom', 'regression_trend'],
+  Shapes: ['rectangle', 'rotated_rectangle', 'circle', 'ellipse', 'triangle', 'polyline', 'path', 'curve', 'double_curve', 'arc',
+    'brush', 'highlighter'],
+  Annotations: ['text', 'anchored_text', 'note', 'anchored_note', 'signpost', 'callout', 'balloon', 'price_label', 'price_note',
+    'arrow_marker', 'arrow_up', 'arrow_down', 'arrow_left', 'arrow_right', 'flag', 'icon'],
+  Fibonacci: ['fib_retracement', 'fib_trend_ext', 'fib_channel', 'fib_timezone', 'fib_trend_time', 'fib_speed_resist_fan',
+    'fib_speed_resist_arcs', 'fib_circles', 'fib_spiral', 'fib_wedge'],
+  'Pitchforks and Gann': ['pitchfork', 'schiff_pitchfork', 'schiff_pitchfork_modified', 'inside_pitchfork', 'pitchfan', 'gannbox',
+    'gannbox_square', 'gannbox_fixed', 'gannbox_fan'],
+  Patterns: ['triangle_pattern', 'abcd_pattern', 'xabcd_pattern', 'cypher_pattern', '3divers_pattern', 'head_and_shoulders',
+    'elliott_impulse_wave', 'elliott_correction', 'elliott_triangle_wave', 'elliott_double_combo', 'elliott_triple_combo'],
+  Cycles: ['cyclic_lines', 'time_cycles', 'sine_line'],
+  'Trading and measuring': ['long_position', 'short_position', 'measure', 'price_range', 'date_range', 'date_and_price_range',
+    'forecast', 'projection', 'bars_pattern', 'ghost_feed', 'fixed_range_volume_profile'],
+};
+
+// How many anchors "place all" gives a tool made by code; the others take 2. A tool that
+// takes "2 or more" gets 3. From the table of tools of docs/reference/protocol.md.
+const ANCHORS = {
+  1: ['horizontal_line', 'horizontal_ray', 'vertical_line', 'cross_line', 'text', 'anchored_text', 'note', 'anchored_note', 'signpost',
+    'balloon', 'price_label', 'arrow_up', 'arrow_down', 'arrow_left', 'arrow_right', 'flag', 'icon'],
+  3: ['parallel_channel', 'disjoint_angle', 'flat_bottom', 'rotated_rectangle', 'ellipse', 'triangle', 'polyline', 'path', 'curve', 'arc',
+    'brush', 'highlighter', 'fib_trend_ext', 'fib_channel', 'fib_trend_time', 'fib_wedge', 'pitchfork', 'schiff_pitchfork',
+    'schiff_pitchfork_modified', 'inside_pitchfork', 'pitchfan', 'projection', 'ghost_feed'],
+  4: ['double_curve', 'triangle_pattern', 'abcd_pattern', 'elliott_correction', 'elliott_double_combo'],
+  5: ['xabcd_pattern', 'cypher_pattern'],
+  6: ['elliott_impulse_wave', 'elliott_triangle_wave', 'elliott_triple_combo'],
+  7: ['3divers_pattern', 'head_and_shoulders'],
+};
+const anchorCount = (tool) => +(Object.entries(ANCHORS).find(([, tools]) => tools.includes(tool))?.[0] ?? 2);
+const TEXT = ['text', 'anchored_text', 'note', 'anchored_note', 'signpost', 'callout', 'balloon'];
+
+// 2,000 one-hour bars of a random walk, the same every time.
+let seed = 7;
+const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const bars = [];
+let close = 60_000;
+for (let i = 0; i < 2000; i++) {
+  const open = close;
+  close = Math.max(1000, open * (1 + (random() - 0.5) * 0.02));
+  const high = Math.max(open, close) * (1 + random() * 0.006);
+  const low = Math.min(open, close) * (1 - random() * 0.006);
+  bars.push({ time: Date.UTC(2026, 0, 1) + i * 3_600_000, open, high, low, close, volume: 100 + random() * 900 });
+}
+
+const chart = createChart(document.getElementById('chart'));
+window.chart = chart;
+chart.setData(bars, { interval: '1h', pricePrecision: 2 });
+
+const state = document.getElementById('state');
+const say = (text) => { state.textContent = text; state.title = text; };
+chart.on('error', (e) => { say('error: ' + e.message); console.error(e); });
+
+// The toolbar: one row per group, one button per tool.
+const buttons = new Map();
+const toolbar = document.getElementById('bars');
+for (const [group, tools] of Object.entries(GROUPS)) {
+  const row = document.createElement('header');
+  const title = document.createElement('b');
+  title.textContent = group;
+  row.append(title);
+  if (group !== 'Cursors') {
+    const all = document.createElement('button');
+    all.textContent = '▸ place all';
+    all.title = `Add every tool of ${group} by code, side by side over the last bars`;
+    all.onclick = () => placeAll(tools);
+    row.append(all);
+  }
+  for (const tool of tools) {
+    const button = document.createElement('button');
+    button.textContent = tool.replaceAll('_', ' ');
+    button.onclick = () => chart.drawings.setTool(tool, { stay: document.getElementById('stay').checked });
+    buttons.set(tool, button);
+    row.append(button);
+  }
+  toolbar.append(row);
+}
+const fit = () =>
+  document.body.style.setProperty('--top', toolbar.offsetHeight + document.getElementById('actions').offsetHeight + 'px');
+fit();
+addEventListener('resize', fit);
+
+// The armed tool comes back from the core: the user may also disarm it with Escape.
+chart.on('tool', ({ tool }) => {
+  for (const [name, button] of buttons) button.className = name === tool ? 'on' : '';
+});
+buttons.get('cursor').className = 'on';
+chart.on('drawing:created', (d) => say(`created ${d.tool} #${d.id}`));
+chart.on('drawing:changed', (d) => say(`changed ${d.tool} #${d.id}`));
+chart.on('drawing:removed', ({ id }) => say(`removed #${id}`));
+chart.on('drawing:rejected', (r) => say(`refused #${r.id}: ${r.reason}`));
+chart.on('selection', ({ id }) => { if (id) say(`selected #${id}`); });
+
+document.getElementById('magnet').onchange = (e) => chart.drawings.setMagnet(e.target.value);
+document.getElementById('undo').onclick = () => chart.drawings.undo();
+document.getElementById('redo').onclick = () => chart.drawings.redo();
+document.getElementById('clear').onclick = () => chart.drawings.clear();
+document.getElementById('save').onclick = async () => {
+  const saved = await chart.drawings.export();
+  localStorage.setItem('nxaiTick.drawings', JSON.stringify(saved));
+  say(`saved ${saved.drawings.length} drawings`);
+};
+document.getElementById('load').onclick = () => {
+  const saved = localStorage.getItem('nxaiTick.drawings');
+  if (!saved) return say('nothing saved yet');
+  chart.drawings.import(saved, { replace: true });
+};
+
+// Every tool of a group made by code, each in its own slot of the last 600 bars, its anchors
+// on the highs and lows in turn. Screen-anchored tools take places on the plot instead.
+function placeAll(tools) {
+  chart.drawings.clear();
+  const slot = Math.floor(600 / tools.length);
+  tools.forEach((tool, k) => {
+    const count = anchorCount(tool);
+    const start = bars.length - 600 + k * slot;
+    const anchors = Array.from({ length: count }, (_, i) => {
+      if (tool.startsWith('anchored_')) return { x: (k + 0.5) / tools.length, y: 0.15 };
+      const bar = bars[start + Math.round(((slot - 2) * i) / Math.max(1, count - 1))];
+      return { time: bar.time, price: i % 2 ? bar.high : bar.low };
+    });
+    chart.drawings.add(tool, anchors, TEXT.includes(tool) ? { text: tool.replaceAll('_', ' ') } : undefined);
+  });
+  say(`placed ${tools.length} tools by code`);
+}
+
+// A few drawings made by code, so the page does not start empty.
+const at = (i, price) => ({ time: bars[i].time, price: price ?? bars[i].close });
+chart.drawings.add('trend_line', [at(1850), at(1950)], { lineColor: '#22c55e', lineWidth: 2 });
+chart.drawings.add('fib_retracement', [at(1880, bars[1880].low), at(1990, bars[1990].high)]);
+chart.drawings.add('text', [at(1900, bars[1900].high * 1.01)], { text: 'drawn by code', fontSize: 14 });
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+# render 1 events
+range from=1797786000000 to=1798426800000 first=0 last=17
+crosshair time=1798095600000 index=10 pane=0
+cursor crosshair
+# frame
+layer 0 repaint
+rects #0f131aff n=1 [0,0,800,400]
+clip 0,0,742,372
+lines #1d2430ff w=1 dash=solid n=16 [0,358.5,742,358.5] [0,307.5,742,307.5] [0,256.5,742,256.5] [0,205.5,742,205.5] [0,154.5,742,154.5] [0,103.5,742,103.5] [0,52.5,742,52.5] [0,1.5,742,1.5] [60.5,0,60.5,372] [180.5,0,180.5,372] [260.5,0,260.5,372] [340.5,0,340.5,372] [420.5,0,420.5,372] [500.5,0,500.5,372] [660.5,0,660.5,372] [740.5,0,740.5,372]
+rects #34c98e59 n=9 [5,298,31,74] [85,363,31,9] [165,364,31,8] [245,369,31,3] [325,369,31,3] [405,356,31,16] [485,364,31,8] [565,340,31,32] [645,357,31,15]
+rects #f2637e59 n=9 [45,360,31,12] [125,359,31,13] [205,369,31,3] [285,361,31,11] [365,358,31,14] [445,364,31,8] [525,355,31,17] [605,349,31,23] [685,365,31,7]
+polyline #34c98eff w=2 dash=solid n=16 [20.5,241.5] [20.5,39.5] [60.5,39.5] [60.5,137.5] [100.5,137.5] [100.5,54.5] [140.5,54.5] [140.5,106.5] [180.5,106.5] [180.5,37.5] [220.5,37.5] [220.5,81.5] [260.5,81.5] [260.5,46.5] [300.5,46.5] [300.5,81.5]
+polyline #f2637eff w=1 dash=solid n=8 [300.5,81.5] [300.5,122.5] [340.5,122.5] [340.5,83.5] [380.5,83.5] [380.5,154.5] [420.5,154.5] [420.5,83.5]
+polyline #34c98eff w=2 dash=solid n=8 [420.5,83.5] [420.5,68.5] [460.5,68.5] [460.5,116.5] [500.5,116.5] [500.5,53.5] [540.5,53.5] [540.5,116.5]
+polyline #f2637eff w=1 dash=solid n=8 [540.5,116.5] [540.5,226.5] [580.5,226.5] [580.5,122.5] [620.5,122.5] [620.5,278.5] [660.5,278.5] [660.5,122.5]
+polyline #34c98eff w=2 dash=solid n=4 [660.5,122.5] [660.5,108.5] [700.5,108.5] [700.5,153.5]
+lines #f2637eff w=1 dash=dotted n=1 [0,153.5,742,153.5]
+clip none
+lines #2c3646ff w=1 dash=solid n=2 [742.5,0,742.5,372] [0,372.5,800,372.5]
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 750,359 "96.00"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 750,308 "98.00"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 750,257 "100.00"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 750,206 "102.00"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 750,104 "106.00"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 750,53 "108.00"
+text #9ba6b7ff font=0 size=12 align=center baseline=middle at 60,386 "22"
+text #9ba6b7ff font=0 size=12 align=center baseline=middle at 180,386 "23"
+text #9ba6b7ff font=0 size=12 align=center baseline=middle at 260,386 "09:00"
+text #9ba6b7ff font=0 size=12 align=center baseline=middle at 340,386 "19:00"
+text #9ba6b7ff font=0 size=12 align=center baseline=middle at 420,386 "24"
+text #9ba6b7ff font=0 size=12 align=center baseline=middle at 500,386 "25"
+text #9ba6b7ff font=0 size=12 align=center baseline=middle at 660,386 "27"
+rects #f2637eff n=1 [742,145,58,18]
+text #0b0e13ff font=0 size=12 align=left baseline=middle at 750,154 "104.04"
+layer 1 repaint
+layer 2 repaint
+clip 0,0,742,372
+lines #8a96a8ff w=1 dash=dashed n=2 [420.5,0,420.5,372] [0,150.5,742,150.5]
+clip none
+rects #3b475bff n=1 [742,142,58,18]
+text #f3f6faff font=0 size=12 align=left baseline=middle at 750,151 "104.16"
+rects #3b475bff n=1 [358,376,124,20]
+text #f3f6faff font=0 size=12 align=center baseline=middle at 420,386 "2026-12-24 07:00"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 8,14 "O"
+text #34c98eff font=0 size=12 align=left baseline=middle at 19,14 "104.01"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 71,14 "H"
+text #34c98eff font=0 size=12 align=left baseline=middle at 82,14 "107.37"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 134,14 "L"
+text #34c98eff font=0 size=12 align=left baseline=middle at 145,14 "104.01"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 197,14 "C"
+text #34c98eff font=0 size=12 align=left baseline=middle at 208,14 "107.37"
+text #34c98eff font=0 size=12 align=left baseline=middle at 260,14 "+3.36 (+3.23%)"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 368,14 "Vol"
+text #34c98eff font=0 size=12 align=left baseline=middle at 393,14 "30.90K"

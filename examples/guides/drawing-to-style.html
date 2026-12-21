@@ -1,0 +1,15 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { toStyle } from '../../packages/tick/dist/drawings.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  const data = bars(Date.UTC(2026, 0, 10), 3_600_000, 400);
+  chart.setData(data, { interval: '1h' });
+  const at = (bar) => data[bar].time;   // the time of a bar, in milliseconds
+  chart.drawings.add('trend_line', [{ time: at(330), price: 90 }, { time: at(390), price: 103 }], { lineColor: '#22c55e', lineDash: 'dashed' });
+  chart.drawings.export().then((saved) => {
+    const style = toStyle(saved.drawings[0].style);   // { lineColor: '#22c55eff', lineDash: 'dashed', lineWidth: 2, ... }
+    chart.drawings.add('trend_line', [{ time: at(330), price: 96 }, { time: at(390), price: 109 }], style);   // the same look
+  });
+</script>

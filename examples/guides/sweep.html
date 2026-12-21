@@ -1,0 +1,12 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { createSim } from '../../packages/tick/dist/sim.js';
+  import { bars } from './fake-network.js';
+  const history = bars(Date.UTC(2026, 0, 10), 3_600_000, 300), chart = createChart(document.getElementById('chart')), sim = createSim();
+  chart.setData(history, { interval: '1h' });
+  const rows = await sim.sweep({ fast: [5, 10], slow: [20, 30, 40] }, { strategy: 'sma-cross', params: { qty: 50 }, bars: history });
+  for (const row of rows) console.log(row.index, row.params, row.metrics.trades, row.metrics.net_profit);
+  const best = rows.reduce((a, b) => (Number(b.metrics.net_profit) > Number(a.metrics.net_profit) ? b : a));
+  chart.trading.setTrades(best.report.trades);
+</script>

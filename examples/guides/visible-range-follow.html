@@ -1,0 +1,15 @@
+<button id="auto">Prices: automatic</button>
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  const data = bars(Date.UTC(2026, 0, 10), 3_600_000, 400);
+  chart.setData(data, { interval: '1h' });
+  // Show the last day and a half, from the newest bar back; the plot keeps these times when it is resized.
+  const last = data.at(-1).time;
+  chart.setVisibleRange({ from: new Date(last - 36 * 3_600_000), to: new Date(last) });
+  chart.scale('right').setRange({ from: 95, to: 108 });
+  document.getElementById('auto').addEventListener('click', () => chart.scale('right').setAuto());
+  chart.on('crosshair', ({ index, time }) => { if (index >= 0) document.title = new Date(time).toISOString(); });
+</script>

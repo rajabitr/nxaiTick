@@ -1,0 +1,7 @@
+# render 1 events
+# frame
+layer 0 repaint
+rects #0f131aff n=1 [0,0,800,400]
+lines #2c3646ff w=1 dash=solid n=2 [752.5,0,752.5,372] [0,372.5,800,372.5]
+layer 1 repaint
+layer 2 repaint

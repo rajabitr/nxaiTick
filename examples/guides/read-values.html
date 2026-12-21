@@ -1,0 +1,12 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  chart.setData(bars(Date.UTC(2026, 0, 10), 3_600_000, 300), { interval: '1h' });
+  const rsi = chart.addIndicator('rsi', { length: 14 });
+  const last = { from: 297, count: 3 }; // the last three bars
+  Promise.all([chart.values(last), rsi.values(last)]).then(([[, , , closes], [line]]) => {
+    closes.forEach((close, i) => console.log(297 + i, 'close', close.toFixed(2), 'rsi', line[i].toFixed(2)));
+  });
+</script>

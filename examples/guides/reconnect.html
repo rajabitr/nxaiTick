@@ -1,0 +1,9 @@
+<div id="chart" style="height: 400px"></div>
+<p>Feed state: <span id="state">-</span></p>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { flakyFeed } from './flaky-feed.js';
+  const chart = createChart(document.getElementById('chart'), { feed: flakyFeed(), symbol: 'DEMO', interval: '1m' });
+  chart.on('feedState', (state) => { document.getElementById('state').textContent = state; });
+  chart.on('error', (error) => console.warn(error.message));
+</script>

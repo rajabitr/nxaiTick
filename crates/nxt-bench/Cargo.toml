@@ -1,0 +1,20 @@
+[package]
+name = "nxt-bench"
+description = "nxaiTick benchmarks. Prints one JSON object per line."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+nxt-core = { path = "../nxt-core" }
+nxt-protocol = { path = "../nxt-protocol" }
+nxt-scene = { path = "../nxt-scene" }
+nxt-sim = { path = "../nxt-sim" }
+nxt-sim-abi = { path = "../nxt-sim-abi" }

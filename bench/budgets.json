@@ -1,0 +1,227 @@
+{
+  "wasm_core": {
+    "max_gzip_bytes": 228000,
+    "files": [
+      "packages/tick/dist/nxt.wasm"
+    ]
+  },
+  "wasm_sim": {
+    "max_gzip_bytes": 120000,
+    "files": [
+      "packages/tick/dist/nxt-sim.wasm"
+    ]
+  },
+  "wasm_detect": {
+    "max_gzip_bytes": 40000,
+    "files": [
+      "packages/tick/dist/nxt-detect.wasm"
+    ]
+  },
+  "web_host": {
+    "max_gzip_bytes": 32768,
+    "files": [
+      "packages/tick/dist/index.js",
+      "packages/tick/dist/engine.js",
+      "packages/tick/dist/painter.js",
+      "packages/tick/dist/protocol.js",
+      "packages/tick/dist/feed.js",
+      "packages/tick/dist/interval.js",
+      "packages/tick/dist/timezone.js",
+      "packages/tick/dist/checks.js",
+      "packages/tick/dist/color.js",
+      "packages/tick/dist/trading-lines.js"
+    ]
+  },
+  "web_worker": {
+    "max_gzip_bytes": 4096,
+    "files": [
+      "packages/tick/dist/worker-host.js",
+      "packages/tick/dist/chart-worker.js"
+    ]
+  },
+  "web_webgl": {
+    "max_gzip_bytes": 12288,
+    "files": [
+      "packages/tick/dist/webgl.js"
+    ]
+  },
+  "web_feed_controller": {
+    "max_gzip_bytes": 8192,
+    "files": [
+      "packages/tick/dist/controller.js",
+      "packages/tick/dist/buckets.js"
+    ]
+  },
+  "web_studies": {
+    "max_gzip_bytes": 18432,
+    "files": [
+      "packages/tick/dist/studies.js",
+      "packages/tick/dist/sources.js",
+      "packages/tick/dist/indicators.js",
+      "packages/tick/dist/color.js",
+      "packages/tick/dist/buckets.js"
+    ]
+  },
+  "web_feed_adapters": {
+    "max_gzip_bytes": 20480,
+    "files": [
+      "packages/tick/dist/socket.js",
+      "packages/tick/dist/feeds/common.js",
+      "packages/tick/dist/feeds/kit.js",
+      "packages/tick/dist/feeds/binance.js",
+      "packages/tick/dist/feeds/hyperliquid.js",
+      "packages/tick/dist/feeds/restws.js",
+      "packages/tick/dist/feeds/udf.js",
+      "packages/tick/dist/feeds/csv.js"
+    ]
+  },
+  "web_drawings": {
+    "max_gzip_bytes": 12288,
+    "files": [
+      "packages/tick/dist/drawings.js",
+      "packages/tick/dist/drawing-protocol.js",
+      "packages/tick/dist/color.js",
+      "packages/tick/dist/path.js"
+    ]
+  },
+  "web_signals": {
+    "max_gzip_bytes": 7168,
+    "files": [
+      "packages/tick/dist/signals.js",
+      "packages/tick/dist/signal-protocol.js"
+    ]
+  },
+  "web_replay": {
+    "max_gzip_bytes": 5120,
+    "files": [
+      "packages/tick/dist/replay.js"
+    ]
+  },
+  "web_layout": {
+    "max_gzip_bytes": 2560,
+    "files": [
+      "packages/tick/dist/layout.js"
+    ]
+  },
+  "web_replay_bar": {
+    "max_gzip_bytes": 3072,
+    "files": [
+      "packages/tick/dist/replay-bar.js"
+    ]
+  },
+  "replay_step_100k_10_indicators": {
+    "max_ns_per_iter": 150000
+  },
+  "replay_step_back_100k_10_indicators": {
+    "max_ns_per_iter": 300000
+  },
+  "replay_seek_100k_10_indicators": {
+    "max_ns_per_iter": 1500000
+  },
+  "detect_1000_bars_sens_1": {
+    "max_ns_per_iter": 30000000
+  },
+  "web_trading": {
+    "max_gzip_bytes": 4096,
+    "files": [
+      "packages/tick/dist/trading.js",
+      "packages/tick/dist/path.js"
+    ]
+  },
+  "web_detect": {
+    "max_gzip_bytes": 3072,
+    "files": [
+      "packages/tick/dist/detect.js",
+      "packages/tick/dist/wasm-module.js"
+    ]
+  },
+  "web_sim": {
+    "max_gzip_bytes": 14336,
+    "files": [
+      "packages/tick/dist/sim.js",
+      "packages/tick/dist/sim-protocol.js",
+      "packages/tick/dist/sim-worker.js",
+      "packages/tick/dist/wasm-module.js"
+    ]
+  },
+  "web_react": {
+    "max_gzip_bytes": 5120,
+    "files": [
+      "packages/tick-react/dist/index.js",
+      "packages/tick-react/dist/sync.js"
+    ]
+  },
+  "web_ui_chrome": {
+    "max_gzip_bytes": 25600,
+    "files": [
+      "packages/tick-ui/dist/index.js",
+      "packages/tick-ui/dist/dom.js",
+      "packages/tick-ui/dist/i18n.js",
+      "packages/tick-ui/dist/icons.js",
+      "packages/tick-ui/dist/tools.js",
+      "packages/tick-ui/dist/session.js",
+      "packages/tick-ui/dist/compat.js",
+      "packages/tick-ui/dist/toolbar.js",
+      "packages/tick-ui/dist/top-bar.js",
+      "packages/tick-ui/dist/keyboard.js",
+      "packages/tick-ui/dist/screenshot.js"
+    ]
+  },
+  "web_ui_terminal": {
+    "max_gzip_bytes": 5120,
+    "files": [
+      "packages/tick-ui/dist/layout.js",
+      "packages/tick-ui/dist/terminal.js"
+    ]
+  },
+  "web_ui_dialogs": {
+    "max_gzip_bytes": 12288,
+    "files": [
+      "packages/tick-ui/dist/dialog.js",
+      "packages/tick-ui/dist/indicator-dialog.js",
+      "packages/tick-ui/dist/settings-dialog.js",
+      "packages/tick-ui/dist/type-options.js"
+    ]
+  },
+  "web_ui_panels": {
+    "max_gzip_bytes": 6144,
+    "files": [
+      "packages/tick-ui/dist/drawing-props.js",
+      "packages/tick-ui/dist/object-tree.js"
+    ]
+  },
+  "web_ui_dom": {
+    "max_gzip_bytes": 4096,
+    "files": [
+      "packages/tick-ui/dist/depth.js"
+    ]
+  },
+  "web_ui_watchlist": {
+    "max_gzip_bytes": 4608,
+    "files": [
+      "packages/tick-ui/dist/watchlist.js"
+    ]
+  },
+  "web_ui_locale_fa": {
+    "max_gzip_bytes": 6144,
+    "files": [
+      "packages/tick-ui/dist/locales/fa.js"
+    ]
+  },
+  "react_native_bridge": {
+    "max_gzip_bytes": 10240,
+    "files": [
+      "packages/tick-react-native/dist/index.js",
+      "packages/tick-react-native/dist/view.js",
+      "packages/tick-react-native/dist/remote.js",
+      "packages/tick-react-native/dist/protocol.js",
+      "packages/tick-react/dist/sync.js"
+    ]
+  },
+  "react_native_page": {
+    "max_gzip_bytes": 400000,
+    "files": [
+      "packages/tick-react-native/dist/page.js"
+    ]
+  }
+}

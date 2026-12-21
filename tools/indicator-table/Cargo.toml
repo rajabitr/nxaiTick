@@ -1,0 +1,12 @@
+# Prints the indicator registry of nxt-indicators as JSON, for tools/indicator-table.mjs.
+# Not a member of the workspace: it is a tool, and the empty [workspace] keeps it apart.
+[package]
+name = "indicator-table"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+nxt-indicators = { path = "../../crates/nxt-indicators" }

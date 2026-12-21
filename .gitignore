@@ -1,0 +1,22 @@
+target/
+node_modules/
+dist/
+.DS_Store
+*.log
+
+# Never commit secrets or machine-local files
+.env
+.env.*
+*.pem
+*.key
+*.p12
+server.txt
+*.private.md
+api-key*
+*firebase-adminsdk*
+
+# Local tooling
+graphify-out/
+.claude/
+
+site/

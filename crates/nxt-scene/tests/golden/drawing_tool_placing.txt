@@ -1,0 +1,31 @@
+# render 1 events
+tool 10 stays=false
+crosshair time=1797850800000 index=35 pane=0
+cursor crosshair
+# frame
+layer 0 keep
+layer 1 keep
+layer 2 repaint
+clip 0,0,742,372
+path fill=#00000000 stroke=#2962ffff w=2 dash=solid M 200.3,150.6 L 420.3,250.6
+path fill=#ffffffff stroke=#2962ffff w=1.5 dash=solid M 204.8,150.6 C 204.8,153.08528 202.78528,155.1 200.3,155.1 C 197.81473,155.1 195.8,153.08528 195.8,150.6 C 195.8,148.11473 197.81473,146.1 200.3,146.1 C 202.78528,146.1 204.8,148.11473 204.8,150.6 Z
+path fill=#ffffffff stroke=#2962ffff w=1.5 dash=solid M 424.8,250.6 C 424.8,253.08528 422.78528,255.1 420.3,255.1 C 417.8147,255.1 415.8,253.08528 415.8,250.6 C 415.8,248.11473 417.8147,246.1 420.3,246.1 C 422.78528,246.1 424.8,248.11473 424.8,250.6 Z
+clip none
+clip 0,0,742,372
+lines #8a96a8ff w=1 dash=dashed n=2 [426.5,0,426.5,372] [0,250.5,742,250.5]
+clip none
+rects #3b475bff n=1 [742,242,58,18]
+text #f3f6faff font=0 size=12 align=left baseline=middle at 750,251 "96.29"
+rects #3b475bff n=1 [364,376,124,20]
+text #f3f6faff font=0 size=12 align=center baseline=middle at 426,386 "2026-12-21 11:00"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 8,14 "O"
+text #f2637eff font=0 size=12 align=left baseline=middle at 19,14 "97.30"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 64,14 "H"
+text #f2637eff font=0 size=12 align=left baseline=middle at 75,14 "97.44"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 120,14 "L"
+text #f2637eff font=0 size=12 align=left baseline=middle at 131,14 "96.79"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 176,14 "C"
+text #f2637eff font=0 size=12 align=left baseline=middle at 187,14 "97.24"
+text #f2637eff font=0 size=12 align=left baseline=middle at 232,14 "-0.06 (-0.06%)"
+text #9ba6b7ff font=0 size=12 align=left baseline=middle at 340,14 "Vol"
+text #f2637eff font=0 size=12 align=left baseline=middle at 365,14 "1.41K"

@@ -1,0 +1,29 @@
+[package]
+name = "nxt-detect-wasm"
+description = "nxaiTick pattern detector as a WebAssembly module of its own"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[lints]
+workspace = true
+
+# A `cdylib` and nothing else, like nxt-wasm: link-time optimization applies only when every
+# crate type supports it. The tests include src/lib.rs as a module instead of linking it.
+[lib]
+crate-type = ["cdylib"]
+test = false
+doctest = false
+
+[dependencies]
+nxt-drawings = { path = "../nxt-drawings", features = ["detect"] }
+nxt-patterns = { path = "../nxt-patterns" }
+nxt-protocol = { path = "../nxt-protocol" }
+
+[dev-dependencies]
+# The chart's own Detect, to check that both answer with the same bytes.
+nxt-scene = { path = "../nxt-scene" }

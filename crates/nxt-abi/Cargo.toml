@@ -1,0 +1,30 @@
+[package]
+name = "nxt-abi"
+description = "nxaiTick C ABI"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[lints]
+workspace = true
+
+# An `rlib` for the Rust crates and tests that use it, and a shared and a static library
+# for native hosts (see include/README.md).
+[lib]
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[dependencies]
+nxt-protocol = { path = "../nxt-protocol" }
+nxt-scene = { path = "../nxt-scene", default-features = false }
+
+[dev-dependencies]
+nxt-conformance = { path = "../nxt-conformance" }
+
+[features]
+default = ["detect", "replay"]
+detect = ["nxt-scene/detect"]
+replay = ["nxt-scene/replay"]

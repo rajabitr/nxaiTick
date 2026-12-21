@@ -1,0 +1,5 @@
+time_ms,side,entry,entry_price,stop,target,qty,max_bars,expiry_bars
+1794524400000,sell,market,,72500,69000,0.5,,
+1794884400000,buy,limit,64000,62500,67000,0.5,,5
+1795244400000,buy,market,,55000,62000,0.5,24,
+1795248000000,sell,market,,,,0.5,,

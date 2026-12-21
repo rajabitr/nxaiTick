@@ -1,0 +1,15 @@
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  chart.setData(bars(Date.UTC(2026, 0, 10), 3_600_000, 300), { interval: '1h' });
+  const ema = chart.addIndicator('ema', { length: 20 });
+  chart.on('crosshair', async ({ time, index }) => {
+    if (index < 0) return console.log('no bar');
+    const [[open], , , [close]] = await chart.values({ from: index, count: 1 });
+    const [[average]] = await ema.values({ from: index, count: 1 });
+    console.log(new Date(time).toISOString(), open, close, average);
+  });
+  chart.values().then(([, , , closes]) => console.log(closes.length, 'closes')); // [open, high, low, close, volume][bar]
+</script>

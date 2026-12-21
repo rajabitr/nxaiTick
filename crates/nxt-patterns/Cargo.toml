@@ -1,0 +1,18 @@
+[package]
+name = "nxt-patterns"
+description = "nxaiTick pattern detector: trend lines, channels, wedges, triangles, Fibonacci swings and horizontal levels as scored drawing candidates"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# Pure-Rust math (`log`, `exp`, `sqrt`), so results are bit-identical on every target.
+libm = "0.2"
+nxt-core = { path = "../nxt-core" }

@@ -1,0 +1,11 @@
+<div id="chart" style="height: 500px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { bars } from './fake-network.js';
+  const chart = createChart(document.getElementById('chart'));
+  chart.setData(bars(Date.UTC(2026, 0, 10), 3_600_000, 400), { interval: '1h' });
+  const pane = chart.addPane(1);                       // a new pane below the price, height weight 1
+  chart.addIndicator('rsi', { length: 14 }, { pane });  // RSI in it, instead of a pane of its own
+  chart.addIndicator('atr', { length: 14 }, { pane: chart.addPane(1) });
+  chart.setPaneWeights({ 0: 4 });                       // the main pane takes 4 shares, the others 1 each
+</script>

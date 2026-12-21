@@ -1,0 +1,23 @@
+[package]
+name = "nxt-cli"
+description = "The nxt command line: backtests, sweeps, indicators and pattern detection on CSV bars"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "nxt"
+path = "src/main.rs"
+
+[dependencies]
+nxt-backtest = { path = "../nxt-backtest" }
+nxt-indicators = { path = "../nxt-indicators" }
+nxt-patterns = { path = "../nxt-patterns" }
+nxt-sim = { path = "../nxt-sim" }

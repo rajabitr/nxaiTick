@@ -1,0 +1,34 @@
+[package]
+name = "nxt-scene"
+description = "nxaiTick engine state and display-list building"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+nxt-core = { path = "../nxt-core" }
+nxt-protocol = { path = "../nxt-protocol" }
+nxt-indicators = { path = "../nxt-indicators", default-features = false }
+nxt-drawings = { path = "../nxt-drawings" }
+nxt-signals = { path = "../nxt-signals" }
+nxt-replay = { path = "../nxt-replay" }
+
+[features]
+default = ["detect", "replay"]
+# The pattern detector behind the Detect command. Without it Detect answers with no
+# candidates and the module is about 30 kB (gzip) smaller.
+detect = ["nxt-drawings/detect"]
+# Replay: ReplayStart and the commands that move a replay. Without it they do nothing and
+# the module is smaller (see the protocol's "Replay" section for the number).
+replay = ["nxt-indicators/snapshot"]
+
+[dev-dependencies]
+# Tests compare the Detect answers with the detector's own.
+nxt-patterns = { path = "../nxt-patterns" }

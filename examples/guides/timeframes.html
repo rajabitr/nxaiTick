@@ -1,0 +1,14 @@
+<button id="i5m">5m</button> <button id="i15m">15m</button> <button id="i1h">1h</button> <button id="i4h">4h</button>
+<div id="chart" style="height: 400px"></div>
+<script type="module">
+  import { createChart } from '../../packages/tick/dist/index.js';
+  import { csv } from '../../packages/tick/dist/feeds/csv.js';
+  const rows = Array.from({ length: 1000 }, (_, i) => {
+    const open = 100 + 10 * Math.sin(i / 60), close = open + 3 * Math.sin(i * 1.7);
+    return [Date.UTC(2026, 0, 1) + i * 300_000, open, Math.max(open, close) + 1, Math.min(open, close) - 1, close, 1000];
+  });
+  const chart = createChart(document.getElementById('chart'), { feed: csv(rows, { symbol: 'DEMO', interval: '5m' }), symbol: 'DEMO', interval: '15m' });
+  for (const name of ['5m', '15m', '1h', '4h']) {
+    document.getElementById(`i${name}`).addEventListener('click', () => chart.setInterval(name));
+  }
+</script>

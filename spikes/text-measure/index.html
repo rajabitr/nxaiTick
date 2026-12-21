@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Spike B: text measurement</title>
+  <style>body { font: 14px ui-monospace, monospace; padding: 16px; } pre { line-height: 1.6; }</style>
+</head>
+<body>
+  <pre id="out">running…</pre>
+  <script type="module">
+    const out = document.getElementById('out');
+    const lines = [];
+    const log = (line) => { lines.push(line); out.textContent = lines.join('\n'); };
+
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = '12px system-ui, sans-serif';
+    const decoder = new TextDecoder();
+    let calls = 0;
+    let memory;
+    const env = {
+      host_measure(ptr, len) {
+        calls++;
+        return ctx.measureText(decoder.decode(new Uint8Array(memory.buffer, ptr, len))).width;
+      },
+    };
+
+    const url = './target/wasm32-unknown-unknown/release/spike_text_measure.wasm';
+    const { instance } = await WebAssembly.instantiate(await (await fetch(url)).arrayBuffer(), { env });
+    memory = instance.exports.memory;
+    const { measure_uncached, measure_cached } = instance.exports;
+
+    function run(label, fn) {
+      calls = 0;
+      const start = performance.now();
+      fn();
+      const ms = performance.now() - start;
+      log(`${label.padEnd(52)} ${ms.toFixed(3)} ms, ${calls} host calls`);
+    }
+
+    log(`font: ${ctx.font}`);
+    run('60 labels, no cache (one frame, cold)', () => measure_uncached(60));
+    run('60 labels, cached, first frame', () => measure_cached(60, 60));
+    run('60 labels, cached, second frame', () => measure_cached(60, 60));
+    run('10,000 labels, no cache', () => measure_uncached(10_000));
+    run('10,000 labels, cached, 60 distinct', () => measure_cached(10_000, 60));
+
+    // Can a per-character table replace the callback for numeric labels?
+    const glyphs = '0123456789.,-+% ';
+    const table = Object.fromEntries([...glyphs].map((g) => [g, ctx.measureText(g).width]));
+    let worst = 0;
+    for (let i = 0; i < 1000; i++) {
+      const text = `${60000 + (i % 500)}.${String(i % 100).padStart(2, '0')}`;
+      const summed = [...text].reduce((w, g) => w + table[g], 0);
+      worst = Math.max(worst, Math.abs(summed - ctx.measureText(text).width));
+    }
+    log(`glyph table vs measureText, worst error over 1,000 labels: ${worst.toFixed(3)} px`);
+    log('done');
+  </script>
+</body>
+</html>
